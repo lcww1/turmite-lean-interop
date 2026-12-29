@@ -20,6 +20,9 @@
 | [`TurmiteInterop.ReplayTile`](../TurmiteInterop/ReplayTile.lean) | [Reuse a dense 16 × 16 prefix](SparseReplay.md) with `of_tile` and `decode_liftTile` |
 | [`TurmiteInterop.MovingReplay`](../TurmiteInterop/MovingReplay.lean) | [One active tile](MovingReplay.md), `MovingReplay.run_eq` and `MovingReplay.certify` on existing sparse checkpoints |
 | [`TurmiteInterop.MovingProfile`](../TurmiteInterop/MovingProfile.lean) | `MovingReplay.loads_eq` relates logical tile loads to runs of departures in the mathematical walk |
+| [`TurmiteInterop.PatchReplay`](../TurmiteInterop/PatchReplay.lean) | [Changed tiles only](PatchReplay.md), `PatchReplay.certify`, `chain_sound`, `ink_unlisted` and `unique` |
+| [`TurmiteInterop.TileSupport`](../TurmiteInterop/TileSupport.lean) | `SparseReplay.Board.support` enumerates each nonzero key once and `length_support` verifies the count |
+| [`TurmiteInterop.PatchDiff`](../TurmiteInterop/PatchDiff.lean) | `PatchReplay.diff` constructs the patch and `check_diff` proves equivalence on pruned snapshots |
 | [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
 
 Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.

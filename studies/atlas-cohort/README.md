@@ -1,5 +1,7 @@
 # A Lean census of 3,171 Atlas spellings
 
+[Through lag 420](FRONTIER420.md), Lean checks 558 conditional panel results and 538 partial blank walks. [Patch replay](PATCH.md) extends all 106 new prefixes to 1,024 moves and one earlier proof to 16,384. [See the reusable API](../../docs/PatchReplay.md).
+
 [Through lag 320](FRONTIER320.md), Lean checks 452 distinct frontier records under individual entrance hypotheses. The [moving verifier](MOVING.md) extends all 135 new prefixes through move 512 and one earlier walk through move 4,096.
 
 [The frontier study through lag 256](FRONTIER256.md) adds 171 conditional classifications and [a tiled replay comparison](SPARSE.md). The earlier [segmented replay](SHORT.md) adds two further unconditional blank results and 126 conditional results. The [tracker](PROGRESS.md) accounts for all four priorities.

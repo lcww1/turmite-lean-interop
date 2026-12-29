@@ -1,6 +1,6 @@
 # When does a moving tile help?
 
-[Lean API](../../docs/MovingReplay.md) · [Classification study](FRONTIER320.md) · [Review](REVIEW320.md) · [Research priorities](PROGRESS.md)
+[Follow-up on changed tiles](PATCH.md) · [Lean API](../../docs/MovingReplay.md) · [Classification study](FRONTIER320.md) · [Review](REVIEW320.md) · [Research priorities](PROGRESS.md)
 
 **For a tiled proof, use the moving verifier when consecutive departures tend to stay together.** It accepts the existing sparse checkpoints unchanged. In the LR experiment the median time for replaying a module fell from 20.09 seconds to 10.48 seconds. Dense replay took 9.62 seconds. The ranges for dense and moving overlap. Dense remains the simpler default on a compact board.
 

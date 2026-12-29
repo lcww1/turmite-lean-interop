@@ -73,14 +73,18 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier320.Schedule replays both earlier prefix batches as dependencies.
+      # Frontier420.Schedule includes all earlier prefix batches.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
         run: python3 -B studies/atlas-cohort/verify_sparse.py --fresh
       - name: Check moving windows on both controls and the longer frontier prefix
         run: python3 -B studies/atlas-cohort/verify_moving.py --fresh
-      - name: Verify 135 further classifications and replay all 432 prefixes
-        run: python3 -B studies/atlas-cohort/verify_320.py --fresh --replay
+      - name: Verify 135 further classifications through lag 320
+        run: python3 -B studies/atlas-cohort/verify_320.py --replay
+      - name: Verify tile patches, failure cases and the 16384-move prefix
+        run: python3 -B studies/atlas-cohort/verify_patch.py
+      - name: Verify 106 classifications through lag 420 and replay all 538 prefixes
+        run: python3 -B studies/atlas-cohort/verify_420.py --fresh --replay
       - name: Check the combined Atlas ledger
-        run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv"
+        run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"

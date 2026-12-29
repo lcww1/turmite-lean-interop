@@ -35,3 +35,7 @@ The next [171 Atlas case files](studies/atlas-cohort/frontier256-sources.csv) fo
 ## Frontier through lag 320 and moving replay
 
 The [135 additional case files](studies/atlas-cohort/frontier320-sources.csv) use the same MIT licence and upstream adaptation as the earlier frontier files. The [report](studies/atlas-cohort/FRONTIER320.md) credits prior research and links the Atlas data terms. The [moving checker](TurmiteInterop/MovingReplay.lean) and [tile counts](TurmiteInterop/MovingProfile.lean) reuse the sparse and dense verifiers. OpenAI Codex developed these additions under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW320.md) describes the scope of the Claude Code critique.
+
+## Frontier through lag 420 and relative checkpoints
+
+The [106 further Atlas case files](studies/atlas-cohort/frontier420-sources.csv) follow the same MIT licence, adaptation and survey terms. The [classification study](studies/atlas-cohort/FRONTIER420.md) credits the earlier visit and multicolour analyses. The [patch library](docs/PatchReplay.md) extends the moving verifier. OpenAI Codex developed these additions under Liam Welsh’s direction. The [review](studies/atlas-cohort/REVIEW420.md) records the scope of the Claude Code critique.

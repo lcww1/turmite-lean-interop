@@ -1,6 +1,6 @@
 # Atlas frontier classifications through positional lag 320
 
-[Lean census](Frontier320.lean) · [Proofs of blank prefixes](Frontier320/Schedule.lean) · [Replay receipts](frontier320-replay.csv) · [Moving windows](MOVING.md) · [Progress](PROGRESS.md)
+[Next study through lag 420](FRONTIER420.md) · [Lean census](Frontier320.lean) · [Proofs of blank prefixes](Frontier320/Schedule.lean) · [Replay receipts](frontier320-replay.csv) · [Moving windows](MOVING.md) · [Progress](PROGRESS.md)
 
 **All 135 additional primitive spellings are flexible on the supplied panels.** The blank-path classification of each still requires entrance at its specified clock. Independent numerical simulations matched all 135 proposed entrances. Lean verified the first 512 moves from blank for every new spelling.
 

@@ -46,6 +46,8 @@ For the [171 cases through lag 256](../studies/atlas-cohort/FRONTIER256.md), run
 
 For [135 further panels and the 432 proved prefixes](../studies/atlas-cohort/FRONTIER320.md), run `python3 -B studies/atlas-cohort/verify_320.py --fresh --replay`. The fresh replay includes the earlier dense proofs, the moving extensions and the tile counts. Run `python3 -B studies/atlas-cohort/verify_moving.py --fresh` for both complete moving walks, adversarial tests and the 4,096-move example. The [timings](../studies/atlas-cohort/MOVING.md) are separate experiments.
 
+For the [106 additional rules through lag 420](../studies/atlas-cohort/FRONTIER420.md), run `python3 -B studies/atlas-cohort/verify_420.py --fresh --replay`. This checks the 538-entry schedule, reconstructs 473 snapshots for comparison and replays the full proof closure. For the [16,384-step continuation and adversarial examples](../studies/atlas-cohort/PATCH.md), run `python3 -B studies/atlas-cohort/verify_patch.py --fresh` separately. The full 420 replay already includes their proofs. The patch script also audits each segment by name.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

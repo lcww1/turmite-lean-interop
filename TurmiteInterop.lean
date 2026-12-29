@@ -9,3 +9,6 @@ public import TurmiteInterop.SparseReplay
 public import TurmiteInterop.ReplayTile
 public import TurmiteInterop.MovingReplay
 public import TurmiteInterop.MovingProfile
+public import TurmiteInterop.PatchReplay
+public import TurmiteInterop.TileSupport
+public import TurmiteInterop.PatchDiff

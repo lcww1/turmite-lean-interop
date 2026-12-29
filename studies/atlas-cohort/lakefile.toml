@@ -32,3 +32,9 @@ name = "Moving"
 
 [[lean_lib]]
 name = "Frontier320"
+
+[[lean_lib]]
+name = "Patch"
+
+[[lean_lib]]
+name = "Frontier420"
