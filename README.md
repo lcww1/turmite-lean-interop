@@ -11,9 +11,11 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Atlas frontier through lag 1,124**](studies/atlas-cohort/FRONTIER1124.md) · [Frequent sources](studies/atlas-cohort/FREQUENT.md) · [262,144-move control](studies/atlas-cohort/QUAD.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Atlas frontier through lag 1,296**](studies/atlas-cohort/FRONTIER1296.md) · [Checkpoint spacing](studies/atlas-cohort/SPACING.md) · [524,288-move control](studies/atlas-cohort/OCTA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean classifies **770 distinct primitive spellings** on prepared panels. All 35 additions are flexible. Each has a verified 16,384-move blank prefix and a numerical entrance match. Proving the remainder to each entrance is still open. The [worked example](studies/atlas-cohort/FREQUENT.md#one-word-at-two-horizons) shows how all 16 read phases can differ while every turn agrees.
+Lean classifies **801 distinct primitive spellings** on their prepared panels. All 31 additions are flexible. Each has a verified 32,768-move prefix and a numerical entrance match. Proving the remaining walks from blank is still open. The [lag-1,296 example](studies/atlas-cohort/FRONTIER1296.md#why-eight-visits-matter) shows how one extra visit changes the phase test.
+
+[**Earlier 35 through lag 1,124**](studies/atlas-cohort/FRONTIER1124.md) · [Frequent sources](studies/atlas-cohort/FREQUENT.md) · [262,144-move control](studies/atlas-cohort/QUAD.md)
 
 [**Earlier 45 through lag 876**](studies/atlas-cohort/FRONTIER876.md) · [Reuse inside intervals](docs/IntervalReplay.md) · [Earlier control and timings](studies/atlas-cohort/INTERVALS.md)
 

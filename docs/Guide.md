@@ -18,7 +18,7 @@
 | [`TurmiteInterop.SegmentedReplay`](../TurmiteInterop/SegmentedReplay.lean) | [Exact replay and checkpoints](SegmentedReplay.md) with `Frame.certify`, `Frame.Segment.append` and `Frame.chain_sound` |
 | [`TurmiteInterop.SparseReplay`](../TurmiteInterop/SparseReplay.lean) | [Tiled checkpoints](SparseReplay.md) with `certify`, `Segment.append` and `chain_sound` |
 | [`TurmiteInterop.ReplayTile`](../TurmiteInterop/ReplayTile.lean) | [Reuse a dense 16 × 16 prefix](SparseReplay.md) with `of_tile` and `decode_liftTile` |
-| [`TurmiteInterop.MovingReplay`](../TurmiteInterop/MovingReplay.lean) | [One active tile](MovingReplay.md), `MovingReplay.run_eq` and `MovingReplay.certify` on existing sparse checkpoints |
+| [`TurmiteInterop.MovingReplay`](../TurmiteInterop/MovingReplay.lean) | [One active tile](MovingReplay.md), `MovingReplay.run_eq` and `MovingReplay.certify` on existing sparse checkpoints. See the [checkpoint spacing measurements](../studies/atlas-cohort/SPACING.md) and [524,288-move example](../studies/atlas-cohort/OCTA.md) |
 | [`TurmiteInterop.MovingProfile`](../TurmiteInterop/MovingProfile.lean) | `MovingReplay.loads_eq` relates logical tile loads to runs of departures in the mathematical walk |
 | [`TurmiteInterop.PatchReplay`](../TurmiteInterop/PatchReplay.lean) | [Changed tiles only](PatchReplay.md), `PatchReplay.certify`, `chain_sound`, `ink_unlisted` and `unique` |
 | [`TurmiteInterop.TileSupport`](../TurmiteInterop/TileSupport.lean) | `SparseReplay.Board.support` enumerates each nonzero key once and `length_support` verifies the count |

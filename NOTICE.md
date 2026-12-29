@@ -55,3 +55,7 @@ The [45 case files](studies/atlas-cohort/frontier876-sources.csv) continue the M
 ## Frontier through lag 1,124 and frequent sources
 
 The [35 case files](studies/atlas-cohort/frontier1124-sources.csv) adapt Liam Welsh’s MIT-licensed Atlas propagation certificates on the same terms. The [study](studies/atlas-cohort/FRONTIER1124.md#provenance) identifies prior displacement-class work and the existing survey predictions. The [prefix proofs](studies/atlas-cohort/Frontier1124/Schedule.lean), [frequency checks](studies/atlas-cohort/Frontier1124/Frequency.lean) and [long control](studies/atlas-cohort/QUAD.md) are developed here.
+
+## Frontier through lag 1,296 and checkpoint comparison
+
+The [31 additional cases](studies/atlas-cohort/frontier1296-sources.csv) use the same MIT-licensed Atlas sources by Liam Welsh. See [provenance](studies/atlas-cohort/FRONTIER1296.md#provenance) for the adaptations and prior mathematical work. This study adds [phase enumeration](studies/atlas-cohort/Frontier1296/Threshold.lean), [blank prefixes](studies/atlas-cohort/Frontier1296/Schedule.lean), a [longer control](studies/atlas-cohort/OCTA.md) and [checkpoint measurements](studies/atlas-cohort/SPACING.md).

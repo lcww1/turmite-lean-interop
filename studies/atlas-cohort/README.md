@@ -1,6 +1,8 @@
 # A Lean census of 3,171 Atlas spellings
 
-[Through lag 1,124](FRONTIER1124.md), Lean classifies 770 prepared frontier panels. All 770 blank entrances remain open. The [schedule](Frontier1124/Schedule.lean) contains 750 verified blank prefixes, including 35 of length 16,384 and one of length 262,144. [Frequent sources](FREQUENT.md) · [Long control](QUAD.md) · [Progress](PROGRESS.md) · [Review](REVIEW1124.md)
+[Through lag 1,296](FRONTIER1296.md), Lean classifies 801 prepared frontier panels. Their blank entrances remain open. The [schedule](Frontier1296/Schedule.lean) covers 781 spellings, with 31 prefixes of 32,768 moves and a control of 524,288. [Four priorities](PROGRESS.md) · [Control](OCTA.md) · [Checkpoint comparison](SPACING.md) · [Review](REVIEW1296.md)
+
+[Earlier 35](FRONTIER1124.md) · [Frequency checks](FREQUENT.md) · [262,144 moves](QUAD.md)
 
 [Earlier 45](FRONTIER876.md) · [Interval replay](INTERVALS.md) · [Library guide](../../docs/IntervalReplay.md) · [Earlier 55](FRONTIER726.md) · [Earlier 77](FRONTIER576.md)
 

@@ -65,3 +65,9 @@ name = "Quad"
 
 [[lean_lib]]
 name = "Frontier1124"
+
+[[lean_lib]]
+name = "Octa"
+
+[[lean_lib]]
+name = "Frontier1296"

@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier1124.Verified includes all earlier prefix batches.
+      # Frontier1296.Verified includes all earlier prefix batches.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -101,7 +101,11 @@ jobs:
       - name: Reconstruct 514 snapshots and the frame crossing through move 262144
         run: python3 -B studies/atlas-cohort/verify_quad.py
       - name: Verify 35 additions, frequent translations and all 750 prefixes
-        run: python3 -B studies/atlas-cohort/verify_1124.py --fresh --replay
+        run: python3 -B studies/atlas-cohort/verify_1124.py --replay
+      - name: Reconstruct 524288 moves, verify the four exits and repack the endpoint
+        run: python3 -B studies/atlas-cohort/verify_octa.py
+      - name: Verify 31 panels, both offset sets and 781 prefixes
+        run: python3 -B studies/atlas-cohort/verify_1296.py --fresh --replay
       - name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py
@@ -112,5 +116,7 @@ jobs:
           python3 -B studies/atlas-cohort/benchmark_interval.py --frequent
           python3 -B studies/atlas-cohort/benchmark_frequent.py
           python3 -B studies/atlas-cohort/benchmark_long.py
+          python3 -B studies/atlas-cohort/benchmark_spacing.py
+          python3 -B studies/atlas-cohort/verify_spacing.py
       - name: Check the combined Atlas ledger
         run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
