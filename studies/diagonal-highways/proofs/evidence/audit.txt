@@ -1,0 +1,41 @@
+PowerTransfer.Eighteen.diagonal_cut_iff uses PowerTransfer.traceFrom_iff
+PowerTransfer.Eighteen.diagonal_cut_iff uses PowerTransfer.Eighteen.diagonal_reads
+PowerTransfer.Eighteen.diagonal_spectrum uses PowerTransfer.Eighteen.diagonal_cut_iff
+PowerTransfer.Eighteen.diagonal_spectrum uses PowerTransfer.Eighteen.position_spectrum
+PowerTransfer.Eighteen.every_multiple uses PowerTransfer.Eighteen.diagonal_spectrum
+PowerTransfer.transfer uses TurmiteInterop.fixed_period_iff
+PowerTransfer.periods uses TurmiteInterop.period_sets
+PowerTransfer.least uses TurmiteInterop.least_period_iff
+PowerTransfer.traceFrom_iff uses TurmiteInterop.run_eq
+PowerTransfer.machineRead_eq uses TurmiteInterop.reading
+PowerTransfer.project_step uses TurmiteLean.Highways.Short.read_block
+PowerTransfer.observed_iff uses PowerTransfer.transfer
+PowerTransfer.Eighteen.root_translation uses TurmiteLean.Highways.Short.same_translation
+PowerTransfer.Eighteen.divisible uses TurmiteLean.Highways.LLRLLR.period_multiple_of_eighteen
+PowerTransfer.Eighteen.exact_path_onset uses TurmiteLean.Highways.LLRLLR.exact_path_onset
+PowerTransfer.Eighteen.spectrum uses PowerTransfer.transfer
+PowerTransfer.Eighteen.least_eighteen uses PowerTransfer.least
+PowerTransfer.Eighteen.single_mark uses PowerTransfer.Eighteen.least_eighteen
+PowerTransfer.Eighteen.single_mark uses PowerTransfer.Eighteen.exact_trace_onset
+PowerTransfer.Eighteen.exact_trace_onset uses PowerTransfer.traceFrom_iff
+PowerTransfer.Eighteen.finite_paint_essential uses PowerTransfer.Eighteen.observed_eighteen
+PowerTransfer.fails_without_finite_paint uses PowerTransfer.Eighteen.finite_paint_essential
+'PowerTransfer.observed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.least_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.lag_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.least_eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.single_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.no_uniform_onset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.diagonal_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.periodic_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.no_observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.finite_paint_essential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.fails_without_finite_paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.position_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.machine_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Examples.nine_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.diagonal_cut_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.diagonal_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PowerTransfer.Eighteen.every_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]

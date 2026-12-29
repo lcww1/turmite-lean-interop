@@ -9,6 +9,12 @@ Suppose you have proved that an ant's positions eventually repeat every 104 move
 
 The package has no Mathlib or other Lake dependencies. It uses scoped versions of the [TurmiteLean and Steady models](NOTICE.md). If you work directly with the original Lean 4.36 declarations, use the [original-source build](docs/Verification.md#original-source-build).
 
+## Research note on positional and observational highways
+
+[**One ant path, every multiple of 18**](studies/diagonal-highways/) · [Read the PDF](studies/diagonal-highways/Highways.pdf) · [Review the Lean proofs](studies/diagonal-highways/proofs/PowerTransfer/Coding.lean)
+
+For `LLRLLR`, one marked square can delay repetition of the observed colours arbitrarily while the path stays fixed. With infinitely many marks on one diagonal, the same path can have any positive multiple of 18 as its least observed lag, or no observed highway at all. The [study](studies/diagonal-highways/) uses the released library and shows exactly where finite initial paint matters.
+
 ## Import from another project
 
 Use `leanprover/lean4:v4.37.1` in `lean-toolchain`. Add this block to your `lakefile.toml` and run `lake update TurmiteLeanInterop`.

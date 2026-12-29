@@ -1,0 +1,22 @@
+name = "PowerTransfer"
+version = "0.1.0"
+defaultTargets = ["PowerTransfer", "Examples"]
+
+[[require]]
+name = "TurmiteLeanInterop"
+git = "https://github.com/lcww1/turmite-lean-interop.git"
+rev = "v0.1.0"
+
+[[lean_lib]]
+name = "TurmiteLean"
+srcDir = "Upstream"
+
+[[lean_lib]]
+name = "Power"
+srcDir = "Upstream"
+
+[[lean_lib]]
+name = "PowerTransfer"
+
+[[lean_lib]]
+name = "Examples"

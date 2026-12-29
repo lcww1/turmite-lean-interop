@@ -38,6 +38,10 @@ Compare the tape at N with its shifted counterpart at N + p. Both have finite su
 
 This proves `same_period` with an onset A ≥ N, without multiplying p. It does not identify the earliest possible A. The bridge uses the full-run equality to move this result to the finite control. Quantifying over vectors gives `period_sets`, an equality of predicates on natural numbers. This is why least periods transfer in both directions. An arbitrary witness of a period never by itself proves minimality.
 
+### What happens without finite paint?
+
+The [diagonal highway study](../studies/diagonal-highways/) gives an explicit counterexample in the library's own types, [`PowerTransfer.fails_without_finite_paint`](../studies/diagonal-highways/proofs/PowerTransfer.lean). It also shows that a single painted cell can delay the earliest observational onset by an arbitrarily large amount. Both results use `run_eq`, which holds for valid infinite tapes.
+
 ## Reusing existing work
 
 The normal package declares its own scoped types. A theorem about an original `TurmiteLean.Highways.State` cannot simply be applied to a separate `TurmiteInterop.State`. Use the [original-source build](Verification.md#original-source-build) when type identity matters. For a different upstream revision, first check the rule phase, heading convention, write time and definition of highway. Keep a new adapter separate and give it an explicit revision and a client theorem.

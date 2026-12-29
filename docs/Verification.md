@@ -19,6 +19,17 @@ python3 scripts/verify.py --git https://github.com/lcww1/turmite-lean-interop.gi
 
 The verifier prints the resolved dependency commit. A full 40-character SHA may replace the tag to enforce an exact pin. This option affects the consumer only. The other checks run on the current checkout.
 
+## Diagonal highway study
+
+The [research note](../studies/diagonal-highways/) on the main branch has a separate Lake project. Its manifest pins the public v0.1.0 library so changes to the root package cannot silently change the study's assumptions. From a checkout containing the study, run
+
+```sh
+cd studies/diagonal-highways/proofs
+python3 -B scripts/verify.py --fresh
+```
+
+The [Verify workflow](../.github/workflows/check.yml) runs this replay on pushes to main and pull requests. The study has its own [source checks and proof audit](../studies/diagonal-highways/proofs/SOURCES.md). The Comparator targets below cover the six library statements only.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

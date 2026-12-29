@@ -42,3 +42,6 @@ jobs:
         run: python3 scripts/verify.py --fresh
       - name: Build against both pinned original sources
         run: python3 scripts/upstream.py
+      - name: Replay the diagonal highway study against Interop v0.1.0
+        working-directory: studies/diagonal-highways/proofs
+        run: python3 -B scripts/verify.py --fresh
