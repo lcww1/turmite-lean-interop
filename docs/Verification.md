@@ -40,6 +40,8 @@ Run `python3 -B studies/atlas-cohort/verify.py --fresh` for the [3,171-row censu
 
 The [conditional frontier study](../studies/atlas-cohort/FRONTIER.md) has a separate verifier. Run `python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay` for all 20 proofs and two numerical blank walks. Substitute `--all-replays` for `--replay` to rerun all 20 walks. The numerical checks do not discharge Lean hypotheses.
 
+For [126 additional frontier cases and the segmented replay examples](../studies/atlas-cohort/SHORT.md), run `python3 -B studies/atlas-cohort/verify_short.py --fresh --replay`. This checks all prefix and complete replay proofs and repeats the two shortest numerical walks. To rerun the whole numerical batch, replace `--replay` with `--all-replays`.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

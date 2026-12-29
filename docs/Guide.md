@@ -15,6 +15,7 @@
 | [`TurmiteInterop.VisitCount`](../TurmiteInterop/VisitCount.lean) | [Whole-path counts from a block](VisitCount.md) with `Plan.visit_count`, `Plan.minimum_of_check` and `checkAt_sound` |
 | [`TurmiteInterop.LeastTranslation`](../TurmiteInterop/LeastTranslation.lean) | [Least positional lag from one block](LeastTranslation.md) with `checkLeast_sound` |
 | [`TurmiteInterop.GroupedVisits`](../TurmiteInterop/GroupedVisits.lean) | [Sorted minimum check](LeastTranslation.md#using-the-same-block-for-visit-counts) with `Grouped.sound` |
+| [`TurmiteInterop.SegmentedReplay`](../TurmiteInterop/SegmentedReplay.lean) | [Exact replay and checkpoints](SegmentedReplay.md) with `Frame.certify`, `Frame.Segment.append` and `Frame.chain_sound` |
 | [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
 
 Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.

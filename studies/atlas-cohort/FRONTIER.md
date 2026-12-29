@@ -1,5 +1,7 @@
 # The 19 rigid frontier cases and a flexible control
 
+**Follow-up.** The [short frontier study](SHORT.md) completed the next 126 conditional classifications and verified two other walks from blank. See [current totals](PROGRESS.md). This page records the original 20 cases.
+
 [Classification proofs](Frontier.lean) · [Finite entrance tests](Frontier/Windows.lean) · [Replay records](frontier-replay.csv) · [Progress](PROGRESS.md)
 
 The illustrated Atlas survey predicts rigidity for **19 of the 886** primitive words with a frontier certificate. Lean now proves rigidity for the prepared paths of all 19, and flexibility for one control. For each corresponding **blank path**, the theorem requires an entrance condition on that very walk. Numerical replays matched all 20 entrances. The [3,171-row census](README.md) and its separate rigid control remain the unconditional blank results.

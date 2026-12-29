@@ -161,10 +161,10 @@ def inputs():
     return rows
 
 
-def check_receipt(rows):
-    with RECEIPT.open() as stream:
+def check_receipt(rows, receipt=RECEIPT):
+    with receipt.open() as stream:
         records = list(csv.DictReader(stream))
-    if tuple(r['rule'] for r in records) != CASES:
+    if [r['rule'] for r in records] != [r['rule'] for r in rows]:
         raise ValueError('Receipt roster changed')
     for row, record in zip(rows, records):
         targets = row['targets'].split('|')
@@ -179,20 +179,24 @@ def check_receipt(rows):
     print('Checked the stored replay summaries against the Lean export.')
 
 
-def replay(rows, full):
+def replay(rows, full, receipt=RECEIPT, sample=PAIR, tapes=None):
+    with receipt.open() as stream:
+        records = {r['rule']:r for r in csv.DictReader(stream)}
     with TemporaryDirectory() as tmp:
         exe = str(Path(tmp)/'walk')
-        run(HERE, 'c++','-std=c++17','-O3','-Wall','-Wextra','-pedantic','replay_frontier.cpp','-o',exe)
-        out = StringIO()
-        writer = csv.writer(out, lineterminator='\n')
-        writer.writerow(LABELS)
+        if not tapes:
+            run(HERE, 'c++','-std=c++17','-O3','-Wall','-Wextra','-pedantic','replay_frontier.cpp','-o',exe)
         for row in rows:
             w = row['rule']
-            if not full and w not in PAIR:
+            if not full and w not in sample:
                 continue
-            raw = subprocess.check_output([exe], input=f"{w} {row['clock']}\n".encode())
+            if tapes:
+                raw = (tapes/(w+'.tape')).read_bytes()
+            else:
+                raw = subprocess.check_output([exe], input=f"{w} {row['clock']}\n".encode())
             result = check_entry(row, raw)
-            writer.writerow(result)
+            if dict(zip(LABELS, map(str,result))) != records[w]:
+                raise ValueError('Replay receipt changed for '+w)
             print(f"{w} matched at {row['clock']} moves on {result[9]} rays "
                   f"with {result[10]} comparisons at {result[11]} distinct sites.")
             # A changed byte at one flagged site must be detected.
@@ -206,9 +210,6 @@ def replay(rows, full):
                     raise
             else:
                 raise ValueError('Corrupt entrance passed for '+w)
-        expected = RECEIPT.read_text().splitlines()
-        if out.getvalue().splitlines() != (expected if full else expected[:3]):
-            raise ValueError('Replay receipt changed')
         print('Numerical entrances reproduced. The Lean blank results remain conditional.')
 
 
@@ -219,7 +220,7 @@ if __name__ == '__main__':
     parser.add_argument('--all-replays', action='store_true', help='rerun all 20 blank walks (40.84 billion moves)')
     args = parser.parse_args()
     sources()
-    run(HERE, 'lake', 'build', 'Frontier.Windows')
+    run(HERE, 'lake', 'build', 'Frontier.Windows','Frontier.Export')
     audit()
     rows = inputs()
     check_receipt(rows)

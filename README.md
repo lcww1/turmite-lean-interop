@@ -11,6 +11,10 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Segmented replay and 126 short frontier cases**](studies/atlas-cohort/SHORT.md) · [Reusable Lean verifier](docs/SegmentedReplay.md) · [Progress across all four priorities](studies/atlas-cohort/PROGRESS.md)
+
+Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`. These bring the unconditional count to 3,174. The frontier studies give a further 146 conditional results, including all 19 predicted rigid cases in that cohort.
+
 [**The 19 rigid frontier cases**](studies/atlas-cohort/FRONTIER.md) · [Least-period test](docs/LeastTranslation.md) · [Lean census](studies/atlas-cohort/Frontier.lean)
 
 Lean classifies 19 rigid prepared paths and a flexible control. Each blank-start theorem requires its own entrance. Independent numerical replays check those entrances. The unconditional blank-start census below retains its original totals.

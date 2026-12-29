@@ -14,3 +14,9 @@ name = "Cohort"
 
 [[lean_lib]]
 name = "Frontier"
+
+[[lean_lib]]
+name = "ShortFrontier"
+
+[[lean_lib]]
+name = "Segmented"
