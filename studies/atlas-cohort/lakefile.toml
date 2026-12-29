@@ -71,3 +71,12 @@ name = "Octa"
 
 [[lean_lib]]
 name = "Frontier1296"
+
+[[lean_lib]]
+name = "Mega"
+
+[[lean_lib]]
+name = "Eleven"
+
+[[lean_lib]]
+name = "Frontier1662"

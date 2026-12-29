@@ -11,9 +11,13 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Atlas frontier through lag 1,296**](studies/atlas-cohort/FRONTIER1296.md) · [Checkpoint spacing](studies/atlas-cohort/SPACING.md) · [524,288-move control](studies/atlas-cohort/OCTA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Three onset times from blank**](studies/atlas-cohort/ELEVEN.md) · [**Atlas frontier through lag 1,662**](studies/atlas-cohort/FRONTIER1662.md) · [Cross-rule timings](studies/atlas-cohort/CROSS.md) · [1,048,576 moves](studies/atlas-cohort/MEGA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean classifies **801 distinct primitive spellings** on their prepared panels. All 31 additions are flexible. Each has a verified 32,768-move prefix and a numerical entrance match. Proving the remaining walks from blank is still open. The [lag-1,296 example](studies/atlas-cohort/FRONTIER1296.md#why-eight-visits-matter) shows how one extra visit changes the phase test.
+For `LLLLLLLLRRR`, Lean proves that positions begin repeating up to translation at move **178**. Headings and readings agree from **179**. The earliest full rectangle satisfying Tim McNamara’s conditions starts at **180**. The [reusable proof](studies/atlas-cohort/Eleven/Rectangle.lean) explains what a rectangle certificate guarantees.
+
+Lean also classifies **825 primitive frontier spellings** on prepared panels. The 24 additions have proofs of 65,536 moves each from blank. All 825 numerical entrances matched. Their formal blank-path classifications remain conditional on reaching those entrances.
+
+[**Earlier 31 through lag 1,296**](studies/atlas-cohort/FRONTIER1296.md) · [Checkpoint spacing](studies/atlas-cohort/SPACING.md) · [524,288-move control](studies/atlas-cohort/OCTA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
 [**Earlier 35 through lag 1,124**](studies/atlas-cohort/FRONTIER1124.md) · [Frequent sources](studies/atlas-cohort/FREQUENT.md) · [262,144-move control](studies/atlas-cohort/QUAD.md)
 

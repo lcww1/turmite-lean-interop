@@ -1,11 +1,12 @@
 """Propose direct control blocks and transport snapshots at four first exits."""
 from collections import Counter, defaultdict
+from dataclasses import dataclass
+from functools import cached_property
 from bisect import bisect_left
 import re
 
 from generate_quad import (BITS, BLOCK, BOX as PRIOR_BOX, ENTRANCE, FACES, HERE, SETTINGS,
-                           STEP, STOP as START, WORD, append, checkpoints as prefix_checkpoints,
-                           tiles as old_tiles)
+                           STEP, STOP as START, WORD, append, checkpoints as prefix_checkpoints)
 from generate_reuse import trie
 from generate_sparse import inside, snapshot
 
@@ -14,27 +15,71 @@ COMPACT = (-50,-46,96,112)
 EXITS = (287_741, 355_199, 401_040, 451_510)
 LANDINGS = ((-41,10,3), (40,9,1), (-22,56,0), (-1,-41,2))
 MARGINS = ((1,0,0,0),(0,1,0,0),(0,0,0,1),(0,0,1,0))
-TIMES = tuple(sorted({*range(START,STOP+1,STEP), *EXITS}))
-ENDS = tuple(sorted({*range(START+BLOCK,STOP+1,BLOCK), *EXITS}))
-NS = 'AtlasFrontier.Octa.'+WORD
 
 
-def frames():
-    box = PRIOR_BOX
-    yield box
-    for left,right,below,above in MARGINS:
-        x,y,w,h = box
-        box = x-16*left,y-16*below,w+16*(left+right),h+16*(below+above)
-        yield box
+@dataclass(frozen=True)
+class Plan:
+    """Extend the fixed control by direct blocks, stopping at each frame exit.
+
+    Both checkpoint spacing and block size count moves. Each margin is
+    (left, right, below, above) in whole 16 × 16 tiles. The compact
+    endpoint may change the original tile alignment.
+    """
+    name: str
+    prior: str
+    start: int
+    stop: int
+    step: int
+    block: int
+    initial: tuple
+    compact: tuple
+    exits: tuple
+    landings: tuple
+    margins: tuple
+
+    def __post_init__(self):
+        if not self.exits or len(self.exits)!=len(self.landings) or len(self.exits)!=len(self.margins):
+            raise ValueError('Each frame change needs a landing and new margins')
+        if tuple(sorted(set(self.exits)))!=self.exits or not self.start<self.exits[0]<=self.exits[-1]<self.stop:
+            raise ValueError('Exits must be ordered and strictly inside the walk')
+        if self.step<=0 or self.block<=0 or self.block%self.step or (self.stop-self.start)%self.block:
+            raise ValueError('Blocks must contain an integral number of regular checkpoints')
+        if any(n<=0 or n%16 for box in (self.initial,self.compact) for n in box[2:]):
+            raise ValueError('The proposed frames must contain whole tiles')
+        if any(len(m)!=4 or min(m)<0 or sum(m)!=1 for m in self.margins):
+            raise ValueError('Grow one side by one tile at each exit')
+
+    @property
+    def ns(self):
+        return f'AtlasFrontier.{self.name}.{WORD}'
+
+    @cached_property
+    def times(self):
+        return tuple(sorted({*range(self.start,self.stop+1,self.step), *self.exits}))
+
+    @cached_property
+    def ends(self):
+        return tuple(sorted({*range(self.start+self.block,self.stop+1,self.block), *self.exits}))
+
+    @cached_property
+    def boxes(self):
+        boxes = [self.initial]
+        for left,right,below,above in self.margins:
+            x,y,w,h = boxes[-1]
+            boxes.append((x-16*left,y-16*below,w+16*(left+right),h+16*(below+above)))
+        return tuple(boxes)
+
+    def frame_at(self,t):
+        """The landing needs the old frame. The next move needs padding."""
+        return self.boxes[bisect_left(self.exits,t)]
+
+    def start_state(self,t):
+        return ('after' if t in self.exits else 'at')+str(t)
 
 
-BOXES = tuple(frames())
-BOX = BOXES[-1]
-
-
-def frame_at(t):
-    """The old frame covers the landing snapshot, then the next move needs padding."""
-    return BOXES[bisect_left(EXITS,t)]
+OCTA = Plan('Octa','Quad',START,STOP,STEP,BLOCK,PRIOR_BOX,COMPACT,EXITS,LANDINGS,MARGINS)
+TIMES, ENDS, NS = OCTA.times, OCTA.ends, OCTA.ns
+BOXES, BOX, frame_at = OCTA.boxes, OCTA.boxes[-1], OCTA.frame_at
 
 
 def tiles(box,tape):
@@ -51,17 +96,20 @@ def tiles(box,tape):
 
 
 def checkpoints():
+    return continue_walk(OCTA,prefix_checkpoints()[START])
+
+
+def continue_walk(plan,origin):
     """Continue from the last imported state, splitting each crossing interval."""
-    origin = prefix_checkpoints()[START]
-    saved = {START:origin}
+    saved = {plan.start:origin}
     (x,y,h),old = origin
     tape = old.copy()
-    wanted = set(TIMES)
+    wanted = set(plan.times)
     crossings = []
-    for t in range(START,STOP):
-        if not inside(BOXES[len(crossings)],(x,y)):
+    for t in range(plan.start,plan.stop):
+        if not inside(plan.boxes[len(crossings)],(x,y)):
             crossings.append((t,(x,y,h)))
-            if len(crossings)>len(EXITS) or not inside(BOXES[len(crossings)],(x,y)):
+            if len(crossings)>len(plan.exits) or not inside(plan.boxes[len(crossings)],(x,y)):
                 raise ValueError('Incorrect margin for crossing')
         phase = tape.pop((x,y),0)
         if phase+1 < len(WORD):
@@ -71,46 +119,46 @@ def checkpoints():
         y += (1,0,-1,0)[h]
         if t+1 in wanted:
             saved[t+1] = ((x,y,h),tape.copy())
-    if crossings != list(zip(EXITS,LANDINGS,strict=True)) or tuple(saved)!=TIMES:
+    if crossings != list(zip(plan.exits,plan.landings,strict=True)) or tuple(saved)!=plan.times:
         raise ValueError('Unexpected frame crossings or checkpoint times')
     return saved
 
 
-def module(imports, body, note):
+def module(plan, imports, body, note):
     header = '\n'.join('import '+name for name in imports)
-    return f'''-- Generated by generate_octa.py. {note}
+    return f'''-- Generated by generate_{plan.name.lower()}.py. {note}
 {header}
 
-namespace {NS}
+namespace {plan.ns}
 open TurmiteInterop TurmiteInterop.SparseReplay
 open TurmiteLean.Highways.Frontier.{WORD} (band clock)
 {SETTINGS}
 
 {body}
-end {NS}
+end {plan.ns}
 '''
 
 
-def shared_states(saved):
+def shared_states(plan,saved):
     """Share values even when a margin changes their trie keys."""
-    inherited = {v:k for k,v in old_tiles(saved[START][1]).items()}
+    inherited = {v:k for k,v in tiles(plan.initial,saved[plan.start][1]).items()}
     owners = defaultdict(set)
     labels = {}
     uses = Counter()
     boards = {}
-    for t in TIMES[1:]:
-        owner = 0 if t in ENDS else ENDS[bisect_left(ENDS,t)]
-        boards[t] = tiles(frame_at(t),saved[t][1])
+    for t in plan.times[1:]:
+        owner = 0 if t in plan.ends else plan.ends[bisect_left(plan.ends,t)]
+        boards[t] = tiles(plan.frame_at(t),saved[t][1])
         for k,v in sorted(boards[t].items()):
             owners[v].add(owner)
-            uses[v] += 2 if t in EXITS else 1
+            uses[v] += 2 if t in plan.exits else 1
             labels.setdefault(v,f'tile{k}At{t}')
 
     refs,expanded,definitions = {},{},defaultdict(list)
     for v,label in labels.items():
         if uses[v]>1 or v in inherited:
             owner = next(iter(owners[v])) if len(owners[v])==1 else 0
-            value = f'at{START}.board.lookup {inherited[v]}' if v in inherited else f'{v:#x}'
+            value = f'at{plan.start}.board.lookup {inherited[v]}' if v in inherited else f'{v:#x}'
             definitions[owner].append(f'def {label} : Nat := {value}')
             refs[v] = label
             expanded[label] = f'{v:#x}'
@@ -126,9 +174,9 @@ def shared_states(saved):
 
     states = {}
     for t,board in boards.items():
-        states[t] = state(t,'at',board,frame_at(t))
-        if t in EXITS:
-            box = frame_at(t+1)
+        states[t] = state(t,'at',board,plan.frame_at(t))
+        if t in plan.exits:
+            box = plan.frame_at(t+1)
             new = tiles(box,saved[t][1])
             if sorted(new.values())!=sorted(board.values()):
                 raise ValueError('Padding changed packed values')
@@ -136,76 +184,75 @@ def shared_states(saved):
     return definitions, states
 
 
-def start_state(t):
-    return ('after' if t in EXITS else 'at')+str(t)
-
-
 def generated(saved=None):
-    if saved is None:
-        saved = checkpoints()
-    definitions,states = shared_states(saved)
-    out = HERE/'Octa'
-    lines = [f'abbrev at{START} := Quad.{WORD}.at{START}']
-    for i,(x,y,w,h) in enumerate(BOXES[:-1]):
-        fields = (x,y,w//16,h//16,*MARGINS[i],BITS)
+    yield from proposals(OCTA,checkpoints() if saved is None else saved)
+
+
+def proposals(plan,saved):
+    definitions,states = shared_states(plan,saved)
+    out = HERE/plan.name
+    lines = [f'abbrev at{plan.start} := {plan.prior}.{WORD}.at{plan.start}']
+    for i,(x,y,w,h) in enumerate(plan.boxes[:-1]):
+        fields = (x,y,w//16,h//16,*plan.margins[i],BITS)
         lines += [f'def pad{i} : Continue.Padding := ⟨'+','.join(map(str,fields))+'⟩',
                   f'abbrev grid{i} := pad{i}.source']
-    lines += ['abbrev grid := pad3.target','',*definitions[0],'',*(states[t] for t in ENDS),'']
-    yield out/'Shared.lean', module(['Quad.Shared'],'\n'.join(lines),
+    lines += [f'abbrev grid := pad{len(plan.exits)-1}.target','',*definitions[0],'',*(states[t] for t in plan.ends),'']
+    yield out/'Shared.lean', module(plan,[plan.prior+'.Shared'],'\n'.join(lines),
                                     'Blocks share packed tile values and complete boundaries.')
 
-    grids = ['grid'+str(i) for i in range(len(EXITS))]+['grid']
-    for begin,end in zip((START,*ENDS[:-1]),ENDS,strict=True):
+    grids = ['grid'+str(i) for i in range(len(plan.exits))]+['grid']
+    for begin,end in zip((plan.start,*plan.ends[:-1]),plan.ends,strict=True):
         lines = [*definitions[end],'']
         parts = []
-        frame = grids[bisect_left(EXITS,end)]
+        frame = grids[bisect_left(plan.exits,end)]
         prev = begin
-        for t in TIMES:
+        for t in plan.times:
             if not begin<t<=end:
                 continue
             if t!=end:
                 lines.append(states[t])
-            lines.append(f'''theorem part{t} : Segment {frame} (ant band) {start_state(prev)} at{t} {t-prev} :=
+            lines.append(f'''theorem part{t} : Segment {frame} (ant band) {plan.start_state(prev)} at{t} {t-prev} :=
   MovingReplay.certify (by decide +kernel)
 ''')
             parts.append(f'part{t}')
             prev = t
-        lines.append(f'''theorem block{end} : Segment {frame} (ant band) {start_state(begin)} at{end} {end-begin} :=
+        lines.append(f'''theorem block{end} : Segment {frame} (ant band) {plan.start_state(begin)} at{end} {end-begin} :=
   {append(parts)}
 ''')
-        yield out/f'Block{end}.lean', module(['Octa.Shared'],'\n'.join(lines),
+        yield out/f'Block{end}.lean', module(plan,[plan.name+'.Shared'],'\n'.join(lines),
                                               f'Moves {begin} to {end} from the supplied state.')
 
-    compact = snapshot(COMPACT,BITS,*saved[STOP],True)
-    fields = ','.join(map(str,(*COMPACT,BITS)))
+    compact = snapshot(plan.compact,BITS,*saved[plan.stop],True)
+    fields = ','.join(map(str,(*plan.compact,BITS)))
+    repack = '' if plan.name=='Octa' else 'Octa.'
     body = f'''def tight : Replay.Frame := ⟨{fields}⟩
 def reduced : Snapshot := {compact}
 
 set_option maxHeartbeats 128000000 in
-theorem repacked : Repack.check grid at{STOP} tight reduced = true :=
+theorem repacked : {repack}Repack.check grid at{plan.stop} tight reduced = true :=
   by decide +kernel
 
-theorem same_state : decode grid at{STOP} = decode tight reduced :=
-  Repack.decode_eq repacked
+theorem same_state : decode grid at{plan.stop} = decode tight reduced :=
+  {repack}Repack.decode_eq repacked
 '''
-    yield out/'Compact.lean', module(['Octa.Shared','Octa.Repack'], body,
+    yield out/'Compact.lean', module(plan,[plan.name+'.Shared','Octa.Repack'], body,
                                       'Repack the endpoint with a new tile alignment.')
 
-    imports = ['Quad.'+WORD, *(f'Octa.Block{end}' for end in ENDS)]
+    imports = [plan.prior+'.'+WORD, *(f'{plan.name}.Block{end}' for end in plan.ends)]
     lines = []
-    for i,(begin,end) in enumerate(zip((START,*EXITS),(*EXITS,STOP),strict=True)):
+    for i,(begin,end) in enumerate(zip((plan.start,*plan.exits),(*plan.exits,plan.stop),strict=True)):
         frame = grids[i]
-        early = f'Quad.{WORD}.replay' if i==0 else f'lifted{i-1}'
-        dest = f'prior{i}' if end!=STOP else 'replay'
-        lines.append(f'''theorem continuation{i} : Segment {frame} (ant band) {start_state(begin)} at{end} {end-begin} :=
-  {append([f'block{t}' for t in ENDS if begin<t<=end])}
+        early = f'{plan.prior}.{WORD}.replay' if i==0 else f'lifted{i-1}'
+        dest = f'prior{i}' if end!=plan.stop else 'replay'
+        lines.append(f'''theorem continuation{i} : Segment {frame} (ant band) {plan.start_state(begin)} at{end} {end-begin} :=
+  {append([f'block{t}' for t in plan.ends if begin<t<=end])}
 
 theorem {dest} : Segment {frame} (ant band) initial at{end} {end} :=
   {early}.append continuation{i}
 ''')
-        if end==STOP:
+        if end==plan.stop:
             break
-        x,y,_ = LANDINGS[i]
+        x,y,_ = plan.landings[i]
         lines.append(f'''theorem first_exit{i} :
     (∀ t, t < {end} → {frame}.Inside (pos (ant band) blank t)) ∧
     pos (ant band) blank {end} = ({x},{y}) ∧
@@ -221,15 +268,15 @@ theorem transported{i} : pad{i}.check at{end} after{end} = true :=
 theorem lifted{i} : Segment {grids[i+1]} (ant band) initial after{end} {end} :=
   Continue.Padding.lift_segment prior{i} transported{i}
 ''')
-    lines.append(f'''theorem endpoint : walk (ant band) blank {STOP} = decode grid at{STOP} :=
+    lines.append(f'''theorem endpoint : walk (ant band) blank {plan.stop} = decode grid at{plan.stop} :=
   replay.from_blank.1
 
 /-- Only the checked prefix is closed. The later entrance is still open. -/
 theorem resume : walk (ant band) blank clock =
-    walk (ant band) (decode grid at{STOP}) {ENTRANCE-STOP} :=
-  replay.resume {ENTRANCE-STOP}
+    walk (ant band) (decode grid at{plan.stop}) {ENTRANCE-plan.stop} :=
+  replay.resume {ENTRANCE-plan.stop}
 ''')
-    yield out/f'{WORD}.lean', module(imports,'\n'.join(lines),
+    yield out/f'{WORD}.lean', module(plan,imports,'\n'.join(lines),
                                      'Pad one side exactly at each first exit.')
 
 

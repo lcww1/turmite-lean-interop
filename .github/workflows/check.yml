@@ -51,7 +51,7 @@ jobs:
 
   atlas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 210
     env:
       LEAN_NUM_THREADS: "2"
     steps:
@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier1296.Verified includes all earlier prefix batches.
+      # Frontier1662.Verified includes all earlier prefix batches.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -105,7 +105,13 @@ jobs:
       - name: Reconstruct 524288 moves, verify the four exits and repack the endpoint
         run: python3 -B studies/atlas-cohort/verify_octa.py
       - name: Verify 31 panels, both offset sets and 781 prefixes
-        run: python3 -B studies/atlas-cohort/verify_1296.py --fresh --replay
+        run: python3 -B studies/atlas-cohort/verify_1296.py --replay
+      - name: Check the first positional, observational and rectangle onsets
+        run: python3 -B studies/atlas-cohort/verify_eleven.py --fresh
+      - name: Reconstruct 1048576 moves and verify the final support
+        run: python3 -B studies/atlas-cohort/verify_mega.py
+      - name: Verify 24 panels through lag 1662, phase limits and 805 prefixes
+        run: python3 -B studies/atlas-cohort/verify_1662.py --fresh --replay
       - name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py
@@ -118,5 +124,7 @@ jobs:
           python3 -B studies/atlas-cohort/benchmark_long.py
           python3 -B studies/atlas-cohort/benchmark_spacing.py
           python3 -B studies/atlas-cohort/verify_spacing.py
+          python3 -B studies/atlas-cohort/benchmark_cross.py
+          python3 -B studies/atlas-cohort/verify_cross.py
       - name: Check the combined Atlas ledger
         run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"

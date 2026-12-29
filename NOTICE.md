@@ -59,3 +59,7 @@ The [35 case files](studies/atlas-cohort/frontier1124-sources.csv) adapt Liam We
 ## Frontier through lag 1,296 and checkpoint comparison
 
 The [31 additional cases](studies/atlas-cohort/frontier1296-sources.csv) use the same MIT-licensed Atlas sources by Liam Welsh. See [provenance](studies/atlas-cohort/FRONTIER1296.md#provenance) for the adaptations and prior mathematical work. This study adds [phase enumeration](studies/atlas-cohort/Frontier1296/Threshold.lean), [blank prefixes](studies/atlas-cohort/Frontier1296/Schedule.lean), a [longer control](studies/atlas-cohort/OCTA.md) and [checkpoint measurements](studies/atlas-cohort/SPACING.md).
+
+## Frontier through lag 1,662 and a separate blank proof
+
+The [24 additional cases](studies/atlas-cohort/frontier1662-sources.csv) adapt the same MIT-licensed Atlas sources by Liam Welsh. See [provenance](studies/atlas-cohort/FRONTIER1662.md#provenance). The [eleven-letter case](studies/atlas-cohort/ELEVEN.md#what-is-reused-from-mcnamara) credits the volunteer Langton’s Ant Project for the earlier report and Tim McNamara for the rectangle criterion and sampled witness for the mirror. The Lean rectangle and reflection proofs reconstruct the witness. The optional comparison runs McNamara’s original checker in a separate local checkout.

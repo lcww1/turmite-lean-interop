@@ -18,7 +18,7 @@
 | [`TurmiteInterop.SegmentedReplay`](../TurmiteInterop/SegmentedReplay.lean) | [Exact replay and checkpoints](SegmentedReplay.md) with `Frame.certify`, `Frame.Segment.append` and `Frame.chain_sound` |
 | [`TurmiteInterop.SparseReplay`](../TurmiteInterop/SparseReplay.lean) | [Tiled checkpoints](SparseReplay.md) with `certify`, `Segment.append` and `chain_sound` |
 | [`TurmiteInterop.ReplayTile`](../TurmiteInterop/ReplayTile.lean) | [Reuse a dense 16 × 16 prefix](SparseReplay.md) with `of_tile` and `decode_liftTile` |
-| [`TurmiteInterop.MovingReplay`](../TurmiteInterop/MovingReplay.lean) | [One active tile](MovingReplay.md), `MovingReplay.run_eq` and `MovingReplay.certify` on existing sparse checkpoints. See the [checkpoint spacing measurements](../studies/atlas-cohort/SPACING.md) and [524,288-move example](../studies/atlas-cohort/OCTA.md) |
+| [`TurmiteInterop.MovingReplay`](../TurmiteInterop/MovingReplay.lean) | [One active tile](MovingReplay.md), `MovingReplay.run_eq` and `MovingReplay.certify` on existing sparse checkpoints. See the [checkpoint spacing measurements](../studies/atlas-cohort/SPACING.md) and [cross-rule comparison](../studies/atlas-cohort/CROSS.md) with a [1,048,576-move example](../studies/atlas-cohort/MEGA.md) |
 | [`TurmiteInterop.MovingProfile`](../TurmiteInterop/MovingProfile.lean) | `MovingReplay.loads_eq` relates logical tile loads to runs of departures in the mathematical walk |
 | [`TurmiteInterop.PatchReplay`](../TurmiteInterop/PatchReplay.lean) | [Changed tiles only](PatchReplay.md), `PatchReplay.certify`, `chain_sound`, `ink_unlisted` and `unique` |
 | [`TurmiteInterop.TileSupport`](../TurmiteInterop/TileSupport.lean) | `SparseReplay.Board.support` enumerates each nonzero key once and `length_support` verifies the count |
@@ -64,5 +64,7 @@ This proves `same_period` with an onset A ≥ N, without multiplying p. It does 
 The [diagonal highway study](../studies/diagonal-highways/) gives an explicit counterexample in the library's own types, [`PowerTransfer.fails_without_finite_paint`](../studies/diagonal-highways/proofs/PowerTransfer.lean). It also shows that a single painted cell can delay the earliest observational onset by an arbitrarily large amount. Both results use `run_eq`, which holds for valid infinite tapes.
 
 ## Reusing existing work
+
+Within `studies/atlas-cohort`, [`Eleven.Rectangle`](../studies/atlas-cohort/Eleven/Rectangle.lean) turns McNamara’s rectangle criterion into repeating events. [`Eleven.Mirror`](../studies/atlas-cohort/Eleven/Mirror.lean) transports the result to a reflected rule. [`Frontier1662.PhaseLimit`](../studies/atlas-cohort/Frontier1662/PhaseLimit.lean) checks the first disagreement of two starting phases. [`Frontier1296.Cross`](../studies/atlas-cohort/Frontier1296/Cross.lean) gives the exact change in logical tile loads when joining checkpoint intervals. These imports are study modules.
 
 The normal package declares its own scoped types. A theorem about an original `TurmiteLean.Highways.State` cannot simply be applied to a separate `TurmiteInterop.State`. Use the [original-source build](Verification.md#original-source-build) when type identity matters. For a different upstream revision, first check the rule phase, heading convention, write time and definition of highway. Keep a new adapter separate and give it an explicit revision and a client theorem.

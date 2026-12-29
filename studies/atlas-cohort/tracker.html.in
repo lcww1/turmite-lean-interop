@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1270px;padding:35px 30px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;color:var(--green);font:650 12px/1.5 system-ui;letter-spacing:1.5px}header span{display:flex;align-items:center;gap:10px}h1{font:500 clamp(35px,5vw,60px)/1.1 Georgia,serif;margin:26px 0 10px;letter-spacing:-1.7px}p{margin:7px 0;color:var(--muted);max-width:920px}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin:24px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #stats div{background:white;padding:19px}small{color:var(--muted);font-size:13px}strong{font-weight:620}#stats b{display:block;font:500 30px/1.6 Georgia,serif;color:var(--ink)}
-.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:65.041%}.band i+i{background:#d49a52;width:16.414%}.band i+i+i{background:#a3b1c4;width:18.545%}
+.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:65.061%}.band i+i{background:#d49a52;width:16.906%}.band i+i+i{background:#a3b1c4;width:18.033%}
 nav{display:flex;gap:8px;align-items:center;margin:16px 0 12px;flex-wrap:wrap}button,select,input{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b4c3bf;background:#fff;padding:8px 12px;border-radius:6px;max-width:100%}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--green);background:#e0f0eb;color:#00453e}#results{font-weight:650}
 button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26a78a}
 .buttons{margin-top:25px;gap:6px}.buttons button{padding:8px 9px}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650}label input,label select{font-weight:400}
@@ -80,19 +80,40 @@ details.extra{background:#fff;border:1px solid var(--line);border-radius:9px;pad
 #rotation nav label{display:flex;flex-direction:row;align-items:center;gap:8px}
 #rotation nav select{min-width:70px}
 #rotation p b{overflow-wrap:anywhere}
+#onsets .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#onsets .steps button[aria-pressed=true]{color:white;background:#116b5e}
+#onsets .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:465px}
+#onsets .board{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:6px 0}
+#onsets .board span{border-radius:3px;line-height:1.9;background:#e1f2ea;text-align:center;font-weight:600}
+#onsets .board span.conflict{background:#ffdfac;color:#683604}
+#onsets .board span.head{box-shadow:inset 0 0 0 2px #213e52}
+#onsets .pair small{display:block}
+#onsets .compare{display:grid;grid-template-columns:minmax(310px,465px) 1fr;align-items:center;gap:0 32px}
+@media(max-width:800px){#onsets .compare{display:block}#onsets .pair{gap:7px}}
 </style></head><body><main>
 <header><span><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27H13V18H22V9H29M4 19V10H13V2" fill="none" stroke="#137264" stroke-width="3.2"/><rect fill="#c97732" x="19" y="15" width="6" height="6"/></svg>TURMITELEAN &nbsp; / &nbsp; RESEARCH LEDGER</span>29 DEC 2026</header>
 <h1>Atlas proof progress</h1>
-<p>Of 4,880 spellings, 886 belong to the frontier. Through lag 1,296, Lean classifies 782 flexible and 19 rigid frontier cases on prepared panels. All 801 entrances matched numerically. Each still needs a proof from blank.</p>
+<p>Of 4,880 spellings, 886 belong to the frontier. Through lag 1,662, Lean classifies 806 flexible and 19 rigid frontier cases on prepared panels. All 825 entrances matched numerically. Each still needs a proof from blank.</p>
 <section id="stats">
 <div><small>01 &nbsp; Visit-count theorem</small><b>Complete</b><small>Exact counts and grouped minima</small></div>
 <div><small>02 &nbsp; Prefix cohort</small><b>3,171 / 3,171</b><small>All proved from blank</small></div>
-<div><small>03 &nbsp; Frontier panels</small><b>801 / 886</b><small>Conditional on entrance</small></div>
-<div><small>04 &nbsp; Other blank paths</small><b>3 / 823</b><small>Two rigid and one flexible</small></div></section>
+<div><small>03 &nbsp; Frontier panels</small><b>825 / 886</b><small>Conditional on entrance</small></div>
+<div><small>04 &nbsp; Other blank paths</small><b>4 / 823</b><small>Two rigid and two flexible</small></div></section>
 <div class="band" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="legend"><strong class="proved">3,174 proved from blank</strong><strong class="conditional">801 conditional</strong><strong class="survey">905 survey only</strong></div>
-<p><strong>New 31 through lag 1,296.</strong> All 31 are primitive and flexible on their prepared panels. Lean verifies 32,768 moves from blank for each. Thirteen borrow the opening from another rule. Grouping visits by line alone leaves 140 of 218 compatible offsets. Twelve rules lose offsets and five lose all of them. <button class="inspect" id="offsetExample">See why eight visits matter</button></p>
+<div class="legend"><strong class="proved">3,175 proved from blank</strong><strong class="conditional">825 conditional</strong><strong class="survey">880 survey only</strong></div>
+<p><strong>New 24 through lag 1,662.</strong> Each is primitive and flexible on its prepared panel. Lean verifies 65,536 moves from blank per rule. Three proofs reuse another opening. At the exact minima 178 starting phases pass. Grouping by whole line leaves 110, with three rules losing all options. <button class="inspect" id="offsetExample">Compare two visits with nine</button> · <button class="inspect" id="longExample">Explore the 11-visit match</button></p>
 
+<details class="extra" id="onsets"><summary>From blank · Three first times for LLLLLLLLRRR</summary>
+<p>The path repeats with drift (2, 2) every 156 moves. Pick a move to compare the phases in a rectangle with those in its translate one period later. North is up. The head is outlined. Gold cells disagree.</p>
+<div class="steps" role="group" aria-label="Compare starting times"><button>178 · Position</button><button>179 · Observation</button><button>180 · Rectangle</button></div>
+<div class="compare"><div class="pair"><div id="firstBoard"></div><div id="secondBoard"></div></div>
+<div aria-live="polite"><p id="onsetNote"></p><p>Lean proves all three earliest times for this lag and drift. These boards illustrate the proof. The rule was previously reported by the volunteer Langton’s Ant Project. Tim McNamara’s rectangle certificate for the mirror corresponds to a later start at 646.</p></div></div>
+</details>
+<details class="extra" id="cross"><summary>Checkpoint spacing across three rules &nbsp;·&nbsp; 48 timed runs</summary>
+<p>Each proof begins from blank and ends at move 16,384. We chose the smallest, median and largest numbers of distinct departure sites among the previous 31 rules. The 512-move spacing reduced compiled size by about 40% on all three.</p>
+<div class="panel"><table aria-label="Checkpoint spacing across three rules"><thead><tr><th>Rule</th><th>Sites</th><th>Spacing</th><th>Compile s</th><th>Replay s</th><th>Compiled bytes</th></tr></thead><tbody>CROSSROWS</tbody></table></div>
+<small>Each rule has four rounds on a shared M5 Pro. Each cell shows the median and its median paired change against the mean of two identical 256 controls per round. Lower values are better.</small>
+</details>
 <details class="extra" id="spacing"><summary>How far apart should checkpoints be? &nbsp;·&nbsp; 36 timed runs</summary>
 <p>All five spacings replay the same 16,384 moves of the control, from move 245,760 to 262,144. The median time and file size below are per verified move. Peak memory is per process. Each proof includes both endpoint snapshots.</p>
 <div class="panel"><table aria-label="Direct replay by checkpoint spacing">
@@ -100,16 +121,20 @@ details.extra{background:#fff;border:1px solid var(--line);border-radius:9px;pad
 <tbody>SPACINGROWS</tbody></table></div>
 <small>In each of six rounds, the reference is the average of two identical 256-move runs. Percentages are median changes relative to that round’s reference. Smaller values indicate lower costs. These timings on a shared M5 Pro describe one control segment.</small>
 </details>
-<details class="extra" id="control"><summary>Where the control left its frame &nbsp;·&nbsp; 524,288 moves</summary>
+<details class="extra" id="control"><summary>Where the control left its frame &nbsp;·&nbsp; 1,048,576 moves</summary>
 <p><b>LLRRRRLRRLRLRLRR</b> first landed outside the 80 × 80 frame at move 191,616, at (−10, 40). The move wrote its departure cell inside the frame. The proof split a checkpoint interval into two runs of 128 moves and added 16 rows on the north side before the next write.</p>
-<p>At move 262,144 the head is at (−14, 0) facing north. Lean proves the 80 × 96 endpoint frame is minimal among rectangles with whole 16 × 16 tiles. Four more crossings lead to the extended endpoint.</p>
+<p>At move 262,144 the head is at (−14, 0) facing north. Lean proves the 80 × 96 endpoint frame is minimal among rectangles with whole 16 × 16 tiles. Seven more crossings lead to the extended endpoint.</p>
 <div class="panel"><table aria-label="Frame extensions after move 262144"><thead><tr><th>Move</th><th>First landing outside</th><th>New tile strip</th><th>Frame after extension</th></tr></thead><tbody>
 <tr><td>287,741</td><td>(−41, 10)</td><td>West</td><td>96 × 96</td></tr>
 <tr><td>355,199</td><td>(40, 9)</td><td>East</td><td>112 × 96</td></tr>
 <tr><td>401,040</td><td>(−22, 56)</td><td>North</td><td>112 × 112</td></tr>
 <tr><td>451,510</td><td>(−1, −41)</td><td>South</td><td>112 × 128</td></tr>
+<tr><td>778,501</td><td>(−57, −12)</td><td>West</td><td>128 × 128</td></tr>
+<tr><td>806,463</td><td>(56, 25)</td><td>East</td><td>144 × 128</td></tr>
+<tr><td>1,046,450</td><td>(−5, −57)</td><td>South</td><td>144 × 144</td></tr>
 </tbody></table></div>
-<p>At move 524,288 the head is at (10, 18) facing south. The final tape has 7,202 nonzero cells. Lean proves that growing the old frame by whole tiles requires 112 × 128. Realigning the grid lets the same endpoint fit in 96 × 112, the minimum dimensions in whole tiles. The proposed entrance at move 102,375,435 still needs 101,851,147 moves of proof.</p>
+<p>At move 524,288 the head is at (10, 18) facing south. The tape then has 7,202 nonzero cells. Lean proves that growing the old frame by whole tiles requires 112 × 128. Realigning the grid lets the same endpoint fit in 96 × 112, the minimum dimensions in whole tiles.</p>
+<p>At move 1,048,576 the head is at (22, −38) facing north. The 11,221 nonzero cells span 123 columns and 129 rows. Realigning the final 144 × 144 frame fits the endpoint into 128 × 144. The proposed entrance at move 102,375,435 still needs 101,326,859 moves of proof.</p>
 </details>
 <details class="extra" id="reuseStudy"><summary>Which blocks recur? &nbsp;·&nbsp; Prior 35 rules</summary>
 <p><strong>Through lag 1,124.</strong> Lean checks the first 16,384 moves from blank for each spelling. One rule also has a second proof using two local sources. Together they supply 68 translated blocks. Nine of those blocks agree on every turn while differing on all 16 reads. <button class="inspect" id="traceExample">Step through a verified pair</button></p>
@@ -149,9 +174,9 @@ details.extra{background:#fff;border:1px solid var(--line);border-radius:9px;pad
 <div class="panel"><table aria-label="Illustrated survey spellings and verification evidence"><thead><tr><th>Literal rule</th><th>Blank status</th><th>Outcome</th><th>Lag</th><th>Drift</th><th>Min visits</th><th>Line min</th><th>Proved prefix</th><th>Clock</th><th>Remaining</th><th id="kind">Opening</th><th id="amount">Blocks</th></tr></thead><tbody id="body"></tbody></table></div>
 <p id="details"></p>
 <p><b>Two rules share 1,327 moves.</b> The proof for LRLRLRRLRRLLRLRR extends the older prefix for LRLRLRRLRRLLLRRR from 256 to 1,327. At move 1,328 the heads separate. This transfer is counted once in the prefix totals.</p>
-<p><b>Blank paths.</b> The 781 partial proofs cover 3,140,143 moves, including one 524,288-move control. Four frequency checks extended earlier prefixes to 8,192. Their detail views show the original experiments. “Remaining” counts the moves from each proved prefix to its numerical entrance. For survey-only rows, lag and outcome are predictions.</p>
-<p><b>Reuse.</b> For the latest 31 and the previous batches of 35, 45 and 55, “Opening” describes the first 256 moves. “Blocks” counts later 16-move translations within the same walk. The 31 use direct continuation after the opening. The 35 and 45 match turns. The 55 require identical phases. Only the 35 use a frequency cutoff. For the previous 77, “Saved” counts packed values omitted across seven checkpoints compared with full boards.</p>
-<p><b>Line test.</b> Across these 243 spellings, grouping visits by line merges distinct residue classes. It overcounts the minimum for 142 rules and makes the rotation test fail for 41. The latest 31 account for 12 overcounts and five failures. A dash means no value in this ledger.</p>
+<p><b>Blank paths.</b> The 805 partial proofs cover 5,237,295 moves, including one 1,048,576-move control. Four frequency checks extended earlier prefixes to 8,192. Their detail views show the original experiments. “Remaining” counts the moves from each proved prefix to its numerical entrance. For survey-only rows, lag and outcome are predictions.</p>
+<p><b>Reuse.</b> For the latest 24 and the previous batches of 31, 35, 45 and 55, “Opening” describes the first 256 moves. “Blocks” counts later 16-move translations within the same walk. The 24 and 31 use direct continuation after the opening. The 35 and 45 match turns. The 55 require identical phases. Only the 35 use a frequency cutoff. For the previous 77, “Saved” counts packed values omitted across seven checkpoints compared with full boards.</p>
+<p><b>Line test.</b> Across the six batches from lag 421 to 1,662, grouping by line overcounts the visit minimum for 155 of 267 spellings and makes the rotation test fail for 44. The latest 24 account for 13 overcounts and three failures. A dash means no value in this ledger.</p>
 <footer>Derived from Liam Welsh, <a href="https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6">Turmite Highway Atlas</a>, © 2026 Liam Welsh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This ledger adds proof coverage, phase classification and prefix lengths. Third-party rights and <a href="https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/REUSE.md">Atlas data terms</a> apply. All filtering runs locally.</footer>
 </main>
 <dialog id="experiment" aria-labelledby="name">
@@ -159,7 +184,7 @@ details.extra{background:#fff;border:1px solid var(--line);border-radius:9px;pad
 <h2 id="name"></h2><p id="counts"></p>
 <section id="rotation" hidden>
 <p id="direct"></p>
-<p><b>Try a different starting phase.</b> Each visit advances the phase by one. The two starting phases must give the same turn for every visit in the minimum. Green marks matching turns in that range. The line test can require extra visits to the right of the divider.</p>
+<p><b>Try a different starting phase.</b> Each visit advances the phase by one. The two starting phases must give the same turn for every visit in the minimum. Green marks matching turns in that range. The divider ends the exact test. For the new 24, the grid extends to the first disagreement or the line minimum, whichever comes later.</p>
 <nav><label>Starting phase <select id="trial"></select></label><button id="restorePhase">Use recorded offset</button></nav>
 <div class="grid" id="letters" aria-label="Turns by visit"></div>
 <p id="trialStatus" aria-live="polite"></p><p id="validPhases"></p>
@@ -273,16 +298,44 @@ function comparePair(rule,hit){
  update();get('walk').showModal()
 }
 get('traceExample').onclick=()=>comparePair('LLLLLRLLLLRRRLRR',hits.LLLLLRLLLLRRRLRR.find(h=>+h.later===1552));
-const direct=r=>r.study==='Frontier through 1296',frequent=r=>r.study==='Frontier through 1124',interval=r=>r.study==='Frontier through 876',patchRows=r=>!!r.layout;
-const borrowed=r=>direct(r)&&!!r.seed_origin;
-const upcoming=r=>r.priority==='3'&&!r.study&&+r.period<=1662;
+const panels=ONSETDATA;
+function showOnset(i){
+ const p=panels[i];
+ document.querySelectorAll('#onsets .steps button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ for(let j=0;j<2;j++){
+  const box=get(j?'secondBoard':'firstBoard'),pose=j?p.second:p.first;
+  const label=document.createElement('b'),coords=document.createElement('small'),grid=document.createElement('div');
+  label.textContent='Move '+(p.t+j*156);
+  coords.textContent='('+pose[0]+', '+pose[1]+') · '+['north','east','south','west'][pose[2]];
+  grid.className='board';
+  for(const [x,y,a,b] of p.cells){
+   const cell=document.createElement('span'),u=x+2*j,v=y+2*j;
+   cell.textContent=j?b:a;
+   cell.title='('+u+', '+v+') · phase '+cell.textContent;
+   if(a!==b)cell.classList.add('conflict');
+   if(pose[0]===u&&pose[1]===v)cell.classList.add('head');
+   grid.appendChild(cell)
+  }
+  box.replaceChildren(label,coords,grid)
+ }
+ get('onsetNote').textContent=[
+  'The head has translated correctly. The headings are opposite, and the phases read are 10 and 5. All later positions translate.',
+  'The headings and readings now agree. The lower-left corner is never needed in the 156 moves, yet any enclosing rectangle includes it. Phase 0 at (1, −1) disagrees with phase 6 at (3, 1). Omitting this cell suffices.',
+  'The bottom row is no longer needed. A complete 5 × 6 rectangle works, and no rectangle with fewer cells can contain this block.'
+ ][i]
+}
+document.querySelectorAll('#onsets .steps button').forEach((b,i)=>b.onclick=()=>showOnset(i));
+showOnset(1);
+const latest=r=>r.study==='Frontier through 1662',prior=r=>r.study==='Frontier through 1296',direct=r=>latest(r)||prior(r),frequent=r=>r.study==='Frontier through 1124',interval=r=>r.study==='Frontier through 876',patchRows=r=>!!r.layout;
+const borrowed=r=>latest(r)&&!!r.seed_origin,previousLoan=r=>prior(r)&&!!r.seed_origin;
+const upcoming=r=>r.priority==='3'&&!r.study&&+r.period<=2060;
 const sets=[
- ['New 31',direct],['Borrowed 13',borrowed],
+ ['New 24',latest],['Borrowed 3',borrowed],['Prior 31',prior],['Borrowed 13',previousLoan],
  ['Prior 35',frequent],['Borrowed 5',r=>frequent(r)&&!!r.seed_origin],
  ['16 reads differ',r=>+r.all_different_blocks>0],
  ['Prior 45',interval],['Prior 55',r=>r.study==='Frontier through 726'],['Prior 77',patchRows],
  ['Line overcount',r=>+r.line_minimum>+r.min_visits],['Failed line test',r=>r.line_accepts==='false'],
- ['All prefixes',r=>!!r.checked_prefix],['Next 24',upcoming],
+ ['All prefixes',r=>!!r.checked_prefix],['Next 19',upcoming],['Other blank proofs',r=>r.priority==='4'&&!!r.study],
  ['Frontier',r=>r.priority==='3'],['Full survey',r=>true]];
 let tab=0,page=0,view=[];const per=15;
 function choose(i){tab=i;page=0;for(const k of ['query','status','outcome','order'])get(k).value=k==='order'?'rule':'';render()}
@@ -347,16 +400,16 @@ function showOffsets(r){
   ' Direct replay completes the prefix through move '+num(r.checked_prefix)+'. The entrance still needs '+num(r.remaining_moves)+' moves of proof.';
  get('validPhases').textContent='The exact test accepts '+offsetList(lo)+'. '+
    (lo===hi?'The two minima agree.':'The line minimum allows '+offsetList(hi)+'.')+
-   (+r.period===1296?' This is the only new rule with exactly one compatible positive offset. One extra visit rules it out.':'');
+   (+r.period===1296?' This was the only rule in the previous batch with one compatible positive offset. One extra visit rules it out.':'');
  trial.replaceChildren(...offsets.map(a=>new Option(String(a),String(a))));
  function draw(){
-  const a=+trial.value,g=get('letters');g.replaceChildren();g.style.gridTemplateColumns='66px repeat('+hi+', minmax(26px, 1fr))';
+  const a=+trial.value,g=get('letters'),limit=latest(r)?+r.phase_limits.split('|')[a-1]:null,shown=Math.max(hi,limit===null?0:limit+1);g.replaceChildren();g.style.gridTemplateColumns='66px repeat('+shown+', minmax(26px, 1fr))';
   function put(value,cls){
    const cell=document.createElement('span');cell.textContent=value;cell.className=cls;g.appendChild(cell)
   }
   for(const j of [-1,0,a]){
    put(j<0?'Visit':'Phase '+j,'rowName');
-   for(let i=0;i<hi;i++){
+   for(let i=0;i<shown;i++){
     const cls=j<0?'tag':j>0&&turns(j,i)!==turns(0,i)?'changed':i<lo?'exact':'';
     put(j<0?i+1:turns(j,i),cls+(i===lo?' extraRange':''))
    }
@@ -365,12 +418,14 @@ function showOffsets(r){
   note.className=good?'':'bad';
   note.textContent='Offset '+a+(good?' passes':' fails')+' the exact test at '+lo+(lo===1?' visit':' visits')+
     (lo===hi?'.':(extra?' and passes':' and fails')+' the line test at '+hi+' visits.');
+  if(limit!==null)note.textContent+=' Lean verifies the first disagreement at visit '+(limit+1)+'.';
  }
  trial.onchange=draw;
  get('restorePhase').onclick=()=>{trial.value=r.alternative;draw()};
  trial.value=r.alternative;draw()
 }
-get('offsetExample').onclick=()=>inspect(rows.find(r=>direct(r)&&+r.period===1296));
+get('offsetExample').onclick=()=>inspect(rows.find(r=>latest(r)&&+r.period===1500));
+get('longExample').onclick=()=>{inspect(rows.find(r=>latest(r)&&+r.period===1384));get('trial').value='7';get('trial').onchange()};
 function inspect(r){
  const old=!!r.layout;
  get('mode').textContent=direct(r)?'PHASE COMPARISON  /  LEAST LAG '+num(r.period):old?'CHECKPOINT COMPARISON  /  MOVES 256–2,048':'PROOF REUSE  /  MOVES 0–'+num(experimentStop(r));
@@ -422,7 +477,7 @@ function render(){
  get('results').textContent=view.length?num(start+1)+'–'+num(start+shown.length)+' of '+num(view.length)+' spellings':'No matching spellings';
  get('hint').hidden=!shown.some(r=>direct(r)||r.layout||r.translated_blocks!=='');
  const old=sets[tab][1]===patchRows;
- get('kind').textContent=old?'Patches':'Opening';const isNew=[direct,borrowed].includes(sets[tab][1]);get('amount').textContent=old?'Saved':isNew?'Offset':'Blocks';
+ get('kind').textContent=old?'Patches':'Opening';const isNew=[latest,borrowed,prior,previousLoan].includes(sets[tab][1]);get('amount').textContent=old?'Saved':isNew?'Offset':'Blocks';
  const root=get('body');root.replaceChildren();
  for(const r of shown){let tr=document.createElement('tr');root.append(tr);
  [r.rule,r.blank_status,r.outcome,num(r.period),'('+r.dx+', '+r.dy+')',r.min_visits,num(r.line_minimum),num(r.checked_prefix),num(r.entrance_clock||r.segmented_clock),num(r.remaining_moves),old?num(r.patches):(!direct(r)&&r.translated_blocks===''?'—':r.seed_origin?'Borrowed':'Direct'),old?num(r.saved_values):isNew?num(r.alternative):num(r.translated_blocks)].forEach((v,i)=>{let td=document.createElement('td');if(i===0&&(direct(r)||r.layout||r.translated_blocks!=='')){
@@ -431,7 +486,7 @@ function render(){
   if(i===1)td.className='state '+r.blank_status.split(' ')[0];tr.append(td)})}
  const sum=k=>num(view.reduce((t,r)=>t+Number(r[k]),0)),n=view.filter(r=>r.checked_prefix).length;
  get('details').textContent=n?num(n)+' filtered prefixes cover '+sum('checked_prefix')+' moves. Their remaining obligations total '+sum('remaining_moves')+' moves.':'The selection has no partial blank prefixes.';
- if(sets[tab][1]===upcoming)get('details').textContent='The next 24 candidates cover lags 1,308 to 1,662. The current selection has '+sum('period')+' period departures.';
+ if(sets[tab][1]===upcoming)get('details').textContent='The next 19 candidates cover lags 1,684 to 2,060. The current selection has '+sum('period')+' period departures.';
  if(isNew&&view.length)get('details').textContent+=' The exact test accepts '+num(view.reduce((n,r)=>n+r.exact_offsets.split('|').length,0))+' offsets across this selection. Line grouping loses '+sum('offsets_lost')+'. Offset is the first positive starting phase that passes the exact turn test. Select a spelling to try all offsets.';
  if(!isNew&&view.some(r=>r.translated_blocks!=='')){
   get('details').textContent+=' Across the selection, '+sum('translated_blocks')+' translated blocks and '+view.filter(r=>r.seed_origin).length+' borrowed openings cover '+sum('reused_moves')+' moves.';

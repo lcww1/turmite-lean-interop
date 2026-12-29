@@ -32,6 +32,7 @@ def ledger():
         'Frontier876Export.lean': 'frontier876-replay.csv',
         'Frontier1124Export.lean': 'frontier1124-replay.csv',
         'Frontier1296Export.lean': 'frontier1296-replay.csv',
+        'Frontier1662Export.lean': 'frontier1662-replay.csv',
     }
     checked = {}
     for priority,label,script,args in [
@@ -46,6 +47,8 @@ def ledger():
         (3,'Frontier through 876','Frontier876Export.lean',[]),
         (3,'Frontier through 1124','Frontier1124Export.lean',[]),
         (3,'Frontier through 1296','Frontier1296Export.lean',[]),
+        (3,'Frontier through 1662','Frontier1662Export.lean',[]),
+        (4,'Segmented replay','ElevenExport.lean',[]),
         (4,'Rigid control','Export.lean',['--control']),
         (4,'Segmented replay','ShortExport.lean',['--complete'])]:
         exported = lean_rows(script,*args)
@@ -60,11 +63,11 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('Schedule1296Export.lean')
+    schedule = lean_rows('Schedule1662Export.lean')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
                if study == 'Short frontier' or study.startswith('Frontier through ')}
-    if len(schedule) != 781 or len(prefixes) != 781 or set(prefixes) != planned:
+    if len(schedule) != 805 or len(prefixes) != 805 or set(prefixes) != planned:
         raise ValueError('Incomplete or repeated prefix')
     for r in schedule:
         if checked[r['rule']][2] != r['clock'] or not 0 < int(r['steps']) <= int(r['clock']):
@@ -86,18 +89,18 @@ def ledger():
                          remaining_moves=int(clock)-prefix if prefix else ''))
     expected = {
         (2,'proved from blank','flexible'): 3171,
-        (3,'conditional on entrance','flexible'): 782,
+        (3,'conditional on entrance','flexible'): 806,
         (3,'conditional on entrance','rigid'): 19,
-        (3,'survey only','flexible'): 85,
-        (4,'proved from blank','flexible'): 1,
+        (3,'survey only','flexible'): 61,
+        (4,'proved from blank','flexible'): 2,
         (4,'proved from blank','rigid'): 2,
-        (4,'survey only','flexible'): 808,
+        (4,'survey only','flexible'): 807,
         (4,'survey only','rigid'): 12,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 3140143 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1488678375278):
+    if (sum(prefixes.values()) != 5237295 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1540363620322):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -105,9 +108,9 @@ def ledger():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
-    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 31 and the previous batch')
+    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 24 and previous batches')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier1296.Verified','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier1662.Verified','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')
@@ -120,4 +123,5 @@ if __name__=='__main__':
                  lean_rows('Detail876Export.lean'),lean_rows('Hits876Export.lean'),
                  lean_rows('Trace876Export.lean'),
                  lean_rows('Detail1124Export.lean'),lean_rows('Hits1124Export.lean'),
-                 lean_rows('Trace1124Export.lean'),lean_rows('Detail1296Export.lean'))
+                 lean_rows('Trace1124Export.lean'),lean_rows('Detail1296Export.lean'),
+                 lean_rows('Detail1662Export.lean'))

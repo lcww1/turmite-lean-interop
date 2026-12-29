@@ -2,8 +2,7 @@
 import argparse
 import re
 
-from generate_octa import (BITS, BLOCK, BOXES, COMPACT, ENDS, EXITS, HERE, NS, SETTINGS,
-                           START, STEP, STOP, TIMES, WORD, checkpoints, frame_at, generated,
+from generate_octa import (BITS, HERE, OCTA, SETTINGS, WORD, checkpoints, generated,
                            snapshot, tiles)
 from verify_quad import sources as prefix_sources
 from verify_sparse import check_axioms, run
@@ -17,38 +16,42 @@ CROSSINGS = ((287741,-41,10,3),(355199,40,9,1),(401040,-22,56,0),(451510,-1,-41,
 def sources():
     """Regenerate proposed states and count inherited and new tile literals."""
     prefix_sources()
-    if (START, STEP, BLOCK, STOP, BITS, BOXES, COMPACT) != (
-            262144, 256, 8192, 524288, 4, FRAMES, (-50,-46,96,112)):
+    if (OCTA.start,OCTA.step,OCTA.block,OCTA.stop,BITS,OCTA.boxes,OCTA.compact) != (
+            262144,256,8192,524288,4,FRAMES,(-50,-46,96,112)):
         raise ValueError('Changed continuation parameters')
-    if (len(TIMES)!=1029 or len(ENDS)!=36 or set(EXITS)-set(ENDS)
-            or EXITS!=tuple(e[0] for e in CROSSINGS)):
+    check_inputs(OCTA,checkpoints(),generated,CROSSINGS,1029,36)
+
+
+def check_inputs(plan,saved,generate,crossings,time_count,block_count):
+    if (len(plan.times)!=time_count or len(plan.ends)!=block_count or set(plan.exits)-set(plan.ends)
+            or plan.exits!=tuple(e[0] for e in crossings)):
         raise ValueError('Missing exit split')
-    saved = checkpoints()
     data, paths = [], set()
-    for path,text in generated(saved):
+    for path,text in generate(saved):
         paths.add(path)
         if path.read_bytes() != text.encode():
             raise ValueError('Changed generated source '+str(path))
         if path.stem.startswith('Block'):
-            if re.findall(r'^import (.+)$',text,re.M) != ['Octa.Shared']:
+            if re.findall(r'^import (.+)$',text,re.M) != [plan.name+'.Shared']:
                 raise ValueError('The block depends on another proof block '+path.stem)
         data.extend(re.findall(r'^def (?:at\d+|after\d+|tile\d+At\d+) : (?:Snapshot|Nat) := (.*)$',
                                text,re.M))
     # Repack is the handwritten soundness lemma. Compact has a separate
     # final state with a shifted tile origin, excluded from the block totals.
-    paths.add(HERE/'Octa/Repack.lean')
-    if paths != set((HERE/'Octa').rglob('*.lean')):
+    if plan.name=='Octa':
+        paths.add(HERE/'Octa/Repack.lean')
+    if paths != set((HERE/plan.name).rglob('*.lean')):
         raise ValueError('Unexpected generated file set')
-    for path in (HERE/'Octa.lean', *paths):
+    for path in (HERE/(plan.name+'.lean'), *paths):
         if re.search(r'\b(sorry|sorryAx|admit|native_decide|ofReduceBool|axiom)\b|import\s+Challenge\b',
                      path.read_text()):
             raise ValueError('Check source '+str(path))
-    initial = tiles(FRAMES[0],saved[START][1])
-    boards = [(t,frame_at(t)) for t in TIMES[1:]]+[(t,frame_at(t+1)) for t in EXITS]
+    initial = tiles(plan.initial,saved[plan.start][1])
+    boards = [(t,plan.frame_at(t)) for t in plan.times[1:]]+[(t,plan.frame_at(t+1)) for t in plan.exits]
     values = [v for t,box in boards for v in tiles(box,saved[t][1]).values()]
     packed = [int(s,16) for expr in data for s in re.findall(r'\b0x[0-9a-f]+',expr) if int(s,16)]
     inherited = [initial[int(m[1])] for expr in data
-                 if (m := re.fullmatch(r'at262144\.board\.lookup (\d+)',expr))]
+                 if (m := re.fullmatch(rf'at{plan.start}\.board\.lookup (\d+)',expr))]
     if (sorted(packed) != sorted(set(values)-set(initial.values())) or
             sorted(inherited) != sorted(set(values) & set(initial.values()))):
         raise ValueError('Tiles must be imported or supplied exactly once')
@@ -63,24 +66,28 @@ def sources():
 
 
 def check_snapshots():
+    compare_walk(OCTA,FRAMES,CROSSINGS,(10,18,2),(7680,7202),1034)
+
+
+def compare_walk(plan,boxes,crossings,expected_pose,cell_counts,snapshot_count):
     """Rotate a direction vector and use unreduced visit counts, starting from blank."""
     x,y,dx,dy = 0,0,0,1
     sides = {(0,1):0,(1,0):1,(0,-1):2,(-1,0):3}
     visits = {}
-    header = ['import Octa','open TurmiteInterop TurmiteInterop.SparseReplay',SETTINGS]
+    header = ['import '+plan.name,'open TurmiteInterop TurmiteInterop.SparseReplay',SETTINGS]
     checks = []
-    for grid,box in zip(('grid0','grid1','grid2','grid3','grid','tight'),
-                        (*FRAMES,COMPACT),strict=True):
+    grids = [f'grid{i}' for i in range(len(boxes)-1)]+['grid','tight']
+    for grid,box in zip(grids,(*boxes,plan.compact),strict=True):
         fields = ','.join(map(str,(*box,BITS)))
-        checks.append(f'example : {NS}.{grid} = (⟨{fields}⟩ : Replay.Frame) := by rfl')
-    frames = iter(FRAMES)
+        checks.append(f'example : {plan.ns}.{grid} = (⟨{fields}⟩ : Replay.Frame) := by rfl')
+    frames = iter(boxes)
     frame = next(frames)
-    times = set(TIMES)
+    times = set(plan.times)
     exits = []
     def compare(name,box):
         lit = snapshot(box,BITS,pose,tape,True)
-        checks.append(f'example : {NS}.{name} = {lit} := by decide +kernel')
-    for t in range(STOP+1):
+        checks.append(f'example : {plan.ns}.{name} = {lit} := by decide +kernel')
+    for t in range(plan.stop+1):
         west,south,width,height = frame
         outside = not (west<=x<west+width and south<=y<south+height)
         if outside and t not in times:
@@ -93,8 +100,8 @@ def check_snapshots():
                 exits.append((t,*pose))
                 frame = next(frames)
                 compare(f'after{t}',frame)
-        if t==STOP:
-            compare('reduced',COMPACT)
+        if t==plan.stop:
+            compare('reduced',plan.compact)
             break
         n = visits.get((x,y),0)
         if WORD[n%len(WORD)]=='L':
@@ -103,47 +110,48 @@ def check_snapshots():
             dx,dy = dy,-dx
         visits[x,y] = n+1
         x,y = x+dx,y+dy
-    if tuple(exits)!=CROSSINGS or pose!=(10,18,2):
+    if tuple(exits)!=crossings or pose!=expected_pose:
         raise ValueError('Unexpected frame crossing or endpoint')
-    if (len(visits),len(tape))!=(7680,7202):
+    if (len(visits),len(tape))!=cell_counts:
         raise ValueError('Unexpected visited or occupied cell count')
-    count = len(checks)-len(FRAMES)-1
-    if count!=1034:
+    count = len(checks)-len(boxes)-1
+    if count!=snapshot_count:
         raise ValueError('Wrong number of snapshot comparisons')
     for start in range(0,len(checks),96):
         run(HERE,'lake','env','lean','--stdin',input='\n'.join(header+checks[start:start+96])+'\n')
-    print(f'Matched {count} snapshots at {len(times)} times and all four frame exits. '
+    print(f'Matched {count} snapshots at {len(times)} times and all {len(exits)} frame exits. '
           f'{len(visits)} departure sites and {len(tape)} nonzero cells at the end.', flush=True)
 
 
-def isolation():
+def isolation(plan=OCTA):
     """The final proof block can be imported without the earlier proof blocks."""
-    excluded = [f'AtlasFrontier.Quad.{WORD}.replay',NS+'.replay',
-                *(f'{NS}.block{t}' for t in ENDS[:-1])]
-    commands = ['import Lean',f'import Octa.Block{STOP}',f'#check {NS}.block{STOP}',
+    excluded = [f'AtlasFrontier.{plan.prior}.{WORD}.replay',plan.ns+'.replay',
+                *(f'{plan.ns}.block{t}' for t in plan.ends[:-1])]
+    commands = ['import Lean',f'import {plan.name}.Block{plan.stop}',f'#check {plan.ns}.block{plan.stop}',
                 'run_cmd do', '  let env ← Lean.getEnv']
     for name in excluded:
         commands.append('  if env.contains `'+name+' then throwError "Unexpected import of '+name+'"')
     run(HERE,'lake','env','lean','--stdin',input='\n'.join(commands)+'\n')
 
 
-def audit():
+def audit(plan=OCTA,extra='required_padding'):
+    root = 'AtlasFrontier.'+plan.name
     targets = {
         'TurmiteInterop.MovingReplay': 'run_eq check_eq certify',
         'TurmiteInterop.SparseReplay': 'Segment.append Segment.from_blank Segment.resume',
-        'AtlasFrontier.Quad.'+WORD: 'replay endpoint',
+        'AtlasFrontier.'+plan.prior+'.'+WORD: 'replay endpoint',
         'AtlasFrontier.Continue.Padding': 'included read_eq decode_eq lift_segment',
-        'AtlasFrontier.Octa': 'Repack.decode_eq horizon exact_horizons extremes required_bounds '
-                              'minimum_size required_padding minimum_padding tight_endpoint minimum_tiled',
-        'AtlasFrontier.Octa.Tests': 'crossings reject_transfers reject_split reject_final '
-                                    'reject_repack final_pose',
-        NS: 'replay endpoint resume repacked same_state continuation4'+
+        'AtlasFrontier.Octa': 'Repack.decode_eq horizon',
+        root+'.Tests': 'crossings reject_transfers reject_split reject_final reject_repack final_pose',
+        plan.ns: f'replay endpoint resume repacked same_state continuation{len(plan.exits)}'+
             ''.join(f' continuation{i} prior{i} first_exit{i} transported{i} lifted{i}'
-                    for i in range(len(EXITS)))+
-            ''.join(' block'+str(t) for t in ENDS)+''.join(' part'+str(t) for t in TIMES[1:]),
+                    for i in range(len(plan.exits)))+
+            ''.join(' block'+str(t) for t in plan.ends)+''.join(' part'+str(t) for t in plan.times[1:]),
     }
+    targets[root] = (targets.get(root,'')+' exact_horizons extremes required_bounds minimum_size '
+                     'minimum_padding tight_endpoint minimum_tiled '+extra)
     names = [ns+'.'+name for ns,items in targets.items() for name in items.split()]
-    check_axioms(HERE,['Octa'],names)
+    check_axioms(HERE,[plan.name],names)
     print(f'Passed {len(names)} axiom checks.',flush=True)
 
 
