@@ -80,3 +80,15 @@ name = "Eleven"
 
 [[lean_lib]]
 name = "Frontier1662"
+
+[[lean_lib]]
+name = "Mega2"
+
+[[lean_lib]]
+name = "Twelve"
+
+[[lean_lib]]
+name = "Frontier2060"
+
+[[lean_lib]]
+name = "TwelveAll"

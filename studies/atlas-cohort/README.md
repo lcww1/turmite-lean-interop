@@ -1,8 +1,10 @@
 # A Lean census of 3,171 Atlas spellings
 
-[Through lag 1,662](FRONTIER1662.md), Lean classifies 825 prepared frontier panels. Their blank entrances remain open. The [schedule](Frontier1662/Schedule.lean) covers 805 spellings, including 24 prefixes of 65,536 moves and a [control of 1,048,576](MEGA.md). A separate [proof from blank](ELEVEN.md) establishes three exact onset times for `LLLLLLLLRRR`.
+[Four onset times for LLLLLRRLLRLL](TWELVE.md) · [Any positive lag](TWELVE-ALL.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW2060.md)
 
-[Four priorities](PROGRESS.md) · [Cross-rule benchmarks](CROSS.md) · [Review](REVIEW1662.md) · [Earlier 31](FRONTIER1296.md) · [Checkpoint comparison](SPACING.md) · [524,288 moves](OCTA.md)
+[Through lag 2,060](FRONTIER2060.md), Lean classifies 844 prepared frontier panels. Their blank entrances remain open. The [schedule](Frontier2060/Schedule.lean) covers 824 spellings, including 19 prefixes of 131,072 moves and a [control of 2,097,152](MEGA2.md). The [benchmark](MODULES.md) measures the cost of sharing tile values across proof modules.
+
+[Earlier 24](FRONTIER1662.md) · [Three onset times](ELEVEN.md) · [Cross-rule benchmarks](CROSS.md) · [Earlier 31](FRONTIER1296.md) · [Checkpoint comparison](SPACING.md) · [524,288 moves](OCTA.md)
 
 [Earlier 35](FRONTIER1124.md) · [Frequency checks](FREQUENT.md) · [262,144 moves](QUAD.md)
 

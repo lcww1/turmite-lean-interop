@@ -11,11 +11,13 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Four onset times from blank**](studies/atlas-cohort/TWELVE.md) · [Any lag or drift](studies/atlas-cohort/TWELVE-ALL.md) · [Atlas through lag 2,060](studies/atlas-cohort/FRONTIER2060.md) · [Verification progress](studies/atlas-cohort/PROGRESS.md)
+
+When does a highway begin? For the primitive rule `LLLLLRRLLRLL`, the position repeats up to translation from **162**, the pose and turn sequence from **163**, and the full observations from **187**. The first full rectangle satisfying Tim McNamara’s conditions starts at **223**. [Lean proves all four thresholds](studies/atlas-cohort/TwelveAll.lean#L151) even when the lag and drift are free. The [interactive tracker](studies/atlas-cohort/FRONTIER2060.md#tracker) illustrates the corner responsible for the final delay.
+
+Lean classifies **844 of 886** primitive frontier spellings on prepared panels. All 844 numerical entrances matched. Formal classification from blank still requires proof of those entrances. The latest 19 prefixes cover 131,072 moves each. See the [2,097,152-move control](studies/atlas-cohort/MEGA2.md), [module-sharing benchmark](studies/atlas-cohort/MODULES.md) and [review](studies/atlas-cohort/REVIEW2060.md).
+
 [**Three onset times from blank**](studies/atlas-cohort/ELEVEN.md) · [**Atlas frontier through lag 1,662**](studies/atlas-cohort/FRONTIER1662.md) · [Cross-rule timings](studies/atlas-cohort/CROSS.md) · [1,048,576 moves](studies/atlas-cohort/MEGA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
-
-For `LLLLLLLLRRR`, Lean proves that positions begin repeating up to translation at move **178**. Headings and readings agree from **179**. The earliest full rectangle satisfying Tim McNamara’s conditions starts at **180**. The [reusable proof](studies/atlas-cohort/Eleven/Rectangle.lean) explains what a rectangle certificate guarantees.
-
-Lean also classifies **825 primitive frontier spellings** on prepared panels. The 24 additions have proofs of 65,536 moves each from blank. All 825 numerical entrances matched. Their formal blank-path classifications remain conditional on reaching those entrances.
 
 [**Earlier 31 through lag 1,296**](studies/atlas-cohort/FRONTIER1296.md) · [Checkpoint spacing](studies/atlas-cohort/SPACING.md) · [524,288-move control](studies/atlas-cohort/OCTA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 

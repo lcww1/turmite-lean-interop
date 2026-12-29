@@ -21,7 +21,7 @@ FRONTIER = inventory()
 CASES = (*PAIR, *(r['rule'] for r in FRONTIER if r['outcome']=='rigid' and r['rule'] != PAIR[1]))
 
 
-def check_entry(row, raw):
+def check_entry(row, raw, *, prefix_frame=None):
     """Check the pose and the forward-ray scope of Zone.Entry on the replayed tape."""
     w = row['rule']
     def values(names):
@@ -41,8 +41,16 @@ def check_entry(row, raw):
     # remains outside forever. Both fields are zero there.
     xmin, xmax = min(west, left), max(west+width-1, right)
     ymin, ymax = min(south, bottom), max(south+height-1, top)
+    # Some schedules also enclose a reusable prefix frame in the ray window.
+    # Compute the exact union independently. The tape still uses write bounds.
+    if prefix_frame is not None:
+        x0,y0,nx,ny = prefix_frame
+        if nx<=0 or ny<=0:
+            raise ValueError('Empty prefix frame')
+        xmin,xmax = min(x0,xmin),max(x0+nx-1,xmax)
+        ymin,ymax = min(y0,ymin),max(y0+ny-1,ymax)
     if values('xmin ymin spanx spany') != [xmin, ymin, xmax-xmin+1, ymax-ymin+1]:
-        raise ValueError('Lean rectangle differs from union of panel and write bounds')
+        raise ValueError('Lean rectangle differs from expected bounds')
     checked = []
     for slot in range(width*height):
         if not ((mask >> slot) & 1):
@@ -179,7 +187,7 @@ def check_receipt(rows, receipt=RECEIPT):
     print('Checked the stored replay summaries against the Lean export.')
 
 
-def replay(rows, full, receipt=RECEIPT, sample=PAIR, tapes=None):
+def replay(rows, full, receipt=RECEIPT, sample=PAIR, tapes=None, *, prefix_frame=None):
     with receipt.open() as stream:
         records = {r['rule']:r for r in csv.DictReader(stream)}
     with TemporaryDirectory() as tmp:
@@ -194,7 +202,7 @@ def replay(rows, full, receipt=RECEIPT, sample=PAIR, tapes=None):
                 raw = (tapes/(w+'.tape')).read_bytes()
             else:
                 raw = subprocess.check_output([exe], input=f"{w} {row['clock']}\n".encode())
-            result = check_entry(row, raw)
+            result = check_entry(row, raw, prefix_frame=prefix_frame)
             if dict(zip(LABELS, map(str,result))) != records[w]:
                 raise ValueError('Replay receipt changed for '+w)
             print(f"{w} matched at {row['clock']} moves on {result[9]} rays "
@@ -204,7 +212,7 @@ def replay(rows, full, receipt=RECEIPT, sample=PAIR, tapes=None):
             i = (mask & -mask).bit_length()-1
             changed = int(row['code']) ^ (1 << (8*i))
             try:
-                check_entry(dict(row, code=changed), raw)
+                check_entry(dict(row, code=changed), raw, prefix_frame=prefix_frame)
             except ValueError as e:
                 if 'ray mismatch' not in str(e):
                     raise
