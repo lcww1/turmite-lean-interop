@@ -144,7 +144,7 @@ api = runpy.run_path('decide.py')
 def unpack(row):
     x,y,h,cells = row
     return (x,y,h),{(a,b):c for a,b,c in cells}
-for word,p,t,start,finish in json.load(sys.stdin):
+for word,p,v,t,start,finish in json.load(sys.stdin):
     ant,cells = unpack(start)
     pose,tape = unpack(finish)
     expected = (*pose,format(api['cells_hash'](tape),'016x'),len(tape))
@@ -152,7 +152,7 @@ for word,p,t,start,finish in json.load(sys.stdin):
     actual,face,_ = api['run_ant'](word,cells,ant,p)
     if actual != tape or face != pose:
         raise ValueError('Upstream period endpoint mismatch at '+str(t))
-    print(json.dumps(api['decide'](data,p,(-2,-2))))
+    print(json.dumps(api['decide'](data,p,tuple(v))))
 """
 
 
@@ -182,7 +182,7 @@ def upstream(checkout,states):
         return -x,-y,(-h)%4,[(-a,-b,c) for (a,b),c in tape.items()]
 
     starts = range(291+Walk.p)
-    data = [[Walk.mirror,Walk.p,t,convert(t),convert(t+Walk.p)] for t in starts]
+    data = [[Walk.mirror,Walk.p,(-2,-2),t,convert(t),convert(t+Walk.p)] for t in starts]
     with TemporaryDirectory(prefix='thirteen-') as tmp:
         Path(tmp,'decide.py').write_bytes(checker)
         output = run(tmp,sys.executable,'-I','-B','-c',DRIVER,input=json.dumps(data),

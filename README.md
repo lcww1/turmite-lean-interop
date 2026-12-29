@@ -11,11 +11,15 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**One right turn, every length from four**](studies/atlas-cohort/SINGLE-RIGHT.md) · [Lean statements](studies/atlas-cohort/SingleRight.lean) · [Interactive comparison](studies/atlas-cohort/single-right.html) · [Atlas through lag 6,668](studies/atlas-cohort/FRONTIER6668.md) · [Review](studies/atlas-cohort/REVIEW6668.md)
+
+For every **LᵏR with k ≥ 3**, a blank walk first translates at **24k + 6**. Its heading, turns and full observations follow one move later. A full rectangle first works one move after that. The theorem identifies the [phase sequence](studies/atlas-cohort/SingleRight/Trace.lean) in the notation of Gajardo, Lutfalla and Rao, proves the least period 16k + 4, and rules out earlier starts at any other lag. At the first rectangle clock the smallest one-period box is 5 × 4.
+
+Of 4,880 Atlas spellings, [**3,181 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). Another 876 have a conditional proof and a numerical entrance match. The remaining 823 have survey predictions only. The [16,777,216-move control](studies/atlas-cohort/MEGA16.md) and [balanced memory measurements](studies/atlas-cohort/BALANCE.md) test how far the replay method can scale.
+
 [**Four onset times with drift (2, 2)**](studies/atlas-cohort/THIRTEEN.md) · [All lags and rectangle bounds](studies/atlas-cohort/THIRTEEN-ALL.md) · [Atlas through lag 3,884](studies/atlas-cohort/FRONTIER3884.md) · [Review](studies/atlas-cohort/REVIEW3884.md)
 
 On its highway the primitive rule `LLLLLLRRRRLRL` advances two cells east and two north every 180 moves. From blank, that translation first holds for positions at **210**, for poses and relative turns at **211**, and for full observations at **233**. Why does Tim McNamara’s full rectangle criterion first hold at **291**? Two departures force a rectangle to include a corner where the phases still disagree. [Lean rules out every earlier start](studies/atlas-cohort/Thirteen.lean#L13-L26), even if the lag and drift can change. The [same proof of the walk](studies/atlas-cohort/THIRTEEN.md#earlier-board-exit) explains the mirror rule’s exit after 184,305 moves in McNamara’s finite-board scan.
-
-Of 4,880 Atlas spellings, [**3,179 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). On the separate frontier, **869 of 886** primitive spellings have proofs conditional on their entrances. Simulations matched all 869 entrances. Their Lean proofs remain open. The remaining 832 spellings have survey predictions only. The [11 new prefixes](studies/atlas-cohort/FRONTIER3884.md) cover 524,288 moves each. The [8,388,608-move control](studies/atlas-cohort/MEGA8.md) uses [reusable row counts](studies/atlas-cohort/REPACK.md) to certify 46,183 nonzero cells.
 
 [**A shared rectangle at 259**](studies/atlas-cohort/PAIR259.md) · [Reusable corner obstruction](studies/atlas-cohort/CORNER.md) · [Later shared rectangles](studies/atlas-cohort/PAIR-ALL.md) · [Atlas through lag 3,048](studies/atlas-cohort/FRONTIER3048.md) · [Review](studies/atlas-cohort/REVIEW3048.md)
 

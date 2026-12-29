@@ -1,12 +1,16 @@
 # A Lean census of 3,171 Atlas spellings
 
+[One right turn](SINGLE-RIGHT.md) · [Lean statements](SingleRight.lean) · [Compare the two tapes](single-right.html) · [Through lag 6,668](FRONTIER6668.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW6668.md)
+
+For the primitive family **LᵏR**, k ≥ 3, the blank path begins translating at 24k + 6, full readings follow at 24k + 7 and a full rectangle works at 24k + 8. [Lean](SingleRight.lean) proves the classification for every lag, for both orientations, and establishes the [visit histogram](SingleRight/Visits.lean) and [flexibility](SingleRight/Flexibility.lean) of LᵏR.
+
+The [ledger](PROGRESS.md) counts **3,181 classifications from blank**, comprising this census of 3,171 and 10 of the 823 separate cases (8 flexible and 2 rigid). On the frontier, [876 of 886](Frontier6668.lean) have proofs on prepared panels (857 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 10 frontier cases and 813 separate cases have survey predictions only.
+
+The [schedule through lag 6,668](Frontier6668/Schedule.lean) covers 856 spellings. The seven new prefixes reach 1,048,576 moves each. The [long control](MEGA16.md) reaches 16,777,216 moves. The [benchmark](BALANCE.md) compares compilation and independent replay of three ways to check the same tape transfers.
+
 [Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
 
 For the primitive rule `LLLLLLRRRRLRL`, the least period is 180 and the drift is **(2, 2)**. From blank the [first three thresholds](Thirteen/Onsets.lean) are **210** for position, **211** for pose and relative turns, and **233** for full observation. The first full rectangle works at **291** on [2, 6] × [−1, 6]. [Why the 58-move delay?](THIRTEEN.md#what-the-walk-can-distinguish) The proof also gives [exact board exits](THIRTEEN.md#earlier-board-exit) for the mirror, including the exit in Tim McNamara’s census.
-
-The [ledger](PROGRESS.md) counts **3,179 classifications from blank**. These comprise this census of 3,171 and 8 of the 823 separate cases (6 flexible and 2 rigid). On the frontier, [869 of 886](Frontier3884.lean) have proofs on prepared panels (850 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 17 frontier cases and 815 separate cases have survey predictions only.
-
-The [schedule through lag 3,884](Frontier3884/Schedule.lean) covers 849 spellings. The 11 new prefixes reach 524,288 moves each. Four reuse an earlier 256-move opening. The [long control](MEGA8.md) reaches 8,388,608 moves and uses [row intervals](REPACK.md) to certify the exact number of nonzero cells.
 
 [Shared rectangle at 259](PAIR259.md) · [Corner obstruction](CORNER.md) · [All lags and later starts](PAIR-ALL.md) · [Through lag 3,048](FRONTIER3048.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3048.md)
 

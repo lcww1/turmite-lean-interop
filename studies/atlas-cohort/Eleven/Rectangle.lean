@@ -33,7 +33,7 @@ private theorem convex {x d a b : Int} (k : Nat) (lo : a ≤ x) (hi : x < b)
   · have := Int.mul_nonpos_of_nonneg_of_nonpos (Int.natCast_nonneg k) (show d ≤ 0 by omega)
     omega
 
-private theorem adjacent {z : Cell} (k : Nat) (h : W.Inside z)
+theorem adjacent {z : Cell} (k : Nat) (h : W.Inside z)
     (endpt : W.Inside (shift v 1 (shift v k z))) : W.Inside (shift v k z) := by
   simp [Panel.Inside,shift] at *
   have x := convex (d := v.1) k h.1 h.2.1 endpt.1 endpt.2.1

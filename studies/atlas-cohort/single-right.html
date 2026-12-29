@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One move to a rectangle · TurmiteLean</title>
+<style>
+:root{color-scheme:light;--ink:#132f35;--line:#cbd6d3;--mint:#076753;--clay:#a13c20}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 32px}
+h1,h2,p{margin:0}h1{font:normal clamp(30px,5.5vw,53px)/1.1 Georgia,serif;margin:8px 0 12px;letter-spacing:-.038em}
+h2{font-size:19px}.eyebrow{font-weight:720;text-transform:uppercase;letter-spacing:.15em;font-size:12px;color:var(--mint)}
+.controls,.steps,.pair,.options{display:flex;gap:12px;align-items:center}
+.controls{justify-content:space-between;flex-wrap:wrap;margin:22px 0 16px;padding:15px 0;border-block:1px solid var(--line)}
+button,input,select{color:inherit;font:inherit;accent-color:var(--mint)}
+select,button{border:1px solid #b9c9c6;background:white;border-radius:7px;padding:7px 11px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--mint)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d67231;outline-offset:3px}
+#word{font:600 20px Georgia,serif}#k{width:clamp(85px,17vw,200px)}
+.steps{align-items:stretch;gap:6px}.steps button{flex:1;font-size:14px;text-align:left;color:#375457}
+.steps strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.steps [aria-pressed=true]{color:white;background:#16474a;border-color:#16474a}
+.focus{margin:18px 0 16px;min-height:70px}.focus h2{color:var(--mint)}
+.pair{align-items:stretch;gap:16px}.board{width:50%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 22px}
+.title{align-items:baseline;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.title small,footer{color:#4a6365}.pose{margin:5px 0 12px;font-size:14px}
+.grid{display:grid;margin:0 auto;width:100%;max-width:365px;gap:2px;grid-template-columns:repeat(var(--n),1fr);font-variant-numeric:tabular-nums}
+.grid span{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#f3f5f3;border:1px solid #dce3e1;color:#637678;font-size:clamp(13px,2.6vw,20px)}
+.grid .extra{border:1px dashed #789692;background:transparent}.grid .visited{background:#d9e9e1;color:#104f43;border-color:#c7ded4}
+.grid .diff{background:#fae0cf;border-color:#e59371;color:#862d14;font-weight:bold}
+.grid .witness{outline:3px solid var(--clay);outline-offset:-3px}
+.grid span{font-size:var(--sz)}.grid .head{border-radius:50%;background:#173f47;color:white;font-weight:650}
+.grid .head:after{content:'▲';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-135%);font-size:.64em;line-height:1}
+.legend{margin-top:12px;font-size:14px;display:flex;gap:9px 22px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;border:1px solid var(--line);margin-right:5px}
+details{border-block:1px solid var(--line);padding:12px 0;margin:20px 0}
+summary{font-weight:650;cursor:pointer}
+details p,footer p{margin:8px 0}a{color:#006754}
+footer{font-size:14px}#stats{font-variant-numeric:tabular-nums;font-size:14px}
+@media(max-width:760px){main{padding:19px 15px}.board{padding:12px}.pair{gap:8px}.controls{gap:8px}.steps button{padding:6px;font-size:12px}.focus{min-height:0}.steps strong{font-size:18px}.grid span{font-size:min(var(--sz),1.96vw)}}
+@media(max-width:570px){.pair{flex-direction:column}.board{width:100%}.grid{max-width:315px}.grid span{font-size:min(var(--sz),16px)}.steps{display:grid;grid-template-columns:1fr 1fr}.steps strong{display:inline;float:right}.steps button{line-height:26px}.controls{margin-top:12px}.focus p{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">TurmiteLean &nbsp; / &nbsp; Blank starts</div>
+<h1>One move to a rectangle</h1>
+<p>When the ant’s readings start to repeat, a cell it skips still prevents a full rectangle. Compare the two tapes one or more periods apart.</p>
+<div class="controls">
+<div class="options"><label for="k">Exponent <b id="count"></b></label><input id="k" type="range" min="3" max="128" value="10"><button id="ten">10</button><button id="eleven">11</button></div>
+<div class="options"><label for="blocks">Lag</label><select id="blocks"><option value="1">1 period</option><option value="2">2 periods</option><option value="3">3 periods</option></select><label><input type="checkbox" id="mirror"> Mirror</label></div>
+<div class="options"><span id="word"></span><span id="stats"></span></div>
+</div>
+<div class="steps" role="group" aria-label="Compare starts">
+<button>Before<strong></strong></button><button>Positions<strong></strong></button>
+<button>Full reading<strong></strong></button><button>Rectangle<strong></strong></button>
+</div>
+<div aria-live="polite" class="focus"><h2 id="title"></h2><p id="reason"></p></div>
+<div class="pair">
+<section class="board"><div class="title"><h2 id="time0"></h2><small id="box"></small></div><p class="pose" id="pose0"></p><div id="grid0" class="grid"></div></section>
+<section class="board"><div class="title"><h2 id="time1"></h2><small>Aligned by the drift</small></div><p class="pose" id="pose1"></p><div id="grid1" class="grid"></div></section>
+</div>
+<div class="legend"><span><i style="background:#173f47;border-radius:50%"></i>Ant and heading</span><span><i style="background:#d9e9e1"></i>Departure</span><span><i style="background:#fae0cf"></i>Phases differ</span><span><i style="border:2px solid #a13c20"></i>Forced corner</span></div>
+<details><summary>How to read the two grids</summary>
+<p>Start at the origin facing north. North is up. A number is the phase before a move. The ant turns according to that phase, advances the phase modulo the rule length, then moves. Zero is the blank phase.</p>
+<p>Apart from the dashed context row at the earliest comparison, the first grid is the smallest rectangle enclosing every departure in the block. The second shows the same rectangle displaced by the full drift. Green marks sites used by the block, including their translated partners. Hover over a cell for coordinates. A dark circle takes precedence over phase colour.</p>
+<p>The position threshold is 24k + 6. The incoming heading, relative turn and phase agree from 24k + 7. A full rectangle first works at 24k + 8. Every additional period needs two more rows and columns at that first start.</p>
+</details>
+<footer><p>This illustration simulates the selected case locally. The <a href="SINGLE-RIGHT.md">research note</a> and <a href="SingleRight.lean">Lean proof</a> cover every k ≥ 3 and all positive lags. The rectangle conditions come from <a href="https://timclicks.github.io/turmite-autoresearch/experiments/2026-10-highway-decider/">Tim McNamara</a>.</p></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s;
+const steps=[...document.querySelectorAll('.steps button')];
+let index=2;
+function render(){
+ const k=+el('k').value,n=+el('blocks').value,mirror=el('mirror').checked,sign=mirror?-1:1;
+ const p=16*k+4,q=n*p,dx=-2*sign*n,dy=-2*n,t=24*k+5+index;
+ const dirs=['north','east','south','west'],point=(x,y)=>'('+x+', '+y+')';
+ const turn=c=>(c===k)!==mirror?'R':'L';
+ put('count',k);el('word').innerHTML=turn(0)+'<sup>'+k+'</sup>'+turn(k);
+ put('stats',q+' moves · drift '+point(dx,dy));
+ steps.forEach((b,i)=>{b.querySelector('strong').textContent=24*k+5+i;b.setAttribute('aria-pressed',i===index)});
+ let x=0,y=0,d=0,l=Infinity,r=-Infinity,b=Infinity,h=-Infinity;
+ const tape=new Map(),seen=new Set(),snap=[];
+ for(let i=0;i<=t+q;i++){
+  const z=point(x,y),c=tape.get(z)||0;
+  if(i===t||i===t+q)snap.push({x,y,d,c,board:new Map(tape)});
+  if(i===t+q)break;
+  if(i>=t){seen.add(z);l=Math.min(l,x);r=Math.max(r,x);b=Math.min(b,y);h=Math.max(h,y)}
+  d=(d+(turn(c)==='L'?3:1))%4;tape.set(z,(c+1)%(k+1));
+  x+=[0,1,0,-1][d];y+=[1,0,-1,0][d];
+ }
+ const spot=point(sign,-1),match=point(sign+dx,-1+dy);
+ const title=['The positions still disagree','The path repeats. The ants face opposite ways.','The readings agree. The rectangle still fails.','The last conflicting row has dropped out.'];
+ const why=['The shifted departure would be '+point(snap[0].x+dx,snap[0].y+dy)+'. The later ant is at '+point(x,y)+', above the shifted box. The dashed row shows the extra context.',
+ 'The two phases call for opposite turns. Both ants leave in the same direction, so their positions continue to agree after translation.',
+ 'Departures at '+point(2*sign,-1)+' and '+point(sign,-2)+' force '+spot+' into the rectangle. Its phase is 0. The shifted cell '+match+' has phase '+(k-2)+'.',
+ 'Every displayed phase now agrees with its translated partner. The Lean proof also checks that no painted cell ahead can disrupt the repetition.'];
+ put('title',title[index]);put('reason',why[index]);put('box',(r-l+1)+' × '+(h-b+1)+' cells');
+ snap.forEach(({x,y,d,c,board},i)=>{
+  put('time'+i,'Move '+(t+i*q));put('pose'+i,point(x,y)+' · '+dirs[d]+' · phase '+c+' · turn '+turn(c));
+  const grid=el('grid'+i);grid.replaceChildren();grid.style.setProperty('--n',r-l+1);
+  grid.style.setProperty('--sz',(n===1?19:n===2?15:13)+'px');
+  for(let j=Math.max(h,snap[1].y-dy);j>=b;j--)for(let a=l;a<=r;a++){
+   const ref=point(a,j),other=point(a+dx,j+dy),z=i?other:ref,tile=document.createElement('span');
+   tile.textContent=board.get(z)||0;tile.title=z+' · phase '+tile.textContent;
+   if(j>h)tile.classList.add("extra");
+   if(seen.has(ref))tile.classList.add('visited');
+   if(j<=h&&(snap[0].board.get(ref)||0)!==(snap[1].board.get(other)||0))tile.classList.add('diff');
+   if(ref===spot&&index===2)tile.classList.add('witness');
+   if(z===point(x,y)){tile.classList.add('head');tile.style.setProperty('--angle',90*d+'deg')}
+   grid.append(tile);
+  }
+ });
+}
+steps.forEach((b,i)=>b.onclick=()=>{index=i;render()});
+for(const id of ['k','blocks','mirror'])el(id).oninput=render;
+for(const [id,k] of [['ten',10],['eleven',11]])el(id).onclick=()=>{el('k').value=k;render()};
+render();
+</script>
+</body>
+</html>

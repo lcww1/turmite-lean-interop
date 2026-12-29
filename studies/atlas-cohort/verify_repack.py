@@ -71,8 +71,9 @@ theorem benchmark_population :
 '''
 
 
-def attach(folder,env,root):
-    proc = subprocess.run([root/'bin/lean','--stdin'],cwd=folder,env=env,input=bridge(),
+def attach(folder,env,root,*,proof=None):
+    proc = subprocess.run([root/'bin/lean','--stdin'],cwd=folder,env=env,
+                          input=bridge() if proof is None else proof,
                           text=True,stdout=subprocess.PIPE)
     print(proc.stdout.strip(),flush=True)
     proc.check_returncode()

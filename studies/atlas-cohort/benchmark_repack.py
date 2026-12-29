@@ -35,27 +35,33 @@ set_option Elab.async false
 TRAILER = 'end Control\n'
 
 
-def replay():
+def replay(*, clock=CLOCK, before=SOURCE, after=TARGET,
+           expected=(68,-48,31895,29966), tight=False):
     """Unbounded visits, integer directions. Generate both complete sparse snapshots."""
     if WORD!='LLRRRRLRRLRLRLRR':
         raise ValueError('Unexpected control rule')
     visits = {}
     x,y,dx,dy = 0,0,0,1
-    for _ in range(CLOCK):
+    for _ in range(clock):
         n = visits.get((x,y),0)
         dx,dy = (-dy,dx) if WORD[n%16]=='L' else (dy,-dx)
         visits[x,y] = n+1
         x,y = x+dx,y+dy
     tape = {z:n%16 for z,n in visits.items() if n%16}
-    if (x,y,dx,dy,len(visits),len(tape))!=(68,-48,0,-1,31895,29966):
+    if (dx,dy)!=(0,-1) or (x,y,len(visits),len(tape))!=expected:
         raise ValueError('Changed clock or endpoint')
+    if tight:
+        xs,ys = zip(*tape)
+        if (min(xs),min(ys),max(xs)-min(xs)+1,max(ys)-min(ys)+1)!=after:
+            raise ValueError('Wrong tight box')
     source = 'import Repack\n'+HEADER
-    for name,board,frame in [('src','before',SOURCE),('dst','after',TARGET)]:
+    for name,board,frame in [('src','before',before),('dst','after',after)]:
         lit = snapshot(frame,4,(x,y,2),tape,True)
         source += f'def {name} : Replay.Frame := ⟨{",".join(map(str,frame))},4⟩\n'
         source += f'def {board} : Snapshot := {lit}\n'
-    counts = [sum((i,j) in tape for i in range(-104,104)) for j in range(-92,116)]
-    if sum(counts)!=29966:
+    left,bottom,w,h = after
+    counts = [sum((i,j) in tape for i in range(left,left+w)) for j in range(bottom,bottom+h)]
+    if sum(counts)!=len(tape):
         raise ValueError('Frame misses support')
     return source+TRAILER,counts
 
@@ -67,22 +73,25 @@ def tree(join,names):
     return f'({join} {tree(join,names[:k])} {tree(join,names[k:])})'
 
 
-def modules(counts,method):
+def modules(counts,method,*,source=SOURCE,target=TARGET,support=29966):
+    """Build row proofs, truncating the last strip at a partial edge tile."""
+    if len(counts)!=target[3] or sum(counts)!=support:
+        raise ValueError('Unexpected support count')
     if method not in ('A','B','C'):
         raise ValueError('Unknown proof layout')
     texts = {}
-    for module,frame in [('Transfer',SOURCE),('Population',TARGET)]:
+    for module,frame in [('Transfer',source),('Population',target)]:
         repack = module=='Transfer'
-        strips = frame[3]//16 if method!='A' else 1
-        size = frame[3]//strips
+        size = 16 if method!='A' else frame[3]
         lines = ['import Inputs',HEADER]
         names = []
         clause = 'equalRows src before dst after' if repack else 'countRows dst after'
         for start in range(0,frame[3],size):
-            expected = 'true' if repack else str(sum(counts[start:start+size]))
+            span = min(size,frame[3]-start)
+            expected = 'true' if repack else str(sum(counts[start:start+span]))
             name = module.lower()+str(start)
             names.append(name)
-            lines.append(f'theorem {name} : Repack.{clause} {start} {size} = {expected} := by decide +kernel')
+            lines.append(f'theorem {name} : Repack.{clause} {start} {span} = {expected} := by decide +kernel')
         proof = tree('Repack.joinEq' if repack else 'Repack.joinCount',names)
         if method=='C':
             # Keep type conversion on the interval bounds when combining proved leaves.
@@ -93,22 +102,28 @@ def modules(counts,method):
                       'theorem same : decode src before = decode dst after :=',
                       '  Octa.Repack.decode_eq transferCheck']
         else:
-            lines += ['theorem count : Repack.countRows dst after 0 dst.height = 29966 :=',
+            lines += [f'theorem count : Repack.countRows dst after 0 dst.height = {support} :=',
                       '  '+proof]
         texts[module] = '\n'.join([*lines,TRAILER])
     return texts
 
 
 def jobs(inputs,counts,rounds,followup=False):
+    design = ([(rounds+1,'C')] if followup else
+              [(t,'AB' if t%2 else 'BA') for t in range(1,rounds+1)])
+    yield from scheduled(inputs,counts,design,CLOCK,SOURCE,TARGET,29966)
+
+
+def scheduled(inputs,counts,design,clock,source,target,support):
+    """Pair each generated source with its clock, round, order, geometry and digests."""
     common = sha256(inputs.encode()).hexdigest(),sha256((HERE/'Repack.lean').read_bytes()).hexdigest()
-    trials = [rounds+1] if followup else range(1,rounds+1)
-    for trial in trials:
-        methods = 'C' if followup else ('AB' if trial%2 else 'BA')
+    for trial,methods in design:
         for order,method in enumerate(methods,1):
-            for name,text in modules(counts,method).items():
-                h = SOURCE[3] if name=='Transfer' else TARGET[3]
+            texts = modules(counts,method,source=source,target=target,support=support)
+            for name,text in texts.items():
+                _,_,w,h = source if name=='Transfer' else target
                 for stage in ('check','replay'):
-                    yield (trial,order,method,WORD,CLOCK,name,h*208,h//16 if method!='A' else 1,
+                    yield (trial,order,method,WORD,clock,name,h*w,(h+15)//16 if method!='A' else 1,
                            stage,sha256(text.encode()).hexdigest(),len(text.encode()),*common),text
 
 
@@ -128,6 +143,12 @@ def setup(folder,inputs,root,search):
 
 
 def benchmark_session(base,rounds,followup):
+    inputs,counts = replay()
+    time_jobs(base,inputs,counts,jobs(inputs,counts,rounds,followup),header=not followup)
+
+
+def time_jobs(base,inputs,counts,schedule,*,header=True):
+    """Time one serial session of fresh checks and kernel replays."""
     if sys.platform not in ('darwin','linux'):
         raise ValueError('Peak RSS measurement requires macOS or Linux')
     root,search = toolchain()
@@ -135,7 +156,6 @@ def benchmark_session(base,rounds,followup):
     if not version.startswith('Lean (version 4.37.1,'):
         raise ValueError('Unexpected Lean toolchain')
     host = (platform.platform(),os.cpu_count(),version,platform.python_version(),1)
-    inputs,counts = replay()
     print('Warm-up and input check',file=sys.stderr,flush=True)
     with TemporaryDirectory(prefix='repack-warm-') as tmp:
         folder = Path(tmp)
@@ -147,9 +167,9 @@ def benchmark_session(base,rounds,followup):
         for task in ('check','replay'):
             print(task,measure(folder,env,root/'bin',task,'Probe'),file=sys.stderr,flush=True)
     writer = csv.writer(sys.stdout,lineterminator='\n')
-    if not followup:
+    if header:
         writer.writerow(FIELDS)
-    for spec,text in jobs(inputs,counts,rounds,followup):
+    for spec,text in schedule:
         trial,_,method,_,_,module,_,_,stage = spec[:9]
         folder = base/f'{trial}{method}'
         if stage=='check':
@@ -177,6 +197,11 @@ def validate(path):
     rounds = (len(rows)-4)//8
     inputs,counts = replay()
     params = [*jobs(inputs,counts,rounds),*jobs(inputs,counts,rounds,True)]
+    return validate_measurements(rows,params)
+
+
+def validate_measurements(rows,params):
+    """Check schedule, proof sources, environment, sizes and serial timing."""
     host,previous,duration = None,None,None
     values,sizes = {},{}
     for row,(key,text) in zip(rows,params,strict=True):

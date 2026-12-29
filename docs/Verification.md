@@ -105,6 +105,22 @@ python3 -B verify_3884.py --replay --fresh
 
 The first attaches [three repacking proofs](../studies/atlas-cohort/REPACK.md) to the same state at 4,194,304 moves. The second independently checks 8,204 snapshots for the [8,388,608-move control](../studies/atlas-cohort/MEGA8.md). Add `--workers 4` to the second command for concurrent snapshot checks if memory permits. The last checks 849 prefix lengths, 5,643 new snapshots, four transferred openings and 165 phase limits. It simulates the two shortest new entrances. Replace `--replay` with `--all-replays` to simulate all 11. Neither simulation discharges a Lean entrance hypothesis. The `--fresh` flag on the final command replays `Frontier3884.Verified` with its dependencies, including `Mega8` and all earlier prefix batches.
 
+For [LᵏR](../studies/atlas-cohort/SINGLE-RIGHT.md), the [seven cases through lag 6,668](../studies/atlas-cohort/FRONTIER6668.md), the [longer walk](../studies/atlas-cohort/MEGA16.md) and the [balanced replication](../studies/atlas-cohort/BALANCE.md), run from `studies/atlas-cohort` as follows. The family check works independently of the large replay campaigns.
+
+```sh
+python3 -B verify_single_right.py --fresh
+python3 -B verify_mega16.py
+python3 -B verify_fit16.py
+python3 -B verify_6668.py --replay --fresh
+python3 -B verify_balance.py
+python3 -B benchmark_balance.py
+python3 -B progress.py /new/path/ledger.csv --tracker /new/path/view
+```
+
+The family command checks 70 declarations, 28 examples, both new survey exports and independent trajectories through exponent 128. Add `--mcnamara CHECKOUT` with the same pinned Git object as the 13-letter check to run the original checker on 2,628 new starts. The 6,668 replay includes the preceding campaigns and 16,777,216-move proof in its import closure. Replace `--replay` with `--all-replays` to simulate all seven entrances. The scheduled prefixes leave the entrances conditional.
+
+The [frame theorem](../studies/atlas-cohort/Balance/Sixteen.lean) characterises even partially filled tiles at the new endpoint. To build and replay the three actual benchmark layouts at both earlier clocks, add `--layouts all` to `verify_balance.py`. The default benchmark command validates the two stored sessions. Use fresh destination names for the ledger and tracker.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

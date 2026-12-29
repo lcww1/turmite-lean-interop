@@ -14,10 +14,10 @@ MEGA8 = Plan(
 )
 
 
-def pack(box,board):
+def pack(box,board,plan=MEGA8):
     """Change tile keys at a frame exit, preserving physical 16-cell alignment."""
     x,y,w,h = box
-    west,south,_,_ = MEGA8.initial
+    west,south,_,_ = plan.initial
     if (west-x)%16 or (south-y)%16 or w%16 or h%16:
         raise ValueError('Tile origins must agree')
     dx,dy = (west-x)//16,(south-y)//16
@@ -39,22 +39,23 @@ def literal(box,bits,pose,board,sparse):
 class Checkpoints(Mapping):
     """Keep packed tiles keyed relative to the inherited southwest corner."""
 
-    def __init__(self, origin):
+    def __init__(self, origin, plan=MEGA8):
+        self.plan = plan
         self.origin = origin
-        self.wanted = frozenset(MEGA8.times)
+        self.wanted = frozenset(self.plan.times)
         self.reset()
 
     def __iter__(self):
-        return iter(MEGA8.times)
+        return iter(self.plan.times)
 
     def __len__(self):
-        return len(MEGA8.times)
+        return len(self.plan.times)
 
     def reset(self):
-        self.time = MEGA8.start
+        self.time = self.plan.start
         self.pose, tape = self.origin
-        cols = MEGA8.initial[2]//16
-        self.board = {(k%cols,k//cols):v for k,v in tiles(MEGA8.initial,tape).items()}
+        cols = self.plan.initial[2]//16
+        self.board = {(k%cols,k//cols):v for k,v in tiles(self.plan.initial,tape).items()}
         self.frame = 0
 
     def __getitem__(self, t):
@@ -64,16 +65,16 @@ class Checkpoints(Mapping):
             self.reset()
         x,y,h = self.pose
         board = self.board
-        west,south,_,_ = MEGA8.initial
+        west,south,_,_ = self.plan.initial
         for i in range(self.time,t):
-            if not inside(MEGA8.boxes[self.frame],(x,y)):
-                if (self.frame >= len(MEGA8.exits) or i != MEGA8.exits[self.frame]
-                        or (x,y,h) != MEGA8.landings[self.frame]):
+            if not inside(self.plan.boxes[self.frame],(x,y)):
+                if (self.frame >= len(self.plan.exits) or i != self.plan.exits[self.frame]
+                        or (x,y,h) != self.plan.landings[self.frame]):
                     raise ValueError('Unexpected frame crossing at '+str(i))
                 self.frame += 1
-                if not inside(MEGA8.boxes[self.frame],(x,y)):
+                if not inside(self.plan.boxes[self.frame],(x,y)):
                     raise ValueError('Landing outside proposed padding')
-            elif self.frame < len(MEGA8.exits) and i == MEGA8.exits[self.frame]:
+            elif self.frame < len(self.plan.exits) and i == self.plan.exits[self.frame]:
                 raise ValueError('Expected a frame exit at '+str(i))
             col,u = divmod(x-west,16)
             row,v = divmod(y-south,16)

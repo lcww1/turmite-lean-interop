@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier3884.Verified includes all earlier prefix batches and Mega8.
+      # Frontier6668.Verified includes all earlier prefix batches and Mega16.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -137,7 +137,19 @@ jobs:
       - name: Reconstruct 8388608 moves, five frame changes and the exact support
         run: python3 -B studies/atlas-cohort/verify_mega8.py
       - name: Verify 11 panels through lag 3884, phase limits and 849 prefixes
-        run: python3 -B studies/atlas-cohort/verify_3884.py --replay --fresh
+        run: python3 -B studies/atlas-cohort/verify_3884.py --replay
+      - name: Check all single-right exponents, their mirrors and the phase words
+        run: python3 -B studies/atlas-cohort/verify_single_right.py --fresh
+      - name: Verify 16777216 moves, exact support and the minimum frame
+        run: |
+          python3 -B studies/atlas-cohort/verify_mega16.py
+          python3 -B studies/atlas-cohort/verify_fit16.py
+      - name: Verify seven panels through lag 6668 and the combined 856 prefixes
+        run: python3 -B studies/atlas-cohort/verify_6668.py --replay --fresh
+      - name: Check the frame theorem and balanced replication
+        run: |
+          python3 -B studies/atlas-cohort/verify_balance.py
+          python3 -B studies/atlas-cohort/benchmark_balance.py
       - name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py

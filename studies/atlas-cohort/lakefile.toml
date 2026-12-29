@@ -119,3 +119,15 @@ name = "Thirteen"
 
 [[lean_lib]]
 name = "Frontier3884"
+
+[[lean_lib]]
+name = "Mega16"
+
+[[lean_lib]]
+name = "Frontier6668"
+
+[[lean_lib]]
+name = "SingleRight"
+
+[[lean_lib]]
+name = "Balance"
