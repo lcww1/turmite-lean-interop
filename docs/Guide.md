@@ -1,0 +1,43 @@
+# Using the bridge
+
+## Pick the smallest useful import
+
+| Import | Useful declarations |
+| --- | --- |
+| [`TurmiteInterop.Model`](../TurmiteInterop/Model.lean) | `Word`, `State`, `walk`, `Steady.Config`, `Steady.run`, `machine`, `encode`, `decode` and the period predicates |
+| [`TurmiteInterop.Geometry`](../TurmiteInterop/Geometry.lean) | `valid_blank`, `paint_blank`, `valid_walk`, `painted_walk`, `return_lag`, `avoids` |
+| [`TurmiteInterop.Periods`](../TurmiteInterop/Periods.lean) | `same_period`, `period_iff` within the word model |
+| [`TurmiteInterop.Bridge`](../TurmiteInterop/Bridge.lean) | `one_step`, `run_eq`, `run_decode`, `fixed_period_iff`, `period_sets`, `least_period_iff`, `highway_iff`, `highway_decode_iff` |
+| [`TurmiteInterop.Seeds`](../TurmiteInterop/Seeds.lean) | The bridge plus `seed`, `valid_seed`, `painted_seed` |
+| [`TurmiteInterop.Speed`](../TurmiteInterop/Speed.lean) | The bridge plus `Steady.steady`, `Steady.velocity`, `sublinear_of_no_highway` |
+| [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
+
+Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.
+
+## Match conventions before transferring a theorem
+
+* The lattice is ℤ². Positive x points east and positive y points north. North, east, south and west have machine codes 0, 1, 2 and 3 respectively. `point` converts a pair to a function on `Fin 2`. `pair` reverses it.
+* Time zero is the supplied state. At departure t, `old w s t` is the phase **before** the write. The ant turns according to that phase, increments the departure cell modulo the word length and advances one cell in its new heading. The incoming heading at t + 1 is the heading of that move.
+* The first letter is the instruction for phase zero. From the north-facing blank start, RL first lands at (1, 0), while LR lands at (−1, 0). The [classic_run proof](../Tests.lean) identifies RL with `Steady.langton` at all times. Word rotations, reflections and phase shifts are never inferred.
+* `Valid w s` bounds every phase, including cells the ant will never read. Encoding reduces modulo the alphabet size, so an invalid tape can lose information. `Painted s` says all phases outside a finite list are zero. It concerns initial colours, independently of visited history.
+* `shift v z` adds v to z. On the machine side write `Steady.shift (point z) (point v)`. The lemma `point_shift` relates them.
+
+## Choose a starting state
+
+**Blank.** Use `blank`, `valid_blank w` and `paint_blank`. The heading is north and the position is the origin.
+
+**A finite pattern.** Use `seed w cell direction marks`. Each mark pairs a cell with a `Fin w.turns.length`. Use `⟨1, by decide⟩` to specify phase 1 with a checked bound. The first entry for a repeated cell wins. All unlisted sites have phase zero. The lemmas `valid_seed` and `painted_seed` discharge both side conditions. See [Client.lean](../examples/Client.lean).
+
+**An existing machine configuration.** If `c : Steady.Config 2 4 (n+1)` and `len : w.turns.length = n+1`, then `valid_decode len c` checks the decoded tape and `encode_decode c` recovers c exactly. Supply `h : Steady.FinitelyMany c 0` to `painted_decode h`. Given a proof of `Steady.Highway (machine w n) c`, apply `(highway_decode_iff len h).mpr` to obtain the word-side result. For an arbitrary background colour, prove a separate change-of-phase result first.
+
+## Why the original lag survives
+
+Suppose `Translates w s N p v` with p positive and v nonzero. Each site has finitely many visits on the tail. In fact, `return_lag` bounds the separation of any two such visits by `horizon p v`. Thus `avoids` lets the head eventually avoid every site in any fixed finite list.
+
+Compare the tape at N with its shifted counterpart at N + p. Both have finite support, by `painted_walk`. At sufficiently late times t, the corresponding departure sites at t and t + p were both blank at those two cuts. Between the cuts and the departures, visits match one for one under translation. Each paired visit performs the same local increment. The two reads therefore agree. The incoming headings also agree once both preceding moves lie in the translating tail.
+
+This proves `same_period` with an onset A ≥ N, without multiplying p. It does not identify the earliest possible A. The bridge uses the full-run equality to move this result to the finite control. Quantifying over vectors gives `period_sets`, an equality of predicates on natural numbers. This is why least periods transfer in both directions. An arbitrary witness of a period never by itself proves minimality.
+
+## Reusing existing work
+
+The normal package declares its own scoped types. A theorem about an original `TurmiteLean.Highways.State` cannot simply be applied to a separate `TurmiteInterop.State`. Use the [original-source build](Verification.md#original-source-build) when type identity matters. For a different upstream revision, first check the rule phase, heading convention, write time and definition of highway. Keep a new adapter separate and give it an explicit revision and a client theorem.

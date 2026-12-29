@@ -1,0 +1,58 @@
+# Reproducing the checks
+
+## Library and consumer
+
+Use [elan](https://github.com/leanprover/elan), Git and Python 3.10 or newer. The check scripts use only the Python standard library. The main project pins Lean 4.37.1 and has no external Lake dependencies. Allow elan to download the toolchain on first use. Run commands from the repository root.
+
+```sh
+lake build
+python3 scripts/verify.py
+```
+
+The default targets are the library, `Solution` and `Tests`. The verifier elaborates the standalone challenge in a temporary directory with only the toolchain pin. It checks that model definitions match, that the named targets agree across metadata and configuration, and that the solution sources exclude proof placeholders. It asks Lean for the axioms of each main theorem and selected helpers. The allowed set is `propext`, `Classical.choice` and `Quot.sound`. Then it replays the library and test modules with `leanchecker` and builds both [the client](../examples/Client.lean) and the README snippet in a new Lake project.
+
+For a fuller replay use `python3 scripts/verify.py --fresh`. This asks `leanchecker` to start fresh on the test module's import closure. To test the public Git dependency instead of using a local path for the consumer, run
+
+```sh
+python3 scripts/verify.py --git https://github.com/lcww1/turmite-lean-interop.git --rev v0.1.0
+```
+
+The verifier prints the resolved dependency commit. A full 40-character SHA may replace the tag to enforce an exact pin. This option affects the consumer only. The other checks run on the current checkout.
+
+## Independent statement comparison
+
+On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.
+
+```sh
+git clone --branch v0.1.0 https://github.com/lcww1/turmite-lean-interop.git compare-interop
+cd compare-interop
+lake comparator --config comparator.json --paranoid
+```
+
+The [Linux workflow](../.github/workflows/check.yml) shows the pinned installer and exact command. See `lake help comparator` for the trust assumptions. Review the [statement file](../Challenge.lean) yourself. Its six intentional placeholders specify the obligations. The [solution](../Solution.lean) imports only the proved library. Never import both into one environment because they define the same names. Comparator checks that the solutions prove the specified types under the [allowed axioms](../comparator.json). This cannot verify that the chosen mathematical model matches an intended external convention.
+
+## Original-source build
+
+The self-contained release avoids requiring a particular layout of the upstream research projects. This optional second check instead compiles the comparison proofs against **the original declarations** on Lean 4.36.0.
+
+```sh
+python3 scripts/upstream.py
+```
+
+The [manifest](../scripts/upstream.csv) records the repository, full revision, path, module path and SHA-256 for 31 TurmiteLean files and Boersma's Steady.lean. The [script](../scripts/upstream.py) checks every file before building. It selects the comparison definitions and proofs directly from this checkout, reuses the original geometric lemmas and speed proof, and builds a separate pre-module project. It audits the six `TurmiteInteropNative` declarations, type-checks a client proof mentioning both original types and replays the adapter. The original files remain unmodified. This compatibility check covers the pinned revisions only.
+
+To retain a usable Lean 4.36 project, choose a **new** directory outside this checkout.
+
+```sh
+python3 scripts/upstream.py --out ../interop-native
+cd ../interop-native
+printf 'import TurmiteInteropNative\n#check TurmiteInteropNative.fixed_period_iff\n' | lake env lean --stdin
+```
+
+Use `--sources DIR` to supply an offline tree arranged by the manifest's `module_path` column. The same hashes are required. Elan must already have the 4.36.0 toolchain for an offline run. The native project is a separate workspace. Avoid mixing its original declarations and the scoped release in the same project.
+
+## Palomar packaging
+
+[formalization.yaml](../formalization.yaml) records the mathematical sources, theorem alignment, AI assistance, divergence and review status. It uses the JSON subset of YAML. The [manual workflow](../.github/workflows/palomar-preflight.yml) follows the [pinned PalomarSubmission instructions](https://github.com/PalomarRegistry/PalomarSubmission/tree/e6254aed82dfc3bace3b4a7109c2c29a1cca56e8). It is separate from ordinary CI.
+
+A responsible author or maintainer can select **Palomar advisory preflight** in Actions, choose a ref and confirm the role if it applies. The workflow checks that ref using the full advisory profile. It does not register a result. Before considering any submission, review the target statements, provenance, licenses and current registry policies. Update both pipeline pins together if the workflow is refreshed.

@@ -1,0 +1,99 @@
+"""Verify the specification, proofs, example client and optional Git dependency."""
+import argparse
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+from audit import ALLOWED, CONFIG, ROOT, TARGETS, check_axioms, run
+
+
+def isolated_spec():
+    spec = (ROOT / 'Challenge.lean').read_text()
+    model = (ROOT / 'TurmiteInterop/Model.lean').read_text()
+    marker = '@[expose] public section'
+    if not spec[spec.index(marker):].startswith(model[model.index(marker):]):
+        raise ValueError('Challenge and library model definitions differ')
+    if len(spec.splitlines()) > 1000 or len(spec.encode()) > 100 * 1024:
+        raise ValueError('Challenge exceeds the review limits')
+    names = ['TurmiteInterop.' + name for name in re.findall(r'^theorem (\w+)', spec, re.M)]
+    if names != TARGETS or spec.count('by sorry') != len(TARGETS) or not names:
+        raise ValueError('Comparator targets do not match Challenge')
+    if set(CONFIG['permitted_axioms']) != ALLOWED:
+        raise ValueError('Unexpected comparator axiom list')
+    meta = json.loads((ROOT / 'formalization.yaml').read_text())
+    if [st['lean'] for st in meta['alignment']['statements']] != names:
+        raise ValueError('Metadata and comparator targets differ')
+    for file in [*ROOT.glob('*.lean'), *ROOT.glob('TurmiteInterop/*.lean'),
+                 *ROOT.glob('examples/*.lean')]:
+        source = file.read_text()
+        if not source.startswith('module\n') or len(source.splitlines()) > 10000:
+            raise ValueError('Check module header or length: ' + file.name)
+        if file.name != 'Challenge.lean' and re.search(
+                r'\b(sorry|sorryAx|admit|axiom|native_decide)\b|import\s+Challenge\b', source):
+            raise ValueError('Check proof sources: ' + file.name)
+    with tempfile.TemporaryDirectory() as tmp:
+        for file in ('Challenge.lean', 'lean-toolchain'):
+            shutil.copyfile(ROOT / file, Path(tmp) / file)
+        print('Checking isolated statements. Expect one placeholder warning per target.', flush=True)
+        run(tmp, 'lean', 'Challenge.lean')
+
+
+def client(git, rev):
+    with tempfile.TemporaryDirectory() as tmp:
+        dst = Path(tmp)
+        shutil.copyfile(ROOT / 'lean-toolchain', dst / 'lean-toolchain')
+        shutil.copyfile(ROOT / 'examples/Client.lean', dst / 'Client.lean')
+        src = ('git = ' + json.dumps(git) + '\nrev = ' + json.dumps(rev)
+               if git else 'path = ' + json.dumps(str(ROOT)))
+        (dst / 'lakefile.toml').write_text('''name = "Consumer"
+defaultTargets = ["Client"]
+
+[[lean_lib]]
+name = "Client"
+
+[[require]]
+name = "TurmiteLeanInterop"
+''' + src + '\n')
+        readme = (ROOT / 'README.md').read_text()
+        snippet = readme.split('```lean\n', 1)[1].split('```', 1)[0]
+        (dst / 'Check.lean').write_text(snippet)
+        run(dst, 'lake', 'update', 'TurmiteLeanInterop')
+        run(dst, 'lake', 'build')
+        run(dst, 'lake', 'env', 'leanchecker', '--verbose', 'Client')
+        run(dst, 'lake', 'lean', 'Check.lean')
+        if git:
+            clone = dst / '.lake/packages/TurmiteLeanInterop'
+            head = run(clone, 'git', 'rev-parse', 'HEAD', stdout=subprocess.PIPE).stdout.strip()
+            print('Downstream dependency commit:', head)
+            if re.fullmatch('[a-f0-9]{40}', rev) and rev != head:
+                raise ValueError('Lake used an unexpected commit')
+
+
+def proofs(fresh):
+    run(ROOT, 'lake', 'build')
+    extra = ['one_step', 'same_period', 'period_sets', 'decode_encode', 'encode_decode',
+             'painted_decode', 'highway_decode_iff', 'valid_seed', 'painted_seed',
+             'Tests.classic_run', 'Tests.circle_no_highway']
+    check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])
+    if fresh:
+        run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', '--fresh', 'Tests')
+    else:
+        for name in ('TurmiteInterop', 'Solution', 'Tests'):
+            run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', name)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fresh', action='store_true', help='replay the complete test import closure')
+    parser.add_argument('--git', help='test the example using this Git URL instead of the local path')
+    parser.add_argument('--rev', help='Git revision for the example')
+    args = parser.parse_args()
+    if bool(args.git) != bool(args.rev):
+        parser.error('pass --git and --rev together')
+    isolated_spec()
+    proofs(args.fresh)
+    client(args.git, args.rev)
+    print('All checks passed.')

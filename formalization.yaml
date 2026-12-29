@@ -1,0 +1,155 @@
+{
+  "version": "v0.4",
+  "project": {
+    "name": "TurmiteLean Interop",
+    "description": "Transport complete runs and eventual translating periods between cyclic turn words and finite-control ants in the plane. On a finitely painted start the same positive lag and nonzero drift work for both positions and the state, read and position trace. The least such lag agrees. The speed theorem then gives sublinear escape whenever no positional highway exists.",
+    "authors": [
+      "Liam Welsh"
+    ],
+    "responsible_maintainers": [
+      "Liam Welsh"
+    ],
+    "license": "MIT"
+  },
+  "classification": {
+    "arxiv": [
+      "math.DS",
+      "cs.LO"
+    ],
+    "msc2020": [
+      "37B15",
+      "68Q80"
+    ]
+  },
+  "sources": [
+    {
+      "title": "TurmiteLean, word walker and highway memory bounds",
+      "authors": [
+        "Liam Welsh"
+      ],
+      "type": "formalization",
+      "relationship": "adapts",
+      "location": "https://github.com/lcww1/turmite-lean/tree/e4e33e570cc340b361f04c3693ec2bc095675ee0/studies",
+      "license": "MIT",
+      "note": "Source of the word semantics, finite paint and geometric lemmas."
+    },
+    {
+      "title": "Steady.lean",
+      "authors": [
+        "Oliver Boersma"
+      ],
+      "type": "formalization",
+      "relationship": "adapts",
+      "location": "https://github.com/oliverboersma/langtons-ant-4x4/blob/5596abe20bf15174450d7d2b05ef32931a3fd680/lean/Steady.lean",
+      "license": "MIT",
+      "note": "Finite machine semantics and speed theorem. The original credits assistance from Claude."
+    },
+    {
+      "title": "Linear escape forces a highway",
+      "authors": [
+        "T. S. McNamara"
+      ],
+      "type": "mathematical argument",
+      "relationship": "background",
+      "location": "https://github.com/timClicks/turmite-autoresearch/blob/de818dd1d193580089bdfe5ceeb354ad03c3d71e/experiments/active/2026-12-record-speed/PROOF.md",
+      "note": "Argument used by the Steady formalization."
+    }
+  ],
+  "related_formalizations": [
+    {
+      "id": "https://github.com/lcww1/turmite-lean/tree/e4e33e570cc340b361f04c3693ec2bc095675ee0/studies",
+      "relationship": "adapts",
+      "note": "Word-side model and geometry."
+    },
+    {
+      "id": "https://github.com/oliverboersma/langtons-ant-4x4/blob/5596abe20bf15174450d7d2b05ef32931a3fd680/lean/Steady.lean",
+      "relationship": "adapts",
+      "note": "Machine-side model and sublinear bound."
+    }
+  ],
+  "status": {
+    "scope": "Literal nonempty cyclic L/R words on the square lattice. Run transfer requires matching alphabets. The forward direction assumes valid phases. Period claims additionally require finite paint, positive lag and nonzero displacement. No claim about identical onset, global board translation or occurrence for a particular rule.",
+    "sorry_count": 0,
+    "sorry_in_definitions": 0,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "automation": {
+    "methods": [
+      {
+        "method": "agent",
+        "models": [
+          "OpenAI GPT-6"
+        ],
+        "framework": "OpenAI Codex",
+        "tool_setup": "Lean, Lake, leanchecker, Comparator and Python. Codex adapted existing sources, developed the comparison proofs, wrote tests and documentation and ran checks.",
+        "prompting_notes": "Develop a reusable and citable library from the interoperability prototype with independently checkable statements.",
+        "cost": {
+          "wall_time": "not tracked",
+          "spend_usd": "not tracked",
+          "hardware": "Apple silicon and remote inference"
+        }
+      }
+    ],
+    "spend_usd": "not tracked",
+    "notes": "Liam Welsh directed the effort and is the maintainer. See NOTICE.md for source attribution and the role of AI."
+  },
+  "review": {
+    "status": "self-assessed",
+    "reviewers": [],
+    "notes": "Mechanical checks and statement comparisons during development. No independent human review claimed. Counts exclude the six deliberate specification placeholders in Challenge.lean."
+  },
+  "fidelity": {
+    "divergences": "The library isolates relevant definitions in a new namespace and adapts both developments to Lean modules. It omits unrelated results. The fixed-lag comparison is proved here. The optional original-source build checks the comparison against the original types at their pinned revisions."
+  },
+  "alignment": {
+    "namespace": "TurmiteInterop",
+    "statements": [
+      {
+        "source": "README.md, Formal statements",
+        "lean": "TurmiteInterop.run_eq",
+        "module": "TurmiteInterop.Bridge",
+        "status": "proved",
+        "note": "Forward, on every valid tape and at every physical step."
+      },
+      {
+        "source": "README.md, Formal statements",
+        "lean": "TurmiteInterop.run_decode",
+        "module": "TurmiteInterop.Bridge",
+        "status": "proved",
+        "note": "Reverse, for any initial configuration of the encoded ant."
+      },
+      {
+        "source": "README.md, Formal statements",
+        "lean": "TurmiteInterop.fixed_period_iff",
+        "module": "TurmiteInterop.Bridge",
+        "status": "proved",
+        "note": "The same positive lag and nonzero vector, allowing different onsets."
+      },
+      {
+        "source": "README.md, Formal statements",
+        "lean": "TurmiteInterop.least_period_iff",
+        "module": "TurmiteInterop.Bridge",
+        "status": "proved",
+        "note": "Minimal positive lag over all eligible nonzero drifts."
+      },
+      {
+        "source": "README.md, Formal statements",
+        "lean": "TurmiteInterop.highway_iff",
+        "module": "TurmiteInterop.Bridge",
+        "status": "proved",
+        "note": "Equivalence for finite paint and valid phases."
+      },
+      {
+        "source": "README.md, Formal statements",
+        "lean": "TurmiteInterop.sublinear_of_no_highway",
+        "module": "TurmiteInterop.Speed",
+        "status": "proved",
+        "note": "Coordinatewise sublinear growth in the absence of any translating tail."
+      }
+    ]
+  }
+}

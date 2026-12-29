@@ -1,0 +1,17 @@
+name = "TurmiteLeanInterop"
+version = "0.1.0"
+description = "Period and trace transfer for cyclic Langton ants"
+license = "MIT"
+defaultTargets = ["TurmiteInterop", "Solution", "Tests"]
+
+[[lean_lib]]
+name = "TurmiteInterop"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TurmiteInterop.run_eq",
+    "TurmiteInterop.run_decode",
+    "TurmiteInterop.fixed_period_iff",
+    "TurmiteInterop.least_period_iff",
+    "TurmiteInterop.highway_iff",
+    "TurmiteInterop.sublinear_of_no_highway"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
