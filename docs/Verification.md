@@ -30,6 +30,10 @@ python3 -B scripts/verify.py --fresh
 
 The [Verify workflow](../.github/workflows/check.yml) runs this replay on pushes to main and pull requests. The study has its own [source checks and proof audit](../studies/diagonal-highways/proofs/SOURCES.md). The Comparator targets below cover the six library statements only.
 
+## Primitive LLR and general classification
+
+In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new project](../studies/primitive-highways/) uses path dependencies to test the current library and reuses the earlier study's checked geometry. It runs the Lean rotation test on the derived Atlas table, audits selected theorem dependencies on axioms and freshly replays the entire `Primitive` import closure. [Survey reproduction](../studies/primitive-highways/survey/) separately checks the empirical inputs. The six original Comparator targets are unchanged.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

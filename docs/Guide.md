@@ -10,6 +10,8 @@
 | [`TurmiteInterop.Bridge`](../TurmiteInterop/Bridge.lean) | `one_step`, `run_eq`, `run_decode`, `fixed_period_iff`, `period_sets`, `least_period_iff`, `highway_iff`, `highway_decode_iff` |
 | [`TurmiteInterop.Seeds`](../TurmiteInterop/Seeds.lean) | The bridge plus `seed`, `valid_seed`, `painted_seed` |
 | [`TurmiteInterop.Speed`](../TurmiteInterop/Speed.lean) | The bridge plus `Steady.steady`, `Steady.velocity`, `sublinear_of_no_highway` |
+| [`TurmiteInterop.Classification`](../TurmiteInterop/Classification.lean) | [Fixed-path API](Classification.md) including `Itinerary.classify`, `Plan.spectrum`, `Plan.dichotomy` and `Plan.single_edit` |
+| [`TurmiteInterop.RotationTest`](../TurmiteInterop/RotationTest.lean) | The classification plus `rotationTest` and `Plan.rotation_iff` |
 | [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
 
 Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.

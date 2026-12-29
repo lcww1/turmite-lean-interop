@@ -1,0 +1,13 @@
+name = "PrimitiveHighways"
+defaultTargets = ["Primitive"]
+
+[[require]]
+name = "PowerTransfer"
+path = "../diagonal-highways/proofs"
+
+[[require]]
+name = "TurmiteLeanInterop"
+path = "../.."
+
+[[lean_lib]]
+name = "Primitive"

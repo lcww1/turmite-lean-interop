@@ -45,3 +45,6 @@ jobs:
       - name: Replay the diagonal highway study against Interop v0.1.0
         working-directory: studies/diagonal-highways/proofs
         run: python3 -B scripts/verify.py --fresh
+      - name: Check primitive LLR and the general classification against this checkout
+        working-directory: studies/primitive-highways
+        run: python3 -B verify.py
