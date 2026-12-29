@@ -42,6 +42,8 @@ The [conditional frontier study](../studies/atlas-cohort/FRONTIER.md) has a sepa
 
 For [126 additional frontier cases and the segmented replay examples](../studies/atlas-cohort/SHORT.md), run `python3 -B studies/atlas-cohort/verify_short.py --fresh --replay`. This checks all prefix and complete replay proofs and repeats the two shortest numerical walks. To rerun the whole numerical batch, replace `--replay` with `--all-replays`.
 
+For the [171 cases through lag 256](../studies/atlas-cohort/FRONTIER256.md), run `python3 -B studies/atlas-cohort/verify_256.py --fresh --replay`. Its fresh replay includes the 126 earlier prefix proofs. The same numerical options apply. Run `python3 -B studies/atlas-cohort/verify_sparse.py --fresh` for the [tiled proofs of both complete examples](../studies/atlas-cohort/SPARSE.md). The benchmark has a separate command and no timing threshold.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

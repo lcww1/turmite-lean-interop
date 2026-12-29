@@ -17,15 +17,11 @@ RECEIPT = HERE/'short-replay.csv'
 NAMES = [row['rule'] for row in selected()]
 
 
-def sources():
-    common_sources()
-    # Independently select the remaining short records from the pinned inventory.
-    expected = [r['rule'] for r in FRONTIER if r['rule'] not in CASES and int(r['period'])<=196]
-    if len(set(NAMES)) != 126 or expected != NAMES:
-        raise ValueError('Unexpected membership')
-    with (HERE/'short-sources.csv').open() as stream:
+def check_cases(manifest, names):
+    """Reverse import and diagnostics edits before checking each original digest."""
+    with (HERE/manifest).open() as stream:
         pins = list(csv.DictReader(stream))
-    if [r['case'] for r in pins] != NAMES:
+    if [r['case'] for r in pins] != names:
         raise ValueError('Unexpected source manifest')
     for pin in pins:
         w = pin['case']
@@ -35,6 +31,15 @@ def sources():
         text += prefix+'prepared\n'+prefix+'blank_if_entry\n'
         if sha256(text.encode()).hexdigest() != pin['sha256']:
             raise ValueError('Unexpected upstream edit for '+w)
+
+
+def sources():
+    common_sources()
+    # Independently select the remaining short records from the pinned inventory.
+    expected = [r['rule'] for r in FRONTIER if r['rule'] not in CASES and int(r['period'])<=196]
+    if len(set(NAMES)) != 126 or expected != NAMES:
+        raise ValueError('Unexpected membership')
+    check_cases('short-sources.csv', NAMES)
     for path,text in [*generated(), *checkpoints(), *segments()]:
         if path.read_text() != text:
             raise ValueError('Changed generated source '+path.name)

@@ -51,7 +51,7 @@ jobs:
 
   atlas:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       LEAN_NUM_THREADS: "2"
     steps:
@@ -72,4 +72,11 @@ jobs:
       - name: Check conditional frontier results and replay the two pilot entrances
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
-        run: python3 -B studies/atlas-cohort/verify_short.py --fresh --replay
+        run: python3 -B studies/atlas-cohort/verify_short.py --replay
+      # Frontier256.Checked imports ShortFrontier.Checked. Replay their closure once.
+      - name: Verify 171 further frontier cases and replay both prefix batches
+        run: python3 -B studies/atlas-cohort/verify_256.py --fresh --replay
+      - name: Verify both sparse blank walks and compare with dense checkpoints
+        run: python3 -B studies/atlas-cohort/verify_sparse.py --fresh
+      - name: Check the combined Atlas ledger
+        run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv"

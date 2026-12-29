@@ -1,6 +1,6 @@
 # Short frontier periods and verified blank replay
 
-[Progress](PROGRESS.md) · [126-row census](ShortFrontier.lean) · [Checkpoint API](../../docs/SegmentedReplay.md) · [Numerical receipts](short-replay.csv)
+[Next 171 cases](FRONTIER256.md) · [Progress](PROGRESS.md) · [126-row census](ShortFrontier.lean) · [Checkpoint API](../../docs/SegmentedReplay.md) · [Numerical receipts](short-replay.csv)
 
 ## Results
 

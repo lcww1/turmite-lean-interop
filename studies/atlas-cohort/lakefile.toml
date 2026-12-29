@@ -20,3 +20,9 @@ name = "ShortFrontier"
 
 [[lean_lib]]
 name = "Segmented"
+
+[[lean_lib]]
+name = "Sparse"
+
+[[lean_lib]]
+name = "Frontier256"

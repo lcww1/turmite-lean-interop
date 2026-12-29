@@ -46,6 +46,8 @@ example : box.run ant 3 initial = none := by decide +kernel
 
 [Window.replay_entry](../studies/atlas-cohort/Frontier/Replay.lean) takes the write bound and endpoint from the same proof. It verifies the pose and all required forward-ray symbols, then derives the original entrance. `Evidence.of_replay` joins that result to the cycle certificate. [Resume](../studies/atlas-cohort/Frontier/Resume.lean) also supports a small first frame followed by a larger window, provided it contains the first frame. Its remaining hypothesis explicitly specifies the suffix walk and endpoint checks.
 
+See [sparse replay](SparseReplay.md) for the other verifier and a proof of how to continue a 16 × 16 checkpoint on a larger frame.
+
 ## Limits
 
 The board is one arbitrary-precision natural number. Segmentation limits individual reductions and permits reuse of checked pieces. It still evaluates every move. Saving full snapshots and updating large packed boards become expensive on large excursions. Hashes, C++ replay receipts and unchecked state transitions cannot substitute for segment proofs.

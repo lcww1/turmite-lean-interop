@@ -1,6 +1,6 @@
 # A Lean census of 3,171 Atlas spellings
 
-[Segmented replay](SHORT.md) adds two further unconditional blank results and 126 conditional results. The [tracker](PROGRESS.md) accounts for all four priorities.
+[The frontier study through lag 256](FRONTIER256.md) adds 171 conditional classifications and [a tiled replay comparison](SPARSE.md). The earlier [segmented replay](SHORT.md) adds two further unconditional blank results and 126 conditional results. The [tracker](PROGRESS.md) accounts for all four priorities.
 
 See also [the 19 rigid frontier cases and a flexible control](FRONTIER.md). Those 20 blank-start classifications have explicit entrance hypotheses and are separate from this census.
 

@@ -11,9 +11,13 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Segmented replay and 126 short frontier cases**](studies/atlas-cohort/SHORT.md) · [Reusable Lean verifier](docs/SegmentedReplay.md) · [Progress across all four priorities](studies/atlas-cohort/PROGRESS.md)
+[**All Atlas frontier cases through lag 256**](studies/atlas-cohort/FRONTIER256.md) · [Dense versus sparse replay](studies/atlas-cohort/SPARSE.md) · [Progress across all four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`. These bring the unconditional count to 3,174. The frontier studies give a further 146 conditional results, including all 19 predicted rigid cases in that cohort.
+The latest 171 flexible cases bring the frontier to **317 conditional classifications**. Each numerical entrance matched. Lean verifies the first 256 moves for 297 of these records. The [tiled verifier](docs/SparseReplay.md) can carry those checkpoints into larger frames without replaying the prefix.
+
+[**Segmented replay and 126 short frontier cases**](studies/atlas-cohort/SHORT.md) · [Dense verifier](docs/SegmentedReplay.md)
+
+Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`, bringing the unconditional count to **3,174**. Both replay formats certify the same two paths.
 
 [**The 19 rigid frontier cases**](studies/atlas-cohort/FRONTIER.md) · [Least-period test](docs/LeastTranslation.md) · [Lean census](studies/atlas-cohort/Frontier.lean)
 
