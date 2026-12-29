@@ -11,3 +11,6 @@ path = "../.."
 
 [[lean_lib]]
 name = "Cohort"
+
+[[lean_lib]]
+name = "Frontier"

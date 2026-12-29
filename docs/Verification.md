@@ -38,6 +38,8 @@ In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new
 
 Run `python3 -B studies/atlas-cohort/verify.py --fresh` for the [3,171-row census and rigid control](../studies/atlas-cohort/). This optional study verifies the pinned certificate sources, regenerates witness files in memory, checks the formal list against the survey and audits 114 named declarations. The [programme tracker](../studies/atlas-cohort/PROGRESS.md) distinguishes the verified cohort from the remaining survey predictions.
 
+The [conditional frontier study](../studies/atlas-cohort/FRONTIER.md) has a separate verifier. Run `python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay` for all 20 proofs and two numerical blank walks. Substitute `--all-replays` for `--replay` to rerun all 20 walks. The numerical checks do not discharge Lean hypotheses.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

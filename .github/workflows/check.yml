@@ -69,3 +69,5 @@ jobs:
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
       - name: Verify the Atlas census, rigid control and survey comparison
         run: python3 -B studies/atlas-cohort/verify.py --fresh
+      - name: Check conditional frontier results and replay the two pilot entrances
+        run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay

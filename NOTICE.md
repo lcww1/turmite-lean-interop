@@ -19,3 +19,7 @@ The Lean development transports the set of admissible starting phases by a time 
 ## Visit counts and Atlas census
 
 The [visit-count theorem](TurmiteInterop/VisitCount.lean) formalises the correspondence between visits and phases grouped by full displacement, following Jillhewar and McNamara as credited above. The [Atlas census](studies/atlas-cohort/) adapts three further files from Liam Welsh’s [prefix certificates](https://github.com/lcww1/turmite-lean/tree/2dc0a68f4153b6b07f2fc59315c0f20cdb7b6393/TurmiteLean/Highways). Its [provenance notes](studies/atlas-cohort/README.md#provenance) describe the six-bit counter change, history proof, source verification, authorship and survey attribution.
+
+## Frontier certificates
+
+The optional [frontier study](studies/atlas-cohort/FRONTIER.md) reuses Liam Welsh’s [propagation proof and case certificates](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6/data/frontier/lean), © 2026 Liam Welsh, under the [same MIT licence](LICENSE). The [source check](studies/atlas-cohort/verify_frontier.py) recovers the upstream hashes. The case inventory and survey use the [Atlas attribution and data terms](studies/primitive-highways/survey/README.md#attribution). The classification continues the work credited above on phase grouping and multicolour visits. OpenAI Codex developed the least-lag and grouped minimum checks, frontier adaptation, finite entrance reduction and independent replay under Welsh’s direction.

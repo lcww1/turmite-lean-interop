@@ -1,5 +1,7 @@
 # A Lean census of 3,171 Atlas spellings
 
+See also [the 19 rigid frontier cases and a flexible control](FRONTIER.md). Those 20 blank-start classifications have explicit entrance hypotheses and are separate from this census.
+
 [Reusable theorem](../../docs/VisitCount.md) · [Census proofs](Cohort/Totals.lean) · [Rigid control](Cohort/Control.lean) · [Four priorities](PROGRESS.md) · [Original survey](../primitive-highways/survey/)
 
 All **3,171 distinct literal spellings** in this cohort have flexible blank paths. Lean proves the least positive positional lag, signed displacement and minimum total number of visits at late sites for each row. On that same path, including the transient, compatible initial tapes can realise every positive multiple of the positional lag as the least observation period. Another compatible tape has no observational highway. Larger least lags and loss of periodicity require infinite initial paint.
@@ -23,7 +25,7 @@ The formal list is `AtlasCohort.cohort`. No theorem assumes the contents of a CS
 | Exact history block, prefix transport and power projection | [`historyBlock`, `Family.counts`, `Family.transport`, `powerPositions`](Cohort/Adapter.lean) |
 | Family list equals the historical list of 86 entries | [`roster`](Cohort/Families.lean), [historical entries](Cohort/History/Atlas.lean) |
 | Literal positive powers and residual suffixes for the 13 projections | [`projections`](Cohort/Projections.lean) and `Projection.geometry` |
-| All suffixes, exact primitivity criterion and each row’s geometry | [`mem_suffixes`, `primitive_iff`, `geometry`](Cohort/Rows.lean) |
+| All suffixes, exact primitivity criterion and each row’s geometry | [`mem_suffixes`, `geometry`](Cohort/Rows.lean), [`primitive_iff`](Cohort/Primitive.lean) |
 | Least lag, drift, first compatible nonzero phase and correspondence between the rotation test and flexibility | [`Row.positional`, `Row.first_spec`, `Row.flex_iff`](Cohort/Semantics.lean) |
 | Every spelling occurs once, every row is flexible, and all spelling totals | [`unique_words`, `classified`, `census`](Cohort/Totals.lean) |
 | Trace membership, uniqueness and both totals | [`traceKeys_spec`, `trace_totals`](Cohort/Traces.lean) |

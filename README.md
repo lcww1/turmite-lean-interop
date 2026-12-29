@@ -11,6 +11,10 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**The 19 rigid frontier cases**](studies/atlas-cohort/FRONTIER.md) · [Least-period test](docs/LeastTranslation.md) · [Lean census](studies/atlas-cohort/Frontier.lean)
+
+Lean classifies 19 rigid prepared paths and a flexible control. Each blank-start theorem requires its own entrance. Independent numerical replays check those entrances. The unconditional blank-start census below retains its original totals.
+
 [**A Lean census of 3,171 Atlas spellings**](studies/atlas-cohort/) · [Visit-count theorem](docs/VisitCount.md) · [Aggregate proofs](studies/atlas-cohort/Cohort/Totals.lean) · [Progress](studies/atlas-cohort/PROGRESS.md)
 
 The census proves flexibility from blank for 3,148 primitive spellings and 23 proper powers, with 99 distinct trace keys. A separate [rigid example](studies/atlas-cohort/Cohort/Control.lean) has the same minimum visit count as a flexible example. The new API and optional study use this checkout.

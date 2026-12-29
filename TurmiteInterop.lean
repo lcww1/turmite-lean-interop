@@ -2,4 +2,5 @@ module
 
 public import TurmiteInterop.Speed
 public import TurmiteInterop.Seeds
-public import TurmiteInterop.VisitCount
+public import TurmiteInterop.GroupedVisits
+public import TurmiteInterop.LeastTranslation
