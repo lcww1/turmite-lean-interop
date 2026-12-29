@@ -59,3 +59,9 @@ name = "Double"
 
 [[lean_lib]]
 name = "Frontier876"
+
+[[lean_lib]]
+name = "Quad"
+
+[[lean_lib]]
+name = "Frontier1124"

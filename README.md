@@ -11,9 +11,11 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Atlas frontier through lag 876**](studies/atlas-cohort/FRONTIER876.md) · [Reuse inside intervals](docs/IntervalReplay.md) · [Control and timings](studies/atlas-cohort/INTERVALS.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Atlas frontier through lag 1,124**](studies/atlas-cohort/FRONTIER1124.md) · [Frequent sources](studies/atlas-cohort/FREQUENT.md) · [262,144-move control](studies/atlas-cohort/QUAD.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean classifies **735 distinct primitive spellings** on their prepared panels. All 45 additions are flexible. Each has a verified 8,192-move blank prefix and a numerical entrance match. Proving the remaining walk to each entrance is still open. A [worked example](studies/atlas-cohort/INTERVALS.md#two-copies-in-one-interval) shows two translated copies with every read different. The long control now reaches move 131,072.
+Lean classifies **770 distinct primitive spellings** on prepared panels. All 35 additions are flexible. Each has a verified 16,384-move blank prefix and a numerical entrance match. Proving the remainder to each entrance is still open. The [worked example](studies/atlas-cohort/FREQUENT.md#one-word-at-two-horizons) shows how all 16 read phases can differ while every turn agrees.
+
+[**Earlier 45 through lag 876**](studies/atlas-cohort/FRONTIER876.md) · [Reuse inside intervals](docs/IntervalReplay.md) · [Earlier control and timings](studies/atlas-cohort/INTERVALS.md)
 
 [**The 55 additions through lag 726**](studies/atlas-cohort/FRONTIER726.md) · [Local proofs](docs/LocalReplay.md) · [Transfers between spellings](studies/atlas-cohort/LOCAL.md)
 

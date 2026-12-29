@@ -51,3 +51,7 @@ The [55 case files](studies/atlas-cohort/frontier726-sources.csv) follow the sam
 ## Frontier through lag 876 and interval replay
 
 The [45 case files](studies/atlas-cohort/frontier876-sources.csv) continue the MIT-licensed adaptation of Liam Welsh’s Atlas certificates. See [provenance](studies/atlas-cohort/FRONTIER876.md#provenance) for the earlier mathematical work. The [survey credits and data terms](studies/primitive-highways/survey/README.md#attribution) apply to the ledger and derived tables. OpenAI Codex developed [interval replay](docs/IntervalReplay.md) and the study under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW876.md) describes Claude Code’s contribution.
+
+## Frontier through lag 1,124 and frequent sources
+
+The [35 case files](studies/atlas-cohort/frontier1124-sources.csv) adapt Liam Welsh’s MIT-licensed Atlas propagation certificates on the same terms. The [study](studies/atlas-cohort/FRONTIER1124.md#provenance) identifies prior displacement-class work and the existing survey predictions. The [prefix proofs](studies/atlas-cohort/Frontier1124/Schedule.lean), [frequency checks](studies/atlas-cohort/Frontier1124/Frequency.lean) and [long control](studies/atlas-cohort/QUAD.md) are developed here.

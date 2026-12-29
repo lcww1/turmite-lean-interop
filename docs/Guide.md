@@ -30,7 +30,7 @@
 | [`TurmiteInterop.LocalReplay`](../TurmiteInterop/LocalReplay.lean) | [Translate a segment](LocalReplay.md) using a checked footprint and matching phases |
 | [`TurmiteInterop.TurnReplay`](../TurmiteInterop/TurnReplay.lean) | Reuse the same turns with different initial phases and certify the target tape |
 | [`TurmiteInterop.SeedTransfer`](../TurmiteInterop/SeedTransfer.lean) | Reuse another spelling's blank opening via the sum of the final phases |
-| [`TurmiteInterop.IntervalReplay`](../TurmiteInterop/IntervalReplay.lean) | [Combine direct and translated steps](IntervalReplay.md) without supplying interior board snapshots |
+| [`TurmiteInterop.IntervalReplay`](../TurmiteInterop/IntervalReplay.lean) | [Combine direct and translated steps](IntervalReplay.md) without supplying interior board snapshots. See the [frequent-source study](../studies/atlas-cohort/FREQUENT.md) for checks on actual walks. |
 | [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
 
 Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.

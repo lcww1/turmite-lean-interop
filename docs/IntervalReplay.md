@@ -84,4 +84,6 @@ The library accepts a valid source from any compatible starting state. The proof
 * [Reads](../studies/atlas-cohort/Frontier876/Reads.lean) counts the departures with unequal phases. It requires distinct coordinates in each visit table. Use this extra check when counting differences.
 * [Link](../studies/atlas-cohort/Frontier876/Link.lean) proves that the source was earlier on the same blank walk. [Index](../studies/atlas-cohort/Frontier876/Index.lean) checks that all logged targets correspond in order to the accepted plan, with the same certificates at the two times.
 
+For a threshold on repeated uses, the [frequency extension](../studies/atlas-cohort/Frontier1124/Frequency.lean) packages these checks in `Certified`. Its plans consist of 256-move intervals following a proved 256-move opening. For a registered 16-move source, `Certified.frequent` guarantees at least the chosen number of disjoint targets. `Certified.replay` gives the complete blank prefix. Both follow from the supplied plan. The search for eligible sources is separate. See [examples and costs](../studies/atlas-cohort/FREQUENT.md).
+
 Searching, proving the sources and checking intermediate operations all take time. Compare the total cost with direct replay on the same checkpoints. The [study verifier](../studies/atlas-cohort/verify_876.py) compiles the example above.

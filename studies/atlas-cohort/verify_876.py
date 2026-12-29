@@ -79,18 +79,18 @@ def audit():
     print('Passed',len(names),'named axiom checks.',flush=True)
 
 
-def independent(w):
+def independent(w,stop=STOP):
     """Replay with a direction vector and unreduced visit counts, without matches()."""
     x = y = 0
     dx,dy = 0,1
     vectors = [(0,1),(1,0),(0,-1),(-1,0)]
     path,states = [],{}
     counts = Counter()
-    for t in range(STOP+1):
+    for t in range(stop+1):
         pose = (x,y,vectors.index((dx,dy)))
         if t and t%STEP==0:
             states[t] = pose,{z:n%len(w) for z,n in counts.items() if n%len(w)}
-        if t==STOP:
+        if t==stop:
             break
         phase = counts[x,y]%len(w)
         counts[x,y] += 1
@@ -99,7 +99,7 @@ def independent(w):
         x,y = x+dx,y+dy
     first = {}
     entries = []
-    for t in range(STEP,STOP,WIDTH):
+    for t in range(STEP,stop,WIDTH):
         block = path[t:t+WIDTH]
         key = block[0][2],tuple(w[c] for _,_,_,c in block)
         if key not in first:

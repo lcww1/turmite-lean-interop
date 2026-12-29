@@ -1,7 +1,8 @@
-"""Create the offline ledger, a cited 45-rule CSV and the 1,568 translated blocks."""
+"""Create the offline ledger, a cited 35-rule CSV and the 68 translated blocks."""
 from collections import Counter, defaultdict
 import csv
 import json
+from statistics import median
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -13,7 +14,7 @@ def index(name, key):
     with (HERE/name).open() as stream:
         records = list(csv.DictReader(stream))
     table = {r[key]:r for r in records}
-    if len(records) != 45 or len(table) != 45:
+    if len(records) != 35 or len(table) != 35:
         raise ValueError('Invalid roster in '+name)
     return table
 
@@ -58,11 +59,12 @@ def check_reuse(rows, details, hits, lag, stop, size):
         blocks = by_word[w]
         origin = entry['seed_origin']
         if ((origin and (prefixes.get(origin, 0) < 256 or origin == w)) or
-                prefixes.get(w) != stop or len(blocks) != int(entry['translated_blocks']) or
+                prefixes.get(w) != (8192 if lag == 726 and w in
+                    {'LLLLLLLRRLLLLRLL','LLLLLLRLLLLLRLLL'} else stop) or len(blocks) != int(entry['translated_blocks']) or
                 sum(int(h['sites']) for h in blocks) != int(entry['footprint_entries'])):
             raise ValueError('Inconsistent reuse evidence for '+w)
         entry['reused_moves'] = 16*len(blocks) + (256 if origin else 0)
-        if lag == 876:
+        if lag in (876, 1124):
             differences = [int(h['different']) for h in blocks]
             if (any(d < 0 or d > 16 for d in differences) or
                     sum(d > 0 for d in differences) != int(entry['turn_only']) or
@@ -73,7 +75,7 @@ def check_reuse(rows, details, hits, lag, stop, size):
     return local, by_word
 
 
-def observations(hits, traces):
+def observations(hits, traces, stop=8192):
     """Match every displayed pose and phase to a separate blank replay."""
     from generate_726 import trace
     result = defaultdict(dict)
@@ -83,7 +85,7 @@ def observations(hits, traces):
         if any(row[k]!=hit[k] for k in ('rule','earlier','later')):
             raise ValueError('Trace out of order')
         if w not in cache:
-            cache[w] = trace(w,8193)
+            cache[w] = trace(w,stop+1)
         path = cache[w]
         u,t = (int(hit[k]) for k in ('earlier','later'))
         dx,dy = int(hit['dx']),int(hit['dy'])
@@ -102,14 +104,69 @@ def observations(hits, traces):
     return result
 
 
-def generate(dest, rows, old_details, new_details, hits, details876, hits876, traces):
-    """Keep the two previous studies inspectable alongside the latest frontier."""
-    sources = index('frontier876-sources.csv', 'case')
-    receipts = index('frontier876-replay.csv', 'rule')
+def frequency_profile(roster, hits):
+    """Reconstruct the aligned search across all 35 and check its selected targets."""
+    from generate_726 import matches, trace
+    profile, selected = {}, {}
+    for w in sorted(roster):
+        path = trace(w, 16384)
+        pairs = [(u,t) for u,t,v,_ in matches(path,256,16,w) if v != (0,0)]
+        count = Counter(u for u,_ in pairs)
+        profile[w] = Counter(count.values())
+        selected[w] = [(u,t) for u,t in pairs if count[u]>=16]
+    if (sum(sum(v.values()) for v in profile.values()) != 1847 or
+            sum(n*k for v in profile.values() for k,n in v.items()) != 3307 or
+            max(k for v in profile.values() for k in v) != 40):
+        raise ValueError('Changed frequency distribution')
+    for w,expected in selected.items():
+        if expected != [(int(r['earlier']),int(r['later'])) for r in hits.get(w,())]:
+            raise ValueError('Changed selection of frequent sources for '+w)
+    return profile
+
+
+def timing_rows():
+    """Derive the seven displayed comparisons from the two fixed timing datasets."""
+    output = []
+    for name, stop, count in [('frequent',8192,72), ('long',16384,18)]:
+        with (HERE/(name+'-benchmark.csv')).open() as stream:
+            records = list(csv.DictReader(stream))
+        if len(records)!=count:
+            raise ValueError('Incomplete timing table')
+        long = name=='long'
+        controls, reuse = (('A','B'),'R') if long else (('direct',),'restricted')
+        indices = {(int(r['period']),int(r['round']),r['method']):r for r in records}
+        lags = sorted({p for p,_,_ in indices})
+        if lags!=([1112] if long else [472,524,588,716,872,1112]) or len(indices)!=count:
+            raise ValueError('Changed timing labels')
+        for lag in lags:
+            hit = indices[lag,1,reuse]
+            word = hit['rule']
+            if len(word)!=16 or set(word)-set('LR') or any(
+                    r['rule']!=word or int(r['end'])!=stop or int(r['start'])!=256
+                    for (p,_,_),r in indices.items() if p==lag):
+                raise ValueError('Unexpected timing rule or horizon')
+            def change(key):
+                ratios = []
+                for trial in range(1,7):
+                    base = sum(float(indices[lag,trial,m][key]) for m in controls)/len(controls)
+                    ratios.append(float(indices[lag,trial,reuse][key])/base)
+                return f'{100*(median(ratios)-1):+.2f}%'
+            cells = [word, f'{lag:,}', f'{stop:,}', int(hit['sources']), int(hit['translations']),
+                     change('check_s'), change('replay_s'), change('olean_bytes')]
+            output.append('<tr>'+''.join(f'<td>{x}</td>' for x in cells)+'</tr>')
+    return ''.join(output)
+
+
+def generate(dest, rows, old_details, details726, hits726, details876, hits876, traces876,
+             details1124, hits1124, traces1124):
+    """Keep the three previous studies inspectable alongside the latest frontier."""
+    sources = index('frontier1124-sources.csv', 'case')
+    receipts = index('frontier1124-replay.csv', 'rule')
     tiles = {r['rule']:r for r in old_details}
     previous = {r['rule'] for r in rows if r['study']=='Frontier through 576'}
-    earlier, blocks726 = check_reuse(rows, new_details, hits, 726, 4096, 55)
-    latest, blocks876 = check_reuse(rows, details876, hits876, 876, 8192, 45)
+    earlier, blocks726 = check_reuse(rows, details726, hits726, 726, 4096, 55)
+    interval, blocks876 = check_reuse(rows, details876, hits876, 876, 8192, 45)
+    latest, blocks1124 = check_reuse(rows, details1124, hits1124, 1124, 16384, 35)
     if (len(old_details) != 77 or len(tiles) != 77 or set(tiles) != previous or
             set(sources) != set(latest) or set(receipts) != set(latest)):
         raise ValueError('Inconsistent detail and receipt rosters')
@@ -125,6 +182,8 @@ def generate(dest, rows, old_details, new_details, hits, details876, hits876, tr
             summary.update(old_profile(tiles[w]))
         elif w in earlier:
             summary.update(earlier[w])
+        elif w in interval:
+            summary.update(interval[w])
         elif w in latest:
             summary.update(latest[w])
             entry = {k:v for k,v in row.items() if k not in ('study','segmented_clock')}
@@ -135,31 +194,37 @@ def generate(dest, rows, old_details, new_details, hits, details876, hits876, tr
             batch.append(entry)
         viewer.append({k:str(v) for k,v in (row | summary).items()})
     totals = Counter(r['blank_status'] for r in viewer)
-    if (len(viewer) != 4880 or len(batch) != 45 or len(hits) != 271 or len(hits876) != 1568 or
-            totals != {'proved from blank':3174,'conditional on entrance':735,'survey only':971} or
+    if (len(viewer) != 4880 or len(batch) != 35 or len(hits726) != 271 or
+            len(hits876) != 1568 or len(hits1124) != 68 or
+            totals != {'proved from blank':3174,'conditional on entrance':770,'survey only':936} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
-            sum(bool(r['seed_origin']) for r in batch) != 9 or
-            sum(int(r['source_blocks']) for r in batch) != 980 or
-            sum(int(r['active_intervals']) for r in batch) != 652 or
-            sum(int(r['footprint_entries']) for r in batch) != 15335 or
-            sum(int(r['turn_only']) for r in batch) != 973 or
-            sum(r['different_reads'] for r in batch) != 6831 or
-            sum(r['all_different_blocks'] > 0 for r in batch) != 19 or
-            sum(r['reused_moves'] for r in batch) != 27392 or
-            sum(bool(r['checked_prefix']) for r in viewer) != 715 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 1137199 or
-            sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 106 or
-            sum(r['line_accepts']=='false' for r in viewer) != 23 or
-            sum(1 for r in viewer if r['priority']=='3' and not r['study'] and int(r['period'])<=1124)!=35):
+            sum(r['reused_moves'] for r in interval.values()) != 27392 or
+            sum(r['different_reads'] for r in interval.values()) != 6831 or
+            sum(r['all_different_blocks']>0 for r in interval.values()) != 19 or
+            sum(bool(r['seed_origin']) for r in batch) != 5 or
+            sum(int(r['source_blocks']) for r in batch) != 2 or
+            sum(int(r['active_intervals']) for r in batch) != 39 or
+            sum(int(r['footprint_entries']) for r in batch) != 272 or
+            sum(int(r['turn_only']) for r in batch) != 52 or
+            sum(r['different_reads'] for r in batch) != 536 or
+            sum(r['all_different_blocks'] for r in batch) != 9 or
+            sum(r['reused_moves'] for r in batch) != 2368 or
+            sum(bool(r['checked_prefix']) for r in viewer) != 750 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 1862191 or
+            sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 130 or
+            sum(r['line_accepts']=='false' for r in viewer) != 36 or
+            sum(1 for r in viewer if r['priority']=='3' and not r['study'] and int(r['period'])<=1296)!=31):
         raise ValueError('The tracker template needs a new census')
-    template = (HERE/'tracker.html.in').read_text()
-    for token, data in [('DATASET', viewer), ('TRANSLATIONS', blocks726 | blocks876),
-                        ('OBSERVATIONS', observations(hits876,traces))]:
+    template = (HERE/'tracker.html.in').read_text().replace('TIMINGROWS',timing_rows())
+    for token, data in [('DATASET', viewer), ('TRANSLATIONS', blocks726 | blocks876 | blocks1124),
+                        ('FREQUENCIES', frequency_profile(latest,blocks1124)),
+                        ('OBSERVATIONS', observations(hits876,traces876) |
+                                         observations(hits1124,traces1124,16384))]:
         if template.count(token) != 1:
             raise ValueError('Missing data slot '+token)
         encoded = json.dumps(data, separators=(',',':')).replace('<',r'\u003c')
         template = template.replace(token, encoded)
     dest.mkdir(parents=True,exist_ok=False)
-    write_csv(dest/'Atlas-45-verified.csv', batch)
-    write_csv(dest/'Atlas-876-translations.csv', hits876)
-    (dest/'Atlas-progress-876.html').write_text(template, encoding='utf-8')
+    write_csv(dest/'Atlas-35-verified.csv', batch)
+    write_csv(dest/'Atlas-1124-translations.csv', hits1124)
+    (dest/'Atlas-progress-1124.html').write_text(template, encoding='utf-8')
