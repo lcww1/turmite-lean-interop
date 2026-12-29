@@ -47,3 +47,7 @@ The [77 additional case files](studies/atlas-cohort/frontier576-sources.csv) reu
 ## Frontier through lag 726 and local computations
 
 The [55 case files](studies/atlas-cohort/frontier726-sources.csv) follow the same MIT licence and adaptation of Liam Welsh’s Atlas certificates. The [study](studies/atlas-cohort/FRONTIER726.md) credits the earlier displacement and multicolour work. The [survey credits and data terms](studies/primitive-highways/survey/README.md#attribution) apply to the ledger and derived tables. OpenAI Codex developed the [replay extensions](docs/LocalReplay.md) and study under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW726.md) describes Claude Code’s critique.
+
+## Frontier through lag 876 and interval replay
+
+The [45 case files](studies/atlas-cohort/frontier876-sources.csv) continue the MIT-licensed adaptation of Liam Welsh’s Atlas certificates. See [provenance](studies/atlas-cohort/FRONTIER876.md#provenance) for the earlier mathematical work. The [survey credits and data terms](studies/primitive-highways/survey/README.md#attribution) apply to the ledger and derived tables. OpenAI Codex developed [interval replay](docs/IntervalReplay.md) and the study under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW876.md) describes Claude Code’s contribution.

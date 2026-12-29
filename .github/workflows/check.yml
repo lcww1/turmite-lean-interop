@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier726.Audit includes all earlier prefix batches.
+      # Frontier876.Verified includes all earlier prefix batches.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -92,13 +92,19 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_576.py --replay
       - name: Reconstruct the 65536-move walk and check the enlarged frame
         run: python3 -B studies/atlas-cohort/verify_continue.py
-      - name: Verify the 55 additions and replay all 670 frontier prefixes
-        run: python3 -B studies/atlas-cohort/verify_726.py --fresh --replay
+      - name: Verify the 55 classifications through lag 726
+        run: python3 -B studies/atlas-cohort/verify_726.py --replay
+      - name: Reconstruct all 257 snapshots of the 131072-move extension
+        run: python3 -B studies/atlas-cohort/verify_double.py
+      - name: Verify 45 additions, the interval logs and all 715 prefixes
+        run: python3 -B studies/atlas-cohort/verify_876.py --fresh --replay
       - name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py
           python3 -B studies/atlas-cohort/benchmark_576.py
           python3 -B studies/atlas-cohort/report_local.py
           python3 -B studies/atlas-cohort/benchmark_local.py
+          python3 -B studies/atlas-cohort/benchmark_interval.py
+          python3 -B studies/atlas-cohort/benchmark_interval.py --frequent
       - name: Check the combined Atlas ledger
         run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"

@@ -11,9 +11,13 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Atlas frontier through lag 726**](studies/atlas-cohort/FRONTIER726.md) · [Reusable local proofs](docs/LocalReplay.md) · [Control and timings](studies/atlas-cohort/LOCAL.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Atlas frontier through lag 876**](studies/atlas-cohort/FRONTIER876.md) · [Reuse inside intervals](docs/IntervalReplay.md) · [Control and timings](studies/atlas-cohort/INTERVALS.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean classifies **690 distinct primitive spellings** on their supplied panels. The 55 additions are flexible. Each has a verified 4,096-move blank prefix and a numerical entrance match. Proving the remaining walk to each entrance is still open. A [64-move example](studies/atlas-cohort/LOCAL.md#same-turns-different-reads) shows how to reuse a positional computation despite different phases. Two proofs of the long control reach the same full state at move 65,536.
+Lean classifies **735 distinct primitive spellings** on their prepared panels. All 45 additions are flexible. Each has a verified 8,192-move blank prefix and a numerical entrance match. Proving the remaining walk to each entrance is still open. A [worked example](studies/atlas-cohort/INTERVALS.md#two-copies-in-one-interval) shows two translated copies with every read different. The long control now reaches move 131,072.
+
+[**The 55 additions through lag 726**](studies/atlas-cohort/FRONTIER726.md) · [Local proofs](docs/LocalReplay.md) · [Transfers between spellings](studies/atlas-cohort/LOCAL.md)
+
+[**The 77 additions through lag 576**](studies/atlas-cohort/FRONTIER576.md) · [Checkpoint planner](docs/CheckpointReplay.md) · [Tile sharing](studies/atlas-cohort/REUSE.md)
 
 [**The 106 additions through lag 420**](studies/atlas-cohort/FRONTIER420.md) · [Patch replay API](docs/PatchReplay.md) · [Measurements](studies/atlas-cohort/PATCH.md)
 

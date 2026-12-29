@@ -16,3 +16,4 @@ public import TurmiteInterop.CheckpointPlanner
 public import TurmiteInterop.LocalReplay
 public import TurmiteInterop.TurnReplay
 public import TurmiteInterop.SeedTransfer
+public import TurmiteInterop.IntervalReplay

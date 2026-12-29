@@ -27,6 +27,7 @@ def ledger():
         'Frontier256Export.lean': 'frontier256-replay.csv',
         'Frontier320Export.lean': 'frontier320-replay.csv',
         'Frontier420Export.lean': 'frontier420-replay.csv',
+        'Frontier876Export.lean': 'frontier876-replay.csv',
         'Frontier726Export.lean': 'frontier726-replay.csv',
         'Frontier576Export.lean': 'frontier576-replay.csv',
     }
@@ -40,6 +41,7 @@ def ledger():
         (3,'Frontier through 420','Frontier420Export.lean',[]),
         (3,'Frontier through 576','Frontier576Export.lean',[]),
         (3,'Frontier through 726','Frontier726Export.lean',[]),
+        (3,'Frontier through 876','Frontier876Export.lean',[]),
         (4,'Rigid control','Export.lean',['--control']),
         (4,'Segmented replay','ShortExport.lean',['--complete'])]:
         exported = lean_rows(script,*args)
@@ -54,11 +56,11 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('Schedule726Export.lean')
+    schedule = lean_rows('Schedule876Export.lean')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
-               if study in ('Short frontier','Frontier through 256','Frontier through 320','Frontier through 420','Frontier through 576','Frontier through 726')}
-    if len(schedule) != 670 or len(prefixes) != 670 or set(prefixes) != planned:
+               if study in ('Short frontier','Frontier through 256','Frontier through 320','Frontier through 420','Frontier through 576','Frontier through 726','Frontier through 876')}
+    if len(schedule) != 715 or len(prefixes) != 715 or set(prefixes) != planned:
         raise ValueError('Incomplete or repeated prefix')
     for r in schedule:
         if checked[r['rule']][2] != r['clock'] or not 0 < int(r['steps']) <= int(r['clock']):
@@ -80,9 +82,9 @@ def ledger():
                          remaining_moves=int(clock)-prefix if prefix else ''))
     expected = {
         (2,'proved from blank','flexible'): 3171,
-        (3,'conditional on entrance','flexible'): 671,
+        (3,'conditional on entrance','flexible'): 716,
         (3,'conditional on entrance','rigid'): 19,
-        (3,'survey only','flexible'): 196,
+        (3,'survey only','flexible'): 151,
         (4,'proved from blank','flexible'): 1,
         (4,'proved from blank','rigid'): 2,
         (4,'survey only','flexible'): 808,
@@ -90,8 +92,8 @@ def ledger():
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 703023 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1306151177389):
+    if (sum(prefixes.values()) != 1137199 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1373812398935):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -99,9 +101,9 @@ def ledger():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
-    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for 55 rules and 271 translations')
+    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for 45 rules and 1,568 translations')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier726.Audit','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier876.Verified','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')
@@ -110,4 +112,6 @@ if __name__=='__main__':
     if args.tracker:
         from tracker import generate
         generate(args.tracker, rows, lean_rows('Detail576Export.lean'),
-                 lean_rows('Detail726Export.lean'),lean_rows('Hits726Export.lean'))
+                 lean_rows('Detail726Export.lean'),lean_rows('Hits726Export.lean'),
+                 lean_rows('Detail876Export.lean'),lean_rows('Hits876Export.lean'),
+                 lean_rows('Trace876Export.lean'))

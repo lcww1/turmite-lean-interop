@@ -1,6 +1,6 @@
 # A Lean census of 3,171 Atlas spellings
 
-[Through lag 726](FRONTIER726.md), Lean classifies 690 prepared frontier panels. Their blank entrances remain open. There are 670 verified blank prefixes, including 55 of length 4,096 and one of length 65,536. [Local reuse](LOCAL.md) · [Library guide](../../docs/LocalReplay.md) · [Earlier 77](FRONTIER576.md) · [Progress](PROGRESS.md)
+[Through lag 876](FRONTIER876.md), Lean classifies 735 prepared frontier panels. Their blank entrances remain open. There are 715 verified blank prefixes, including 45 of length 8,192 and one of length 131,072. [Reuse and control](INTERVALS.md) · [Library guide](../../docs/IntervalReplay.md) · [Earlier 55](FRONTIER726.md) · [Earlier 77](FRONTIER576.md) · [Progress](PROGRESS.md)
 
 [Through lag 420](FRONTIER420.md), Lean checks 558 conditional panel results and 538 partial blank walks. [Patch replay](PATCH.md) extends all 106 new prefixes to 1,024 moves and one earlier proof to 16,384. [See the reusable API](../../docs/PatchReplay.md).
 

@@ -2,6 +2,7 @@ module
 
 public import TurmiteInterop
 public import Tests.LocalReplay
+public import Tests.IntervalReplay
 public import Tests.SeedTransfer
 @[expose] public section
 

@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1270px;padding:35px 30px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;color:var(--green);font:650 12px/1.5 system-ui;letter-spacing:1.5px}header span{display:flex;align-items:center;gap:10px}h1{font:500 clamp(35px,5vw,60px)/1.1 Georgia,serif;margin:26px 0 10px;letter-spacing:-1.7px}p{margin:7px 0;color:var(--muted);max-width:920px}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin:24px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #stats div{background:white;padding:19px}small{color:var(--muted);font-size:13px}strong{font-weight:620}#stats b{display:block;font:500 30px/1.6 Georgia,serif;color:var(--ink)}
-.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:65.041%}.band i+i{background:#d49a52;width:14.139%}.band i+i+i{background:#a3b1c4;width:20.820%}
+.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:65.041%}.band i+i{background:#d49a52;width:15.062%}.band i+i+i{background:#a3b1c4;width:19.897%}
 nav{display:flex;gap:8px;align-items:center;margin:16px 0 12px;flex-wrap:wrap}button,select,input{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b4c3bf;background:#fff;padding:8px 12px;border-radius:6px;max-width:100%}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--green);background:#e0f0eb;color:#00453e}#results{font-weight:650}
 button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26a78a}
 .buttons{margin-top:25px;gap:6px}.buttons button{padding:8px 9px}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650}label input,label select{font-weight:400}
@@ -23,30 +23,48 @@ dialog td button{font-weight:600;min-width:74px;padding:3px 9px}dialog .spread{m
 #reuse .panel{max-height:35vh}#reuse thead{position:sticky;top:0}
 #reuse b{font:600 14px ui-monospace,monospace;letter-spacing:.3px;color:var(--ink)}
 #totalReuse{background:#e4f2ed;color:#035747;border-radius:7px;padding:11px 13px;font-weight:600}
-#reuse[hidden],#planner[hidden],#translations[hidden]{display:none}
+#readFilter[hidden],#reuse[hidden],#planner[hidden],#translations[hidden]{display:none}
+#walk{width:min(760px,95vw);max-width:95vw}
+#walk h2{margin:4px 0}
+#walk .twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.twins>div{background:#f3f7f6;border:1px solid #dce6e0;border-radius:9px;text-align:center;padding:10px 3px 13px}
+.twins>div+div{background:#fbf6ee;border-color:#efe5d9}
+.twins svg{display:block;max-width:100%;margin:auto;width:265px}
+.twins small,.twins strong{color:var(--green);font-weight:670}
+.twins>div+div small,.twins>div+div strong{color:#8c4e0e}
+#step{width:100%;accent-color:var(--green);margin:0 0 12px}
+.phases{display:grid;grid-template-columns:42px repeat(16,minmax(28px,1fr));gap:3px;overflow-x:auto}
+.phases button,.phases>div{padding:4px 1px;line-height:24px;text-align:center;font-weight:600;font-size:13px;white-space:pre}
+.phases button.distinct{background:#fff2dd;border-color:#f0dbb5;color:#794500}
+.phases button[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+#traceExample{font:inherit;font-weight:650;margin-left:3px}
+.buttons button{padding:8px 7px;font-size:13px}
 </style></head><body><main>
 <header><span><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27H13V18H22V9H29M4 19V10H13V2" fill="none" stroke="#137264" stroke-width="3.2"/><rect fill="#c97732" x="19" y="15" width="6" height="6"/></svg>TURMITELEAN &nbsp; / &nbsp; RESEARCH LEDGER</span>29 DEC 2026</header>
 <h1>Atlas proof progress</h1>
-<p>Across 4,880 spellings, Lean classifies 671 flexible and 19 rigid frontier cases on their prepared panels through lag 726. All 690 entrances matched numerically. Each still needs a proof from blank.</p>
+<p>Of 4,880 spellings, 886 belong to the frontier. Through lag 876, Lean classifies 716 flexible and 19 rigid frontier cases on prepared panels. All 735 entrances matched numerically. Each still needs a proof from blank.</p>
 <section id="stats">
 <div><small>01 &nbsp; Visit-count theorem</small><b>Complete</b><small>Exact counts and grouped minima</small></div>
 <div><small>02 &nbsp; Prefix cohort</small><b>3,171 / 3,171</b><small>All proved from blank</small></div>
-<div><small>03 &nbsp; Frontier panels</small><b>690 / 886</b><small>Conditional on entrance</small></div>
+<div><small>03 &nbsp; Frontier panels</small><b>735 / 886</b><small>Conditional on entrance</small></div>
 <div><small>04 &nbsp; Other blank paths</small><b>3 / 823</b><small>Two rigid and one flexible</small></div></section>
 <div class="band" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="legend"><strong class="proved">3,174 proved from blank</strong><strong class="conditional">690 conditional</strong><strong class="survey">1,016 survey only</strong></div>
+<div class="legend"><strong class="proved">3,174 proved from blank</strong><strong class="conditional">735 conditional</strong><strong class="survey">971 survey only</strong></div>
+<p><strong>New 45 through lag 876.</strong> Lean checks the first 8,192 moves from blank for each rule. After the openings, 980 source blocks supply 1,568 translated blocks. In 973 of them the turns agree despite different read phases. For 19 rules, at least one block differs on all 16 reads. Select a rule to compare its blocks. <button class="inspect" id="traceExample">Step through a verified pair</button></p>
 <nav id="tabs" class="buttons" aria-label="Row selection"></nav>
 <nav aria-label="Filter and sort">
 <label>Rule contains<input type="search" id="query" placeholder="e.g. LLRR" autocomplete="off"></label>
 <label>Blank status<select id="status"><option value="">All statuses</option><option>proved from blank</option><option>conditional on entrance</option><option>survey only</option></select></label>
 <label>Outcome<select id="outcome"><option value="">All outcomes</option><option>flexible</option><option>rigid</option></select></label>
-<label>Sort by<select id="order"><option value="rule">Spelling</option><option value="period">Least lag</option><option value="remaining_moves">Remaining moves</option><option value="checked_prefix">Longest prefix</option><option value="translated_blocks">Most translations</option><option value="reused_moves">Most reused moves</option><option value="saved_values">Most values saved</option></select></label>
+<label>Sort by<select id="order"><option value="rule">Spelling</option><option value="period">Least lag</option><option value="remaining_moves">Remaining moves</option><option value="checked_prefix">Longest prefix</option><option value="translated_blocks">Most translations</option><option value="turn_only">Most blocks with different reads</option><option value="reused_moves">Most reused moves</option><option value="saved_values">Most values saved</option></select></label>
 <span class="space"></span><button id="reset">Reset</button><button id="download">Save filtered CSV</button></nav>
 <nav class="spread"><span id="results" aria-live="polite"></span><small id="hint">Select an underlined rule to inspect its proof.</small><div><button id="prev">Previous</button> <button id="next">Next</button></div></nav>
 <div class="panel"><table aria-label="Illustrated survey spellings and verification evidence"><thead><tr><th>Literal rule</th><th>Blank status</th><th>Outcome</th><th>Lag</th><th>Drift</th><th>Min visits</th><th>Line min</th><th>Proved prefix</th><th>Clock</th><th>Remaining</th><th id="kind">Opening</th><th id="amount">Blocks</th></tr></thead><tbody id="body"></tbody></table></div>
 <p id="details"></p>
 <p><b>Two rules share 1,327 moves.</b> The proof for LRLRLRRLRRLLRLRR extends the older prefix for LRLRLRRLRRLLLRRR from 256 to 1,327. At move 1,328 the heads separate. This transfer is counted once in the prefix totals.</p>
-<p>For rows marked “survey only”, lag and outcome are predictions. The prefix and remaining columns refer to partial blank paths. In the new 55, “Opening” describes the first 256 moves. “Blocks” counts translated 16-move blocks in the next 3,840 moves. In the previous 77, “Saved” counts packed values omitted across seven checkpoints compared with full boards. For these two batches, “Line min” merges residue classes on a line. This overcounts the minimum for 83 rules and makes the rotation test fail for 14. A dash means no value in this ledger.</p>
+<p><b>Blank paths.</b> The 715 partial proofs cover 1,137,199 moves, including one 131,072-move control. “Remaining” counts the moves from each proved prefix to its numerical entrance. For survey-only rows, lag and outcome are predictions.</p>
+<p><b>Reuse.</b> For the latest 45 and the earlier 55, “Opening” describes the first 256 moves. “Blocks” counts later 16-move translations within the same walk. The latest batch matches turns. The earlier batch matches read phases. For the previous 77, “Saved” counts packed values omitted across seven checkpoints compared with full boards.</p>
+<p><b>Line test.</b> Across these 177 spellings, grouping visits by line merges distinct residue classes. It overcounts the minimum for 106 rules and makes the rotation test fail for 23. The latest 45 account for 23 overcounts and 9 failures. A dash means no value in this ledger.</p>
 <footer>Derived from Liam Welsh, <a href="https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6">Turmite Highway Atlas</a>, © 2026 Liam Welsh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This ledger adds proof coverage, phase classification and prefix lengths. Third-party rights and <a href="https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/REUSE.md">Atlas data terms</a> apply. All filtering runs locally.</footer>
 </main>
 <dialog id="experiment" aria-labelledby="name">
@@ -56,8 +74,12 @@ dialog td button{font-weight:600;min-width:74px;padding:3px 9px}dialog .spread{m
 <p id="totalReuse"></p>
 <p id="origin"></p>
 <p id="description"></p>
+<nav id="readFilter" aria-label="Translated block selection">
+<label>Read comparison<select id="which"><option value="all">All translated blocks</option><option value="changed">At least one different read</option><option value="every">All 16 reads differ</option><option value="same">Identical reads</option></select></label><span class="space"></span><small id="matchCount" aria-live="polite"></small>
+</nav>
+<small id="reuseHint">Select a reuse start to compare the two paths one move at a time.</small>
 <div class="panel" id="translations"><table aria-label="Translated sixteen-move blocks">
-<thead><tr><th>Source start</th><th>Reuse start</th><th>Shift (x, y)</th><th>Sites</th></tr></thead>
+<thead><tr><th>Source start</th><th>Reuse start</th><th>Shift (x, y)</th><th>Sites</th><th id="different">Different reads</th></tr></thead>
 <tbody id="uses"></tbody></table></div>
 <p><small>Each start is the number of elapsed moves before the 16-move block. The shift takes source cells to the later cells. The sites column counts distinct departure cells in that block.</small></p>
 <small>These are proof steps reused within the verified prefix. Reuse still requires checking the hypotheses and does not imply a timing improvement.</small>
@@ -70,40 +92,120 @@ dialog td button{font-weight:600;min-width:74px;padding:3px 9px}dialog .spread{m
 <small>Costs count packed tile values. Edits here are local calculations. They do not change the Lean proofs or the CSV.</small>
 </section>
 </dialog>
+<dialog id="walk" aria-labelledby="walkTitle">
+<nav class="spread"><small>BLANK WALK &nbsp; / &nbsp; 16 MOVES</small><button id="back">Close</button></nav>
+<h2 id="walkTitle"></h2><p id="walkSummary"></p>
+<section class="twins">
+<div><small id="early"></small><svg id="leftGrid" viewBox="0 0 260 162" role="img" aria-label="Earlier path"></svg><div id="earlyPos"></div><strong id="earlyRead"></strong></div>
+<div><small id="late"></small><svg id="rightGrid" viewBox="0 0 260 162" role="img" aria-label="Translated path"></svg><div id="latePos"></div><strong id="lateRead"></strong></div>
+</section>
+<nav class="spread" aria-label="Move in translated block"><button id="minus">Previous</button><strong id="offset" aria-live="polite"></strong><button id="plus">Next</button></nav>
+<input type="range" id="step" min="0" max="16" value="0" aria-label="Number of moves completed">
+<div class="phases" id="phases"></div>
+<p><small>Gold marks different phases. A and B give the earlier and later reads. The bottom row shows the shared turn. The landing after 16 moves has no departure in this block.</small></p>
+</dialog>
 <script>
 const rows=DATASET;
 const get=id=>document.getElementById(id), num=x=>x===''?'—':Number(x).toLocaleString('en-US');
 const hits=TRANSLATIONS;
+const observations=OBSERVATIONS;
+function comparePair(rule,hit){
+ const [a,b]=observations[rule][hit.later], slider=get('step');
+ slider.value=0;
+ get('walkTitle').textContent=rule;
+ get('walkSummary').textContent='Shift ('+hit.dx+', '+hit.dy+'). All 17 poses agree after translation. The 16 turns agree, with '+hit.different+' differing '+(+hit.different===1?'read.':'reads.');
+ function grid(id,path,i,ink){
+  const xs=path.map(p=>p[0]),ys=path.map(p=>p[1]),lo=Math.min(...xs),hi=Math.max(...xs),bot=Math.min(...ys),top=Math.max(...ys);
+  const size=Math.min(48,222/(hi-lo+1),142/(top-bot+1)),x=u=>130+size*(u-(lo+hi)/2),y=v=>81-size*(v-(top+bot)/2);
+  const points=path.map(p=>x(p[0])+','+y(p[1])),cell=path[i],sx=x(cell[0]),sy=y(cell[1]);
+  let lines='';
+  for(let u=lo;u<=hi;u++)for(let v=bot;v<=top;v++)
+   lines+='<rect x="'+(x(u)-size/2)+'" y="'+(y(v)-size/2)+'" width="'+size+'" height="'+size+'" fill="white" stroke="#dfe8e6"/>';
+  const line=(points,c,width)=>'<polyline points="'+points.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>';
+  const radius=Math.min(12,size*.43);
+  get(id).innerHTML=lines+line(points,'#c7d6d5',3)+line(points.slice(0,i+1),ink,3)+
+    '<g transform="translate('+sx+' '+sy+') rotate('+cell[2]*90+') scale('+radius/12+')"><circle r="12" fill="'+ink+'" stroke="white" stroke-width="1.5"/><path d="M0 -8L6 6L0 3L-6 6Z" fill="white"/></g>';
+ }
+ function update(){
+  const i=+slider.value;
+  for(const [p,tag,letter,start,chart,ink] of [[a,'early','A',hit.earlier,'leftGrid','#006a5c'],[b,'late','B',hit.later,'rightGrid','#995815']]){
+   const [x,y,d,c]=p[i];
+   get(tag).textContent=letter+'  /  MOVE '+num(+start+i);
+   get(tag+'Pos').textContent='('+x+', '+y+') · '+['North','East','South','West'][d];
+   get(tag+'Read').textContent=i===16?'Landing':'Phase '+c+' · '+(rule[c]==='L'?'Left':'Right');
+   grid(chart,p,i,ink);
+  }
+  get('minus').disabled=!i;get('plus').disabled=i===16;
+  get('offset').textContent='Offset '+i+' of 16';
+  const root=get('phases');root.replaceChildren();
+  const labels=document.createElement('div');labels.textContent='A\nB\nTurn';root.append(labels);
+  for(let j=0;j<16;j++){
+   const c=a[j][3],e=b[j][3],btn=document.createElement('button');
+   btn.textContent=c+'\n'+e+'\n'+rule[c];btn.className=c===e?'':'distinct';
+   btn.setAttribute('aria-pressed',String(j===i));btn.setAttribute('aria-label','Offset '+j+', phases '+c+' and '+e+', turn '+rule[c]);
+   btn.onclick=()=>{slider.value=j;update();root.children[j+1].focus()};root.append(btn);
+  }
+ }
+ slider.oninput=update;
+ get('minus').onclick=()=>{slider.stepDown();update()};
+ get('plus').onclick=()=>{slider.stepUp();update()};
+ get('back').onclick=()=>get('walk').close();
+ update();get('walk').showModal()
+}
+get('traceExample').onclick=()=>comparePair('LLLLLLLLLLLLRLRR',hits.LLLLLLLLLLLLRLRR[0]);
+const latest=r=>r.study==='Frontier through 876', patchRows=r=>!!r.layout;
 const sets=[
- ['New 55',r=>r.study==='Frontier through 726'],['Borrowed openings',r=>!!r.seed_origin],
- ['Translated blocks',r=>+r.translated_blocks>0],['Previous 77',r=>!!r.layout],
+ ['New 45',latest],['Borrowed openings',r=>latest(r)&&!!r.seed_origin],
+ ['All 16 reads differ',r=>+r.all_different_blocks>0],
+ ['Earlier 55',r=>r.study==='Frontier through 726'],['Previous 77',patchRows],
  ['Line overcount',r=>+r.line_minimum>+r.min_visits],['Failed line test',r=>r.line_accepts==='false'],
- ['All checked prefixes',r=>!!r.checked_prefix],['Next through 876',r=>r.priority==='3'&&!r.study&&+r.period<=876],
+ ['All checked prefixes',r=>!!r.checked_prefix],['Next through 1,124',r=>r.priority==='3'&&!r.study&&+r.period<=1124],
  ['All frontier',r=>r.priority==='3'],['Full survey',r=>true]];
 let tab=0,page=0,view=[];const per=15;
 function choose(i){tab=i;page=0;for(const k of ['query','status','outcome','order'])get(k).value=k==='order'?'rule':'';render()}
 sets.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);get('tabs').append(b)});
 function showReuse(r){
- const items=hits[r.rule]||[], table=get('uses');
- get('totalReuse').textContent=num(r.reused_moves)+' of 4,096 moves reuse proofs · '+items.length+' translated '+(items.length===1?'block':'blocks');
+ const items=hits[r.rule]||[], table=get('uses'), compare=latest(r);
+ get('totalReuse').textContent=num(r.reused_moves)+' of '+num(r.checked_prefix)+' moves reuse proofs · '+items.length+' translated '+(items.length===1?'block':'blocks');
  const origin=get('origin');
  if(r.seed_origin){
   const name=document.createElement('b');name.textContent=r.seed_origin;
   origin.replaceChildren('The first 256 moves borrow the opening of ',name,'. Lean verifies agreement on the phases used.');
  }else origin.textContent='The first 256 moves were checked directly for this spelling.';
- get('description').textContent=items.length?
-  'Later in this same walk, translated blocks cover '+num(16*items.length)+' moves. The '+num(r.footprint_entries)+' site counts include repetitions across blocks.':
-  'All subsequent moves through 4,096 were checked directly. This rule uses no translated blocks.';
+ const message=items.length?
+  'Translated blocks cover '+num(16*items.length)+' moves. The '+num(r.footprint_entries)+' site counts include repetitions across blocks.':
+  'The rest of the prefix was checked directly. This rule uses no translated blocks.';
+ get('description').textContent=message+(compare?
+  ' The proof draws on '+num(r.source_blocks)+' distinct sources. Reuse occurs in '+num(r.active_intervals)+' of 31 intervals of 256 moves after the opening. In '+num(r.turn_only)+' blocks at least one read differs. All 16 turns agree in each block.':
+  ' Each translation in this batch requires identical read phases.');
  get('translations').hidden=!items.length;
- table.replaceChildren();
- for(const h of items){
-  const tr=table.insertRow();
-  for(const v of [num(h.earlier),num(h.later),'('+h.dx+', '+h.dy+')',num(h.sites)])tr.insertCell().textContent=v;
+ get('reuseHint').hidden=!compare;
+ get('readFilter').hidden=get('different').hidden=!compare;
+ const filter=get('which');
+ filter.value='all';
+ function draw(){
+  const selected=items.filter(h=>filter.value==='all'||(filter.value==='same'?+h.different===0:filter.value==='every'?+h.different===16:+h.different>0));
+  get('matchCount').textContent=selected.length+' of '+items.length+' blocks';
+  table.replaceChildren();
+  for(const h of selected){
+   const tr=table.insertRow();
+   const cells=[num(h.earlier),num(h.later),'('+h.dx+', '+h.dy+')',num(h.sites)];
+   if(compare)cells.push(num(h.different));
+   for(const v of cells)tr.insertCell().textContent=v;
+   if(compare){
+    const btn=document.createElement('button');btn.textContent=cells[1];btn.className='inspect';
+    btn.setAttribute('aria-label','Compare source with target at move '+h.later);
+    btn.onclick=()=>comparePair(r.rule,h);tr.cells[1].replaceChildren(btn)
+   }
+  }
+  get('translations').scrollTop=0;
  }
+ filter.onchange=draw;
+ draw();
 }
 function inspect(r){
  const old=!!r.layout;
- get('mode').textContent=old?'CHECKPOINT COMPARISON  /  MOVES 256–2,048':'PROOF REUSE  /  MOVES 0–4,096';
+ get('mode').textContent=old?'CHECKPOINT COMPARISON  /  MOVES 256–2,048':'PROOF REUSE  /  MOVES 0–'+num(r.checked_prefix);
  get('reuse').hidden=old;get('planner').hidden=!old;
 
  get('name').textContent=r.rule;
@@ -144,12 +246,12 @@ function render(){
  [...get('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tab?'true':'false'));
  const q=get('query').value.trim().toUpperCase(),o=get('outcome').value,s=get('status').value,key=get('order').value;
  view=rows.filter(r=>sets[tab][1](r)&&r.rule.includes(q)&&(!s||s===r.blank_status)&&(!o||o===r.outcome));
- if(key!=='rule')view.sort((a,b)=>a[key]===''?Number(b[key]!==''):b[key]===''?-1:(+a[key]-b[key])*(['checked_prefix','saved_values','translated_blocks','reused_moves'].includes(key)?-1:1));
+ if(key!=='rule')view.sort((a,b)=>a[key]===''?Number(b[key]!==''):b[key]===''?-1:(+a[key]-b[key])*(['checked_prefix','saved_values','translated_blocks','turn_only','reused_moves'].includes(key)?-1:1));
  const start=page*per,shown=view.slice(start,start+per);
  get('prev').disabled=page===0;get('next').disabled=start+per>=view.length;get('download').disabled=!view.length;
  get('results').textContent=view.length?num(start+1)+'–'+num(start+shown.length)+' of '+num(view.length)+' spellings':'No matching spellings';
  get('hint').hidden=!shown.some(r=>r.layout||r.translated_blocks!=='');
- const old=tab===3;
+ const old=sets[tab][1]===patchRows;
  get('kind').textContent=old?'Patches':'Opening';get('amount').textContent=old?'Saved':'Blocks';
  const root=get('body');root.replaceChildren();
  for(const r of shown){let tr=document.createElement('tr');root.append(tr);
@@ -160,7 +262,8 @@ function render(){
  const sum=k=>num(view.reduce((t,r)=>t+Number(r[k]),0)),n=view.filter(r=>r.checked_prefix).length;
  get('details').textContent=n?num(n)+' filtered prefixes cover '+sum('checked_prefix')+' moves. Their remaining obligations total '+sum('remaining_moves')+' moves.':'The selection has no partial blank prefixes.';
  if(view.some(r=>r.translated_blocks!=='')){
-  get('details').textContent+=' In the selected new rules, '+sum('translated_blocks')+' translated blocks and '+view.filter(r=>r.seed_origin).length+' borrowed openings cover '+sum('reused_moves')+' moves.';
+  get('details').textContent+=' Across the selected reuse studies, '+sum('translated_blocks')+' translated blocks and '+view.filter(r=>r.seed_origin).length+' borrowed openings cover '+sum('reused_moves')+' moves.';
+  if(view.some(latest))get('details').textContent+=' Among the selected rules from the latest 45, '+sum('turn_only')+' blocks have different reads, including '+sum('all_different_blocks')+' where all 16 differ.';
  }
 }
 for(const id of ['query','status','outcome','order'])get(id).oninput=()=>{page=0;render()};

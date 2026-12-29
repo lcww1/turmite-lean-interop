@@ -53,3 +53,9 @@ name = "Frontier726"
 
 [[lean_lib]]
 name = "LocalStudy"
+
+[[lean_lib]]
+name = "Double"
+
+[[lean_lib]]
+name = "Frontier876"
