@@ -21,6 +21,24 @@ FRONTIER = inventory()
 CASES = (*PAIR, *(r['rule'] for r in FRONTIER if r['outcome']=='rigid' and r['rule'] != PAIR[1]))
 
 
+def packed_code(row):
+    """Decode the decimal board in small chunks without changing Python's digit limit."""
+    slots = int(row['width'])*int(row['height'])
+    data = row['code']
+    if isinstance(data, int):
+        code = data  # In-memory mutation tests.
+    else:
+        if len(data)>3*slots or not data.isascii() or not data.isdecimal():
+            raise ValueError('Invalid packed board text')
+        code = 0
+        for i in range(0,len(data),512):
+            block = data[i:i+512]
+            code = code * 10**len(block) + int(block)
+    if code<0 or code.bit_length()>8*slots:
+        raise ValueError('Packed board exceeds panel')
+    return code
+
+
 def check_entry(row, raw, *, prefix_frame=None):
     """Check the pose and the forward-ray scope of Zone.Entry on the replayed tape."""
     w = row['rule']
@@ -33,7 +51,8 @@ def check_entry(row, raw, *, prefix_frame=None):
         raise ValueError('Incomplete replay tape')
     if [x, y, heading] != values('x y heading'):
         raise ValueError(f'{w} entrance pose differs')
-    west, south, width, height, mask, code, dx, dy = values('west south width height mask code dx dy')
+    west, south, width, height, mask, dx, dy = values('west south width height mask dx dy')
+    code = packed_code(row)
     if (dx, dy) == (0, 0) or not 0 < mask < (1 << (width*height)):
         raise ValueError('Invalid ray inputs')
     # The union of the write rectangle and packed panel lies in this box.
@@ -210,7 +229,7 @@ def replay(rows, full, receipt=RECEIPT, sample=PAIR, tapes=None, *, prefix_frame
             # A changed byte at one flagged site must be detected.
             mask = int(row['mask'])
             i = (mask & -mask).bit_length()-1
-            changed = int(row['code']) ^ (1 << (8*i))
+            changed = packed_code(row) ^ (1 << (8*i))
             try:
                 check_entry(dict(row, code=changed), raw, prefix_frame=prefix_frame)
             except ValueError as e:

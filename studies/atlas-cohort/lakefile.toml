@@ -92,3 +92,18 @@ name = "Frontier2060"
 
 [[lean_lib]]
 name = "TwelveAll"
+
+[[lean_lib]]
+name = "Corner"
+
+[[lean_lib]]
+name = "Pair259"
+
+[[lean_lib]]
+name = "Mega4"
+
+[[lean_lib]]
+name = "Frontier3048"
+
+[[lean_lib]]
+name = "PairAll"

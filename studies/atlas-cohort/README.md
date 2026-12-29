@@ -1,8 +1,16 @@
 # A Lean census of 3,171 Atlas spellings
 
+[Shared rectangle at 259](PAIR259.md) · [Corner obstruction](CORNER.md) · [All lags and later starts](PAIR-ALL.md) · [Through lag 3,048](FRONTIER3048.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3048.md)
+
+Two primitive rules with periods 78 and 82 first satisfy Tim McNamara’s full rectangle criterion at **259** on the same 4 × 7 box. [`Pair.pair_times`](PairAll.lean) proves the exact onsets from blank even when the rules can choose their lags and drifts independently. [`Pair.exact_interval`](PAIR-ALL.md) determines the minimum for every closed interval of later starts. [`Pair.synchronized`](PairAll.lean#L221) proves that at move 259 + 3,198*n* the smallest shared rectangle has dimensions (4 + 2*n*) × (7 + 2*n*).
+
+The [ledger](PROGRESS.md) counts **3,178 classifications from blank**. The 3,171 in this census and 7 of the 823 separate cases (5 flexible and 2 rigid) have unconditional proofs. On the frontier, [858 of 886](Frontier3048.lean) have proofs on prepared panels (839 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 28 frontier cases and 816 separate cases have survey predictions only.
+
+The [schedule through lag 3,048](Frontier3048/Schedule.lean) covers 838 spellings. For the 14 new spellings at lags 2,144 to 3,048, each prefix reaches move 262,144. One proof reuses an earlier 256-move opening. The [long control](MEGA4.md) reaches 4,194,304. The [incremental benchmark](INCREMENTAL.md) tests selective imports and rebuilds after a change to a local or shared tile.
+
 [Four onset times for LLLLLRRLLRLL](TWELVE.md) · [Any positive lag](TWELVE-ALL.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW2060.md)
 
-[Through lag 2,060](FRONTIER2060.md), Lean classifies 844 prepared frontier panels. Their blank entrances remain open. The [schedule](Frontier2060/Schedule.lean) covers 824 spellings, including 19 prefixes of 131,072 moves and a [control of 2,097,152](MEGA2.md). The [benchmark](MODULES.md) measures the cost of sharing tile values across proof modules.
+At the [previous cutoff of 2,060](FRONTIER2060.md), Lean classified 844 prepared frontier panels. The [earlier schedule](Frontier2060/Schedule.lean) covers 824 spellings, including 19 prefixes of 131,072 moves and a [control of 2,097,152](MEGA2.md). The [benchmark](MODULES.md) measures the cost of sharing tile values across proof modules.
 
 [Earlier 24](FRONTIER1662.md) · [Three onset times](ELEVEN.md) · [Cross-rule benchmarks](CROSS.md) · [Earlier 31](FRONTIER1296.md) · [Checkpoint comparison](SPACING.md) · [524,288 moves](OCTA.md)
 

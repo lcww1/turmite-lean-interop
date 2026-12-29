@@ -11,7 +11,17 @@ from verify_frontier import HERE, FRONTIER, SURVEY, check_receipt, run
 
 def lean_rows(script, *args):
     output = run(HERE,'lake','env','lean','--run',script,*args,stdout=subprocess.PIPE).stdout
-    return list(csv.DictReader(StringIO(output)))
+    return parse_export(output)
+
+
+def parse_export(output):
+    """A single ordered target list can exceed the standard CSV field limit."""
+    limit = csv.field_size_limit()
+    try:
+        csv.field_size_limit(max(limit,len(output)))
+        return list(csv.DictReader(StringIO(output)))
+    finally:
+        csv.field_size_limit(limit)
 
 
 def ledger():
@@ -34,6 +44,7 @@ def ledger():
         'Frontier1296Export.lean': 'frontier1296-replay.csv',
         'Frontier1662Export.lean': 'frontier1662-replay.csv',
         'Frontier2060Export.lean': 'frontier2060-replay.csv',
+        'Frontier3048Export.lean': 'frontier3048-replay.csv',
     }
     checked = {}
     for priority,label,script,args in [
@@ -50,8 +61,10 @@ def ledger():
         (3,'Frontier through 1296','Frontier1296Export.lean',[]),
         (3,'Frontier through 1662','Frontier1662Export.lean',[]),
         (3,'Frontier through 2060','Frontier2060Export.lean',[]),
+        (3,'Frontier through 3048','Frontier3048Export.lean',[]),
         (4,'Segmented replay','ElevenExport.lean',[]),
         (4,'Segmented replay','TwelveExport.lean',[]),
+        (4,'Segmented replay','Pair259Export.lean',[]),
         (4,'Rigid control','Export.lean',['--control']),
         (4,'Segmented replay','ShortExport.lean',['--complete'])]:
         exported = lean_rows(script,*args)
@@ -66,11 +79,11 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('Schedule2060Export.lean')
+    schedule = lean_rows('Schedule3048Export.lean')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
                if study == 'Short frontier' or study.startswith('Frontier through ')}
-    if len(schedule) != 824 or len(prefixes) != 824 or set(prefixes) != planned:
+    if len(schedule) != 838 or len(prefixes) != 838 or set(prefixes) != planned:
         raise ValueError('Incomplete or repeated prefix')
     for r in schedule:
         if checked[r['rule']][2] != r['clock'] or not 0 < int(r['steps']) <= int(r['clock']):
@@ -92,18 +105,18 @@ def ledger():
                          remaining_moves=int(clock)-prefix if prefix else ''))
     expected = {
         (2,'proved from blank','flexible'): 3171,
-        (3,'conditional on entrance','flexible'): 825,
+        (3,'conditional on entrance','flexible'): 839,
         (3,'conditional on entrance','rigid'): 19,
-        (3,'survey only','flexible'): 42,
-        (4,'proved from blank','flexible'): 3,
+        (3,'survey only','flexible'): 28,
+        (4,'proved from blank','flexible'): 5,
         (4,'proved from blank','rigid'): 2,
-        (4,'survey only','flexible'): 806,
+        (4,'survey only','flexible'): 804,
         (4,'survey only','rigid'): 12,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 8776239 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1573058863673):
+    if (sum(prefixes.values()) != 14543407 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1614371588611):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -111,9 +124,9 @@ def ledger():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
-    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 19 and previous batches')
+    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 14 and previous batches')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier2060.Verified','Twelve','Eleven','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier3048.Verified','Pair259','Twelve','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')
@@ -127,4 +140,5 @@ if __name__=='__main__':
                  lean_rows('Trace876Export.lean'),
                  lean_rows('Detail1124Export.lean'),lean_rows('Hits1124Export.lean'),
                  lean_rows('Trace1124Export.lean'),lean_rows('Detail1296Export.lean'),
-                 lean_rows('Detail1662Export.lean'),lean_rows('Detail2060Export.lean'))
+                 lean_rows('Detail1662Export.lean'),lean_rows('Detail2060Export.lean'),
+                 lean_rows('Detail3048Export.lean'))

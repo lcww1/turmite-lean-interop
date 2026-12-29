@@ -62,9 +62,29 @@ For the [24 through lag 1,662](../studies/atlas-cohort/FRONTIER1662.md), run `py
 
 In `studies/atlas-cohort` use `python3 -B verify_mega.py` for the [million-move control](../studies/atlas-cohort/MEGA.md), `python3 -B benchmark_cross.py` for the [cross-rule measurements](../studies/atlas-cohort/CROSS.md) and `python3 -B verify_cross.py` to attach all nine proof variants to their checked blank walks.
 
-For the [19 through lag 2,060](../studies/atlas-cohort/FRONTIER2060.md), run `python3 -B studies/atlas-cohort/verify_2060.py --fresh --replay`. The cumulative replay includes earlier prefix proofs. The audit checks 824 prefix lengths, 2,451 new snapshots and 281 phase limits. Use `--all-replays` to simulate all 19 entrances. In `studies/atlas-cohort` run `python3 -B verify_mega2.py` for the [long control](../studies/atlas-cohort/MEGA2.md), `python3 -B benchmark_modules.py` for the [timing table](../studies/atlas-cohort/MODULES.md) and `python3 -B verify_modules.py` for its proof variants.
+For the [19 through lag 2,060](../studies/atlas-cohort/FRONTIER2060.md), run `python3 -B studies/atlas-cohort/verify_2060.py --replay`. The fresh replay through 3,048 includes these prefix proofs. The audit checks 824 prefix lengths, 2,451 new snapshots and 281 phase limits. Use `--all-replays` to simulate all 19 entrances. In `studies/atlas-cohort` run `python3 -B verify_mega2.py` for the [long control](../studies/atlas-cohort/MEGA2.md), `python3 -B benchmark_modules.py` for the [timing table](../studies/atlas-cohort/MODULES.md) and `python3 -B verify_modules.py` for its proof variants.
 
 For the [four-onset result](../studies/atlas-cohort/TWELVE.md) in that same directory, run `python3 -B verify_twelve.py` followed by `python3 -B verify_twelve_all.py --fresh`. The latter includes the fixed-lag proof, [unrestricted onset theorem](../studies/atlas-cohort/TWELVE-ALL.md) and both rectangle size questions. The optional comparison with McNamara’s original checker runs separately.
+
+For the [shared rectangle at 259](../studies/atlas-cohort/PAIR259.md) and the [corner obstruction](../studies/atlas-cohort/CORNER.md), run the following from `studies/atlas-cohort`.
+
+```sh
+python3 -B verify_pair259.py
+python3 -B verify_pair_all.py --fresh
+```
+
+The first check compares both blank walks with an independent simulation. The second replays the [unrestricted onset and minimum rectangle proofs](../studies/atlas-cohort/PAIR-ALL.md), including their dependencies. The optional check of McNamara’s sampled mirror witnesses is separate.
+
+For the [14 cases through lag 3,048](../studies/atlas-cohort/FRONTIER3048.md), the [extended control](../studies/atlas-cohort/MEGA4.md) and the [incremental benchmark](../studies/atlas-cohort/INCREMENTAL.md), run these commands from the same directory.
+
+```sh
+python3 -B verify_mega4.py
+python3 -B verify_3048.py --replay --fresh
+python3 -B benchmark_incremental.py
+python3 -B verify_incremental.py
+```
+
+The first command checks the 4,194,304-move control and five frame changes. The cumulative check covers 838 prefix lengths, 3,598 new snapshots, one transferred opening and 206 phase limits. It simulates the two shortest new entrances. Replace `--replay` with `--all-replays` to simulate all 14. The last two commands audit the recorded measurements and verify that all nine proof variants reach the same state at move 557,056. CI imposes no timing threshold.
 
 ## Independent statement comparison
 

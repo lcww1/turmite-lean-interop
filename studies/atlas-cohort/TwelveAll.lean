@@ -1,4 +1,6 @@
 import Twelve
+import Corner
+import Corner.Turns
 
 /-! Changing the lag cannot advance any of the four thresholds.
 See TWELVE-ALL.md for the argument and its hypotheses. -/
@@ -8,30 +10,6 @@ open TurmiteLean TurmiteLean.Highways TurmiteLean.Highways.Frontier
 set_option autoImplicit false
 set_option maxRecDepth 2048
 set_option maxHeartbeats 32000000
-
-/-- A second translation would carry the last failure of the first one
-into its own successful tail. The actions must commute and cancel. -/
-theorem onset_bound {α : Type} (f : Nat → α) (a b : α → α)
-    (cancel : Function.Injective b) (comm : ∀ x, a (b x) = b (a x))
-    {p q T B : Nat} (pos : 0 < q)
-    (exact_start : ∀ S, (∀ t, S ≤ t → f (t+p) = a (f t)) ↔ B ≤ S)
-    (other : ∀ t, T ≤ t → f (t+q) = b (f t)) : B ≤ T := by
-  by_cases early : T < B
-  · have earlier := (exact_start (B-1)).mp (by
-      intro t ht
-      apply cancel
-      rw [← other (t+p) (by omega), ← comm, ← other t (by omega),
-          show t+p+q = t+q+p by omega]
-      exact (exact_start B).mpr (Nat.le_refl B) _ (by omega))
-    omega
-  omega
-
-theorem iterated_drift {f : Nat → Cell} {T p : Nat} {v : Cell}
-    (h : ∀ t, T ≤ t → f (t+p) = shift v 1 (f t)) (t : Nat) (ht : T ≤ t) (k : Nat) :
-    f (t+p*k) = shift v k (f t) := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [Nat.mul_succ,← Nat.add_assoc,h _ (by omega),ih,next_shift]
 
 namespace Verified.LLLLLRRLLRLL
 
@@ -113,38 +91,19 @@ theorem any_event {T q : Nat} {v : Cell} (pos : 0 < q)
   · intro x
     simp [translate,shift] <;> omega
 
-/-- Every possible lag and drift. The forced corner has a different
-phase at the first translate. The certificate at 223 carries that
-translated phase through every further multiple of 74. -/
+/-- Reuse the arbitrary-lag corner obstruction on the original example. -/
 theorem any_rectangle {T q : Nat} {v : Cell} {W : Panel}
     (r : Rectangle band.word T q v W) : 223 ≤ T := by
-  have lo := any_event r.positive r.readings
-  obtain ⟨k,rfl,rfl⟩ := multiples (T := T) (v := v) r.positive
-    (fun t ht => congrArg Reading.cell (r.readings t ht))
-  by_cases hi : T ≤ 222
-  · have a := r.contains_time (i := 222) hi (by omega)
-    have b := r.contains_time (i := 254) (by omega) (by omega)
-    rw [(Comparison.state_at seg222).1] at a
-    rw [(Comparison.state_at seg254).1] at b
-    change W.Inside (1,3) at a
-    change W.Inside (3,-1) at b
-    have corner : W.Inside (1,-1) := ⟨a.1,a.2.1,b.2.2⟩
-    have atEnd := (r.propagate_all 1 0 (by omega)).field (1,-1)
-      ⟨_,0,corner,by simp⟩
-    have later := (first_rectangle.1.propagate_all k (T-149) (by omega)).field (2,0)
-      ⟨(2,0),0,by decide,by simp⟩
-    rw [show 223+(74*k+(T-149)) = T+74*(k+1) by omega,
-        show 223+(T-149) = T+74 by omega] at later
-    rw [Nat.mul_one,Nat.add_zero,Nat.add_zero,
-        show shift ((k:Int)+1,(k:Int)+1) 1 (1,-1) = shift (1,1) k (2,0) by
-          simp [shift] <;> omega, later] at atEnd
-    have bad : (track (187+74)).symbols (shift (1,1) 1 (1,-1)) ≠
-        (track 187).symbols (1,-1) := by
-      change (track 261).symbols (2,0) ≠ (track 187).symbols (1,-1)
-      rw [omitted_corner.2.1,omitted_corner.2.2]
-      decide
-    exact False.elim (conflict_persists events bad lo atEnd)
-  omega
+  refine Rectangle.corner_bound (w := band.word) (B := 187) (p := 74)
+    (z := (1,-1)) (a := 222) (b := 254) events_iff first_rectangle.1
+    ?_ (by decide) ?_ ?_ (by decide) (by decide) (by decide) r
+  · change (track 261).symbols (2,0) ≠ (track 187).symbols (1,-1)
+    rw [omitted_corner.2.1,omitted_corner.2.2]
+    decide
+  · rw [(Comparison.state_at seg222).1]
+    rfl
+  · rw [(Comparison.state_at seg254).1]
+    rfl
 
 /-- The four thresholds remain exact when both lag and drift may vary.
 The turn-only observable has the same threshold as the pose. -/
@@ -215,6 +174,12 @@ theorem fixed_box :
       simp only [Panel.Inside] at hz ⊢
       omega
     · exact Nat.mul_le_mul (show 5 ≤ W.width by omega) (show 8 ≤ W.height by omega)
+
+/-- The turn sequence alone has precisely the positive multiples of 74. -/
+theorem turn_lags (T q : Nat) (pos : 0 < q) :
+    (∀ t, T ≤ t → turnAt (t+q) = turnAt t) ↔ 163 ≤ T ∧ 74 ∣ q :=
+  TurnGeometry.turn_periods (w := band.word) (d := (1,1)) rfl
+    ((positions_iff 162).mpr (by decide)) turns_iff pos
 
 end Verified.LLLLLRRLLRLL
 end AtlasFrontier

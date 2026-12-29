@@ -11,11 +11,17 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**A shared rectangle at 259**](studies/atlas-cohort/PAIR259.md) · [Reusable corner obstruction](studies/atlas-cohort/CORNER.md) · [Later shared rectangles](studies/atlas-cohort/PAIR-ALL.md) · [Atlas through lag 3,048](studies/atlas-cohort/FRONTIER3048.md) · [Review](studies/atlas-cohort/REVIEW3048.md)
+
+From blank, `LLLLLLRRRRR` and `LLLLLLRLRLR` have different periods (78 and 82). Their observations repeat up to translation from moves 205 and 209 respectively. **Both first satisfy Tim McNamara’s full rectangle criterion at move 259** on the same 28 cells. [Lean proves](studies/atlas-cohort/PairAll.lean) that neither can start earlier, even with independent choices of lag, drift and rectangle. At 259 the ants occupy the same cell and read different phases. [The exact minimum](studies/atlas-cohort/PAIR-ALL.md) is 4 × 7 at 259 and 4 × 6 at 292. A [general theorem](studies/atlas-cohort/CORNER.md#a-related-theorem-for-turn-sequences) connects repeating turns with translating poses whenever the walk has an eventual nonzero positional translation.
+
+Of 4,880 Atlas spellings, [**3,178 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). On the separate frontier, **858 of 886** primitive spellings have proofs conditional on their entrances. All 858 entrances matched in simulation and still need Lean proofs. The remaining 844 spellings have survey predictions only. The latest 14 prefixes cover 262,144 moves each. See the [4,194,304-move control](studies/atlas-cohort/MEGA4.md) and [incremental rebuild measurements](studies/atlas-cohort/INCREMENTAL.md).
+
 [**Four onset times from blank**](studies/atlas-cohort/TWELVE.md) · [Any lag or drift](studies/atlas-cohort/TWELVE-ALL.md) · [Atlas through lag 2,060](studies/atlas-cohort/FRONTIER2060.md) · [Verification progress](studies/atlas-cohort/PROGRESS.md)
 
-When does a highway begin? For the primitive rule `LLLLLRRLLRLL`, the position repeats up to translation from **162**, the pose and turn sequence from **163**, and the full observations from **187**. The first full rectangle satisfying Tim McNamara’s conditions starts at **223**. [Lean proves all four thresholds](studies/atlas-cohort/TwelveAll.lean#L151) even when the lag and drift are free. The [interactive tracker](studies/atlas-cohort/FRONTIER2060.md#tracker) illustrates the corner responsible for the final delay.
+When does a highway begin? For the primitive rule `LLLLLRRLLRLL`, the position repeats up to translation from **162**, the pose and turn sequence from **163**, and the full observations from **187**. The first full rectangle satisfying Tim McNamara’s conditions starts at **223**. [Lean proves all four thresholds](studies/atlas-cohort/TwelveAll.lean#L110) even when the lag and drift are free. The [interactive tracker](studies/atlas-cohort/FRONTIER2060.md#tracker) illustrates the corner responsible for the final delay.
 
-Lean classifies **844 of 886** primitive frontier spellings on prepared panels. All 844 numerical entrances matched. Formal classification from blank still requires proof of those entrances. The latest 19 prefixes cover 131,072 moves each. See the [2,097,152-move control](studies/atlas-cohort/MEGA2.md), [module-sharing benchmark](studies/atlas-cohort/MODULES.md) and [review](studies/atlas-cohort/REVIEW2060.md).
+The 19 additions through lag 2,060 include prefixes of 131,072 moves each. See the [2,097,152-move control](studies/atlas-cohort/MEGA2.md), [module-sharing benchmark](studies/atlas-cohort/MODULES.md) and [review](studies/atlas-cohort/REVIEW2060.md).
 
 [**Three onset times from blank**](studies/atlas-cohort/ELEVEN.md) · [**Atlas frontier through lag 1,662**](studies/atlas-cohort/FRONTIER1662.md) · [Cross-rule timings](studies/atlas-cohort/CROSS.md) · [1,048,576 moves](studies/atlas-cohort/MEGA.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
@@ -37,7 +43,7 @@ Lean classifies **844 of 886** primitive frontier spellings on prepared panels. 
 
 [**Segmented replay and 126 short frontier cases**](studies/atlas-cohort/SHORT.md) · [Dense verifier](docs/SegmentedReplay.md)
 
-Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`, bringing the unconditional count to **3,174**. Dense, sparse and moving replay certify the same two paths.
+Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`, bringing the unconditional count at that stage to **3,174**. Dense, sparse and moving replay certify the same two paths.
 
 [**The 19 rigid frontier cases**](studies/atlas-cohort/FRONTIER.md) · [Least-period test](docs/LeastTranslation.md) · [Lean census](studies/atlas-cohort/Frontier.lean)
 

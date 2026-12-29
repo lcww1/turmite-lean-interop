@@ -10,7 +10,7 @@ if __name__ == '__main__':
     run(HERE,'lake','build','TwelveAll')
     names = ['AtlasFrontier.onset_bound','AtlasFrontier.iterated_drift']
     names.extend('AtlasFrontier.Verified.LLLLLRRLLRLL.'+n for n in (
-        'turns_iff','multiples','any_position','any_pose','any_turn',
+        'turns_iff','turn_lags','multiples','any_position','any_pose','any_turn',
         'any_event','any_rectangle','four_onsets_any_lag','valid_read','northeast','fixed_box'))
     check_axioms(HERE,['TwelveAll'],names)
     if args.fresh:

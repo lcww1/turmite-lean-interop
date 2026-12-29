@@ -67,3 +67,9 @@ The [24 additional cases](studies/atlas-cohort/frontier1662-sources.csv) adapt t
 ## Frontier through lag 2,060 and four onset times
 
 The [19 added cases](studies/atlas-cohort/frontier2060-sources.csv) adapt Liam Welsh’s MIT-licensed Atlas sources. See [provenance](studies/atlas-cohort/FRONTIER2060.md#provenance). The [twelve-letter example](studies/atlas-cohort/TWELVE.md#prior-reports-and-mcnamaras-test) credits the volunteer Langton’s Ant Project for the earlier report, the Atlas for its recorded onsets and Tim McNamara for the rectangle criterion and sampled witness for the mirror. The Lean proofs reconstruct the blank walk and witness. The optional comparison runs the pinned upstream checker in a separate process.
+
+## Frontier through lag 3,048 and the shared rectangle at 259
+
+The [14 added cases](studies/atlas-cohort/frontier3048-sources.csv) adapt Liam Welsh’s MIT-licensed Atlas certificates on the same terms. See the [frontier study](studies/atlas-cohort/FRONTIER3048.md) and [survey credits and data terms](studies/primitive-highways/survey/README.md#attribution).
+
+The [two blank walks](studies/atlas-cohort/PAIR259.md#flexibility-and-previous-reports) credit the volunteer Langton’s Ant Project for the earlier reports and the Atlas for the periods, drift and first three distinct onset times. Tim McNamara supplied the rectangle criterion and published successful tests for the reflected rules at moves 428 and 436. The [corner argument](studies/atlas-cohort/CORNER.md) and [shared rectangle proofs](studies/atlas-cohort/PAIR-ALL.md) establish the earliest start at 259 and the minimum dimensions throughout any finite interval of later starts. The optional comparison runs McNamara’s pinned checker separately.

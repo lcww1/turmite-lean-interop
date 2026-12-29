@@ -6,7 +6,7 @@
 
 The [fixed-lag verifier](verify_twelve.py) checked 63 declarations for unexpected axioms, all 14 complete replay snapshots and four packed panels. It rejected five corruptions. Independent counts reproduced the pinned Atlas trace and matched all 23 rays at the masked entrance. Tim McNamara’s pinned Python checker on the mirror rejected starts 0–222, accepted 223–296 and accepted the recorded witness at 384. The [attribution and conventions](TWELVE.md#prior-reports-and-mcnamaras-test) separate that finite comparison from the Lean theorem for arbitrary panels and all subsequent times.
 
-The [extended verifier](verify_twelve_all.py) checked 13 declarations. A fresh kernel replay of `TwelveAll` including its imports passed on both Macs. The [main result](TwelveAll.lean#L151) gives four distinct threshold values for five properties. `valid_read` rules out an out-of-range lookup. `fixed_box` separately proves how large a panel must be to certify an entire cycle of starts at fixed coordinates.
+The [extended verifier](verify_twelve_all.py) checked 13 declarations. A fresh kernel replay of `TwelveAll` including its imports passed on both Macs. The [main result](TwelveAll.lean#L110) gives four distinct threshold values for five properties. `valid_read` rules out an out-of-range lookup. `fixed_box` separately proves how large a panel must be to certify an entire cycle of starts at fixed coordinates.
 
 Two read-only Claude Code CLI reviews (`claude-opus-5-5` with tools disabled) examined successive snapshots of the argument. Neither reviewer compiled code, inspected the complete dependency tree or performed a literature search. The first reviewed the fixed-lag proof and highlighted three points.
 
