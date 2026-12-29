@@ -101,6 +101,34 @@ private theorem period_height (h : Translates w s N p v) (a : Nat) (ha : N ≤ a
     rw [Nat.succ_mul,← Nat.add_assoc,h _ (by omega),projected,ih,Nat.succ_mul]
     omega
 
+/-- A computable separation from the entire prefix through N+p.
+All positions in that prefix are within N+p steps of each other.
+Translating a block more than N+p times exceeds that diameter. -/
+theorem prefix_escape (h : Translates w s N p v) (hp : 0 < p) (hv : v ≠ (0,0))
+    {t u : Nat} (ht : N + (N+p+1)*p ≤ t) (hu : u ≤ N+p) :
+    pos w s u ≠ pos w s t := by
+  let q := (t-N)/p
+  let r := (t-N)%p
+  have hq : N+p+1 ≤ q := (Nat.le_div_iff_mul_le hp).mpr (by omega)
+  have hr : r < p := Nat.mod_lt _ hp
+  have eq : q*p + r = t-N := by
+    rw [Nat.mul_comm]; exact Nat.div_add_mod _ _
+  have hd : 0 < distance v := by
+    simp only [distance]
+    apply Classical.byContradiction
+    intro hn
+    exact hv (Prod.ext (by omega) (by omega))
+  have far : q ≤ q * distance v := Nat.le_mul_of_pos_right q hd
+  have height := period_height h (N+r) (by omega) q
+  rw [show N+r+q*p = t by omega] at height
+  intro same
+  rw [← same] at height
+  by_cases before : u ≤ N+r
+  · have := (speed w s v u (N+r) before).1
+    omega
+  · have := (speed w s v (N+r) u (by omega)).2
+    omega
+
 private theorem lag_arithmetic (q r d p : Nat) (hd : 0 < d)
     (lo : q*d ≤ r) (hi : (q+1)*d+r ≤ p) :
     q*p+r ≤ ((p+d)/(2*d))*(p-d) := by

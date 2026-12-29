@@ -11,9 +11,9 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Which paths determine their observations?**](studies/primitive-highways/Note.md) · [LLR proofs](studies/primitive-highways/) · [General theorem](TurmiteInterop/Classification.lean) · [Reuse guide](docs/Classification.md)
+[**Which positional highways determine their observations?**](studies/primitive-highways/Note.md) · [LLR proofs](studies/primitive-highways/) · [General theorem](TurmiteInterop/Classification.lean) · [Reuse guide](docs/Classification.md)
 
-For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. The [Atlas study](studies/primitive-highways/survey/) tests this distinction on 4,880 illustrated records. These additions use the current checkout and are outside the v0.1.0 release.
+For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. Larger least lags and loss of periodicity require infinite paint. The [Atlas study](studies/primitive-highways/survey/) finds flexibility for 1,760 of 1,793 trace keys cited by primitive spellings in this collection. Browse [all 4,880 results](studies/primitive-highways/survey/results.csv) and the [review and attribution record](studies/primitive-highways/REVIEW.md). These additions use the current checkout and are outside the v0.1.0 release.
 
 [**One ant path, every multiple of 18**](studies/diagonal-highways/) · [Read the PDF](studies/diagonal-highways/Highways.pdf) · [Review the Lean proofs](studies/diagonal-highways/proofs/PowerTransfer/Coding.lean)
 

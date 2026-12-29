@@ -6,8 +6,8 @@ public import TurmiteInterop.Bridge
 # Recolouring a fixed itinerary
 
 The zero-based rank counts prior departures from one site. This formulation
-uses Tim McNamara's chronological visit method (see NOTICE.md) with no
-restriction on the support of the starting tape.
+uses the chronological visits of Atharva Jillhewar and Tim McNamara's
+multicolour treatment (see NOTICE.md). Starting tapes may have infinite support.
 -/
 @[expose] public section
 set_option autoImplicit false

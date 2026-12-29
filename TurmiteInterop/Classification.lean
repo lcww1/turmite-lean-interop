@@ -8,7 +8,8 @@ public import TurmiteInterop.PhaseChoices
 For cyclic L/R rules the least positional lag either works at a common
 cut for every compatible tape, or all its positive multiples and absence
 of any observational highway are attainable on that *same* trajectory.
-See docs/Classification.md for scope and the chronology due to Tim McNamara.
+See docs/Classification.md for scope and NOTICE.md for the earlier work
+of Atharva Jillhewar, Hao Ke and Tim McNamara.
 -/
 @[expose] public section
 set_option autoImplicit false

@@ -146,7 +146,8 @@ def run(repo, out):
             # would give different ranks.
             require(len(w) == len(key) or hi <= min(len(w),len(key)), (w,key,'wrap'))
             alt = first_alternative(w, m)
-            # Try offsets directly on all recorded reads, without a prefix test.
+            # Try offsets on each CSV group's reads. For a packed trace the
+            # verified singleton alone suffices to establish the first offset.
             other = next((j for j in range(1,len(w)) if any(
                 all(w[(a+j)%len(w)]==w[a] for a in reads) for reads in direct)),None)
             require(other == alt, (w,'direct turn test'))

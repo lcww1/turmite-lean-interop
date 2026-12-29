@@ -5,9 +5,10 @@ public import TurmiteInterop.Itinerary
 /-!
 # Transport of chronological visits
 
-Tim McNamara's exact-footprint argument sorts the visits to each cell
-modulo multiples of the drift. Here the order-preserving bijection is the
-time shift itself. It transports *all* compatible phases on arbitrary tapes.
+Tim McNamara's multicolour footprint argument uses the chronological
+grouping by drift found in Atharva Jillhewar's classical-ant criterion.
+Here the order-preserving bijection is the time shift itself. It transports
+*all* compatible phases on arbitrary tapes.
 -/
 @[expose] public section
 set_option autoImplicit false
@@ -73,11 +74,13 @@ unmatched early visits. This condition concerns positions only. -/
 def Clear (K : Nat) : Prop :=
   h.N < K ∧ ∀ t, K ≤ t → ∀ u, u ≤ h.N+h.p → pos w s u ≠ pos w s t
 
-theorem clear_exists : ∃ K, h.Clear K := by
-  obtain ⟨A,_,away⟩ := avoids h.tr h.positive h.moves
-    ((List.range (h.N+h.p+1)).map (pos w s))
-  refine ⟨max A (h.N+1), by omega, fun t ht u hu e => ?_⟩
-  exact away t (by omega) (List.mem_map.mpr ⟨u,List.mem_range.mpr (by omega),e⟩)
+/-- An explicit sufficient cut, requiring only the positional onset and lag. -/
+theorem clear_bound : h.Clear (h.N + (h.N+h.p+1)*h.p) := by
+  have posP := h.positive
+  exact ⟨Nat.lt_add_of_pos_right (Nat.mul_pos (by omega) posP),
+    fun _ ht _ hu => prefix_escape h.tr h.positive h.moves ht hu⟩
+
+theorem clear_exists : ∃ K, h.Clear K := ⟨_, h.clear_bound⟩
 
 theorem rank_shift (c : h.Clear K) {t : Nat} (ht : K ≤ t)
     {u : Nat} (hu : h.N < u) :
