@@ -11,11 +11,17 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Four onset times with drift (2, 2)**](studies/atlas-cohort/THIRTEEN.md) · [All lags and rectangle bounds](studies/atlas-cohort/THIRTEEN-ALL.md) · [Atlas through lag 3,884](studies/atlas-cohort/FRONTIER3884.md) · [Review](studies/atlas-cohort/REVIEW3884.md)
+
+On its highway the primitive rule `LLLLLLRRRRLRL` advances two cells east and two north every 180 moves. From blank, that translation first holds for positions at **210**, for poses and relative turns at **211**, and for full observations at **233**. Why does Tim McNamara’s full rectangle criterion first hold at **291**? Two departures force a rectangle to include a corner where the phases still disagree. [Lean rules out every earlier start](studies/atlas-cohort/Thirteen.lean#L13-L26), even if the lag and drift can change. The [same proof of the walk](studies/atlas-cohort/THIRTEEN.md#earlier-board-exit) explains the mirror rule’s exit after 184,305 moves in McNamara’s finite-board scan.
+
+Of 4,880 Atlas spellings, [**3,179 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). On the separate frontier, **869 of 886** primitive spellings have proofs conditional on their entrances. Simulations matched all 869 entrances. Their Lean proofs remain open. The remaining 832 spellings have survey predictions only. The [11 new prefixes](studies/atlas-cohort/FRONTIER3884.md) cover 524,288 moves each. The [8,388,608-move control](studies/atlas-cohort/MEGA8.md) uses [reusable row counts](studies/atlas-cohort/REPACK.md) to certify 46,183 nonzero cells.
+
 [**A shared rectangle at 259**](studies/atlas-cohort/PAIR259.md) · [Reusable corner obstruction](studies/atlas-cohort/CORNER.md) · [Later shared rectangles](studies/atlas-cohort/PAIR-ALL.md) · [Atlas through lag 3,048](studies/atlas-cohort/FRONTIER3048.md) · [Review](studies/atlas-cohort/REVIEW3048.md)
 
 From blank, `LLLLLLRRRRR` and `LLLLLLRLRLR` have different periods (78 and 82). Their observations repeat up to translation from moves 205 and 209 respectively. **Both first satisfy Tim McNamara’s full rectangle criterion at move 259** on the same 28 cells. [Lean proves](studies/atlas-cohort/PairAll.lean) that neither can start earlier, even with independent choices of lag, drift and rectangle. At 259 the ants occupy the same cell and read different phases. [The exact minimum](studies/atlas-cohort/PAIR-ALL.md) is 4 × 7 at 259 and 4 × 6 at 292. A [general theorem](studies/atlas-cohort/CORNER.md#a-related-theorem-for-turn-sequences) connects repeating turns with translating poses whenever the walk has an eventual nonzero positional translation.
 
-Of 4,880 Atlas spellings, [**3,178 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). On the separate frontier, **858 of 886** primitive spellings have proofs conditional on their entrances. All 858 entrances matched in simulation and still need Lean proofs. The remaining 844 spellings have survey predictions only. The latest 14 prefixes cover 262,144 moves each. See the [4,194,304-move control](studies/atlas-cohort/MEGA4.md) and [incremental rebuild measurements](studies/atlas-cohort/INCREMENTAL.md).
+The 14 additions through lag 3,048 include prefixes of 262,144 moves each. See the [4,194,304-move control](studies/atlas-cohort/MEGA4.md) and [incremental rebuild measurements](studies/atlas-cohort/INCREMENTAL.md).
 
 [**Four onset times from blank**](studies/atlas-cohort/TWELVE.md) · [Any lag or drift](studies/atlas-cohort/TWELVE-ALL.md) · [Atlas through lag 2,060](studies/atlas-cohort/FRONTIER2060.md) · [Verification progress](studies/atlas-cohort/PROGRESS.md)
 

@@ -79,12 +79,31 @@ For the [14 cases through lag 3,048](../studies/atlas-cohort/FRONTIER3048.md), t
 
 ```sh
 python3 -B verify_mega4.py
-python3 -B verify_3048.py --replay --fresh
+python3 -B verify_3048.py --replay
 python3 -B benchmark_incremental.py
 python3 -B verify_incremental.py
 ```
 
 The first command checks the 4,194,304-move control and five frame changes. The cumulative check covers 838 prefix lengths, 3,598 new snapshots, one transferred opening and 206 phase limits. It simulates the two shortest new entrances. Replace `--replay` with `--all-replays` to simulate all 14. The last two commands audit the recorded measurements and verify that all nine proof variants reach the same state at move 557,056. CI imposes no timing threshold.
+
+To verify the [four onset times with drift (2, 2)](../studies/atlas-cohort/THIRTEEN.md) run both commands from `studies/atlas-cohort`.
+
+```sh
+python3 -B verify_thirteen.py --fresh
+python3 -B verify_thirteen_all.py --fresh
+```
+
+The first checks the blank walk against an independent simulation, then checks the mirror rule on 1,023 board sizes. To compare the archived census and run Tim McNamara’s rectangle checker, add `--mcnamara /path/to/turmite-autoresearch` to the first command with the [pinned revision](../studies/atlas-cohort/THIRTEEN.md#attribution-and-checks) available locally. The second verifies the [unrestricted lag and rectangle results](../studies/atlas-cohort/THIRTEEN-ALL.md).
+
+For the [11 cases through lag 3,884](../studies/atlas-cohort/FRONTIER3884.md), run these commands in the same directory.
+
+```sh
+python3 -B verify_repack.py
+python3 -B verify_mega8.py
+python3 -B verify_3884.py --replay --fresh
+```
+
+The first attaches [three repacking proofs](../studies/atlas-cohort/REPACK.md) to the same state at 4,194,304 moves. The second independently checks 8,204 snapshots for the [8,388,608-move control](../studies/atlas-cohort/MEGA8.md). Add `--workers 4` to the second command for concurrent snapshot checks if memory permits. The last checks 849 prefix lengths, 5,643 new snapshots, four transferred openings and 165 phase limits. It simulates the two shortest new entrances. Replace `--replay` with `--all-replays` to simulate all 11. Neither simulation discharges a Lean entrance hypothesis. The `--fresh` flag on the final command replays `Frontier3884.Verified` with its dependencies, including `Mega8` and all earlier prefix batches.
 
 ## Independent statement comparison
 

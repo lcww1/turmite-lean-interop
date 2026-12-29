@@ -107,3 +107,15 @@ name = "Frontier3048"
 
 [[lean_lib]]
 name = "PairAll"
+
+[[lean_lib]]
+name = "Mega8"
+
+[[lean_lib]]
+name = "Repack"
+
+[[lean_lib]]
+name = "Thirteen"
+
+[[lean_lib]]
+name = "Frontier3884"

@@ -1,12 +1,18 @@
 # A Lean census of 3,171 Atlas spellings
 
+[Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
+
+For the primitive rule `LLLLLLRRRRLRL`, the least period is 180 and the drift is **(2, 2)**. From blank the [first three thresholds](Thirteen/Onsets.lean) are **210** for position, **211** for pose and relative turns, and **233** for full observation. The first full rectangle works at **291** on [2, 6] × [−1, 6]. [Why the 58-move delay?](THIRTEEN.md#what-the-walk-can-distinguish) The proof also gives [exact board exits](THIRTEEN.md#earlier-board-exit) for the mirror, including the exit in Tim McNamara’s census.
+
+The [ledger](PROGRESS.md) counts **3,179 classifications from blank**. These comprise this census of 3,171 and 8 of the 823 separate cases (6 flexible and 2 rigid). On the frontier, [869 of 886](Frontier3884.lean) have proofs on prepared panels (850 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 17 frontier cases and 815 separate cases have survey predictions only.
+
+The [schedule through lag 3,884](Frontier3884/Schedule.lean) covers 849 spellings. The 11 new prefixes reach 524,288 moves each. Four reuse an earlier 256-move opening. The [long control](MEGA8.md) reaches 8,388,608 moves and uses [row intervals](REPACK.md) to certify the exact number of nonzero cells.
+
 [Shared rectangle at 259](PAIR259.md) · [Corner obstruction](CORNER.md) · [All lags and later starts](PAIR-ALL.md) · [Through lag 3,048](FRONTIER3048.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3048.md)
 
 Two primitive rules with periods 78 and 82 first satisfy Tim McNamara’s full rectangle criterion at **259** on the same 4 × 7 box. [`Pair.pair_times`](PairAll.lean) proves the exact onsets from blank even when the rules can choose their lags and drifts independently. [`Pair.exact_interval`](PAIR-ALL.md) determines the minimum for every closed interval of later starts. [`Pair.synchronized`](PairAll.lean#L221) proves that at move 259 + 3,198*n* the smallest shared rectangle has dimensions (4 + 2*n*) × (7 + 2*n*).
 
-The [ledger](PROGRESS.md) counts **3,178 classifications from blank**. The 3,171 in this census and 7 of the 823 separate cases (5 flexible and 2 rigid) have unconditional proofs. On the frontier, [858 of 886](Frontier3048.lean) have proofs on prepared panels (839 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 28 frontier cases and 816 separate cases have survey predictions only.
-
-The [schedule through lag 3,048](Frontier3048/Schedule.lean) covers 838 spellings. For the 14 new spellings at lags 2,144 to 3,048, each prefix reaches move 262,144. One proof reuses an earlier 256-move opening. The [long control](MEGA4.md) reaches 4,194,304. The [incremental benchmark](INCREMENTAL.md) tests selective imports and rebuilds after a change to a local or shared tile.
+The [schedule through lag 3,048](Frontier3048/Schedule.lean) covers 838 spellings. For the 14 new spellings at lags 2,144 to 3,048, each prefix reaches move 262,144. One proof reuses an earlier 256-move opening. The [earlier control](MEGA4.md) reaches 4,194,304. The [incremental benchmark](INCREMENTAL.md) tests selective imports and rebuilds after a change to a local or shared tile.
 
 [Four onset times for LLLLLRRLLRLL](TWELVE.md) · [Any positive lag](TWELVE-ALL.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW2060.md)
 

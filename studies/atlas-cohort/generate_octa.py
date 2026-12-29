@@ -139,16 +139,16 @@ end {plan.ns}
 '''
 
 
-def shared_states(plan,saved):
+def shared_states(plan,saved,*,pack=tiles,literal=snapshot):
     """Share values even when a margin changes their trie keys."""
-    inherited = {v:k for k,v in tiles(plan.initial,saved[plan.start][1]).items()}
+    inherited = {v:k for k,v in pack(plan.initial,saved[plan.start][1]).items()}
     owners = defaultdict(set)
     labels = {}
     uses = Counter()
     boards = {}
     for t in plan.times[1:]:
         owner = 0 if t in plan.ends else plan.ends[bisect_left(plan.ends,t)]
-        boards[t] = tiles(plan.frame_at(t),saved[t][1])
+        boards[t] = pack(plan.frame_at(t),saved[t][1])
         for k,v in sorted(boards[t].items()):
             owners[v].add(owner)
             uses[v] += 2 if t in plan.exits else 1
@@ -168,7 +168,7 @@ def shared_states(plan,saved):
         packed = trie({k:refs.get(v,f'{v:#x}') for k,v in board.items()})
         expr = f'⟨({x},{y}),.{FACES[h]},{packed}⟩'
         full = re.sub(r'tile\d+At\d+',lambda m:expanded[m[0]],expr)
-        if full != snapshot(box,BITS,(x,y,h),tape,True):
+        if full != literal(box,BITS,(x,y,h),tape,True):
             raise ValueError(f'Unexpected expanded checkpoint at {t}')
         return f'def {name}{t} : Snapshot := {expr}'
 
@@ -177,7 +177,7 @@ def shared_states(plan,saved):
         states[t] = state(t,'at',board,plan.frame_at(t))
         if t in plan.exits:
             box = plan.frame_at(t+1)
-            new = tiles(box,saved[t][1])
+            new = pack(box,saved[t][1])
             if sorted(new.values())!=sorted(board.values()):
                 raise ValueError('Padding changed packed values')
             states[t] += '\n'+state(t,'after',new,box)
@@ -188,8 +188,9 @@ def generated(saved=None):
     yield from proposals(OCTA,checkpoints() if saved is None else saved)
 
 
-def proposals(plan,saved):
-    definitions,states = shared_states(plan,saved)
+def proposals(plan,saved,*,pack=tiles,literal=snapshot):
+    """Use ordinary cell tapes by default. Large runs may supply incremental tile encoders."""
+    definitions,states = shared_states(plan,saved,pack=pack,literal=literal)
     out = HERE/plan.name
     lines = [f'abbrev at{plan.start} := {plan.prior}.{WORD}.at{plan.start}']
     for i,(x,y,w,h) in enumerate(plan.boxes[:-1]):
@@ -222,7 +223,7 @@ def proposals(plan,saved):
         yield out/f'Block{end}.lean', module(plan,[plan.name+'.Shared'],'\n'.join(lines),
                                               f'Moves {begin} to {end} from the supplied state.')
 
-    compact = snapshot(plan.compact,BITS,*saved[plan.stop],True)
+    compact = literal(plan.compact,BITS,*saved[plan.stop],True)
     fields = ','.join(map(str,(*plan.compact,BITS)))
     repack = '' if plan.name=='Octa' else 'Octa.'
     body = f'''def tight : Replay.Frame := ⟨{fields}⟩
