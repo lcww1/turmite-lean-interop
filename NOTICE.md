@@ -43,3 +43,7 @@ The [106 further Atlas case files](studies/atlas-cohort/frontier420-sources.csv)
 ## Frontier through lag 576 and checkpoint reuse
 
 The [77 additional case files](studies/atlas-cohort/frontier576-sources.csv) reuse the same MIT-licensed Atlas proofs by Liam Welsh with the same import and diagnostic changes. The [report](studies/atlas-cohort/FRONTIER576.md) credits the original trajectories and the earlier work on displacement classes and multicolour highways. The progress ledger and derived CSV retain the [Atlas survey attribution and data terms](studies/primitive-highways/survey/README.md#attribution). The [checkpoint experiment](studies/atlas-cohort/REUSE.md) reuses the earlier verified prefix.
+
+## Frontier through lag 726 and local computations
+
+The [55 case files](studies/atlas-cohort/frontier726-sources.csv) follow the same MIT licence and adaptation of Liam Welsh’s Atlas certificates. The [study](studies/atlas-cohort/FRONTIER726.md) credits the earlier displacement and multicolour work. The [survey credits and data terms](studies/primitive-highways/survey/README.md#attribution) apply to the ledger and derived tables. OpenAI Codex developed the [replay extensions](docs/LocalReplay.md) and study under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW726.md) describes Claude Code’s critique.

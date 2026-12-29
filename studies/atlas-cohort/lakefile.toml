@@ -44,3 +44,12 @@ name = "Reuse"
 
 [[lean_lib]]
 name = "Frontier576"
+
+[[lean_lib]]
+name = "Continue"
+
+[[lean_lib]]
+name = "Frontier726"
+
+[[lean_lib]]
+name = "LocalStudy"

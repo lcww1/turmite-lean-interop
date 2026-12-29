@@ -11,9 +11,9 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Atlas frontier through lag 576**](studies/atlas-cohort/FRONTIER576.md) · [Mixed checkpoints](docs/CheckpointReplay.md) · [Reuse and timing](studies/atlas-cohort/REUSE.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Atlas frontier through lag 726**](studies/atlas-cohort/FRONTIER726.md) · [Reusable local proofs](docs/LocalReplay.md) · [Control and timings](studies/atlas-cohort/LOCAL.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean classifies **635 distinct primitive spellings** on their supplied panels. All 77 additions are flexible. The first 2,048 blank moves of each new rule are proved. Numerical checks matched the entrances, which remain open proof obligations. The [lag-512 example](studies/atlas-cohort/FRONTIER576.md#why-residues-matter) shows how grouping by whole lines can hide flexibility. Two encodings extend a previous blank proof to 32,768 moves.
+Lean classifies **690 distinct primitive spellings** on their supplied panels. The 55 additions are flexible. Each has a verified 4,096-move blank prefix and a numerical entrance match. Proving the remaining walk to each entrance is still open. A [64-move example](studies/atlas-cohort/LOCAL.md#same-turns-different-reads) shows how to reuse a positional computation despite different phases. Two proofs of the long control reach the same full state at move 65,536.
 
 [**The 106 additions through lag 420**](studies/atlas-cohort/FRONTIER420.md) · [Patch replay API](docs/PatchReplay.md) · [Measurements](studies/atlas-cohort/PATCH.md)
 

@@ -6,10 +6,10 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1270px;padding:35px 30px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;color:var(--green);font:650 12px/1.5 system-ui;letter-spacing:1.5px}header span{display:flex;align-items:center;gap:10px}h1{font:500 clamp(35px,5vw,60px)/1.1 Georgia,serif;margin:26px 0 10px;letter-spacing:-1.7px}p{margin:7px 0;color:var(--muted);max-width:920px}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin:24px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #stats div{background:white;padding:19px}small{color:var(--muted);font-size:13px}strong{font-weight:620}#stats b{display:block;font:500 30px/1.6 Georgia,serif;color:var(--ink)}
-.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:65.041%}.band i+i{background:#d49a52;width:13.012%}.band i+i+i{background:#a3b1c4;width:21.947%}
+.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:65.041%}.band i+i{background:#d49a52;width:14.139%}.band i+i+i{background:#a3b1c4;width:20.820%}
 nav{display:flex;gap:8px;align-items:center;margin:16px 0 12px;flex-wrap:wrap}button,select,input{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b4c3bf;background:#fff;padding:8px 12px;border-radius:6px;max-width:100%}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--green);background:#e0f0eb;color:#00453e}#results{font-weight:650}
 button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26a78a}
-.buttons{margin-top:25px}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650}label input,label select{font-weight:400}
+.buttons{margin-top:25px;gap:6px}.buttons button{padding:8px 9px}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650}label input,label select{font-weight:400}
 .panel{background:#fff;overflow:auto;border-radius:8px;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;text-align:right}thead{color:#395361;background:#eff3f2}th,td{padding:10px;border-bottom:1px solid #e4e9e6}tr:last-child td{border:0}th{font-weight:650}td:first-child,th:first-child{text-align:left;padding-left:17px}td:first-child{font-family:ui-monospace,monospace;font-weight:600;letter-spacing:.4px}td:nth-child(2),th:nth-child(2),td:nth-child(3),th:nth-child(3){text-align:left}tbody tr:hover{background:#f3f8f6}.state{font-weight:600}.proved{color:var(--green)}.conditional{color:var(--gold)}.survey{color:var(--quiet)}.spread{justify-content:space-between}.space{flex:1}footer{border-top:1px solid var(--line);padding:14px 0;margin-top:25px;color:var(--muted);font-size:12px}a{color:var(--green)}#details{font-size:14px}.legend{display:flex;flex-wrap:wrap;gap:20px;font-size:14px;margin:9px 0}
 @media(max-width:750px){main{padding:20px 14px}#stats{grid-template-columns:repeat(2,1fr)}#stats div{padding:10px}#stats b{font-size:23px}header{font-size:10px;letter-spacing:1px}.legend{gap:9px;font-size:12px}button{font-size:13px;padding:7px 9px}}
 .inspect{font:inherit;letter-spacing:inherit;padding:0;color:var(--green);border:0;background:transparent;text-decoration:underline;text-decoration-color:#82b9aa;text-underline-offset:3px}
@@ -20,54 +20,96 @@ dialog td button{font-weight:600;min-width:74px;padding:3px 9px}dialog .spread{m
 #score{background:#e4f2ed;color:#035747;border-radius:7px;padding:11px 13px;font-weight:600}
 #score.bad{background:#fff0d7;color:#824809}
 @media(max-width:530px){dialog{padding:14px}dialog h2{font-size:17px}dialog table tr th,dialog table tr td{padding:6px}}
+#reuse .panel{max-height:35vh}#reuse thead{position:sticky;top:0}
+#reuse b{font:600 14px ui-monospace,monospace;letter-spacing:.3px;color:var(--ink)}
+#totalReuse{background:#e4f2ed;color:#035747;border-radius:7px;padding:11px 13px;font-weight:600}
+#reuse[hidden],#planner[hidden],#translations[hidden]{display:none}
 </style></head><body><main>
 <header><span><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27H13V18H22V9H29M4 19V10H13V2" fill="none" stroke="#137264" stroke-width="3.2"/><rect fill="#c97732" x="19" y="15" width="6" height="6"/></svg>TURMITELEAN &nbsp; / &nbsp; RESEARCH LEDGER</span>29 DEC 2026</header>
 <h1>Atlas proof progress</h1>
-<p>All 4,880 illustrated spellings, counted once. Lean covers all 635 frontier cases through positional lag 576 on their prepared panels. A numerical entrance match still leaves a proof obligation.</p>
+<p>Across 4,880 spellings, Lean classifies 671 flexible and 19 rigid frontier cases on their prepared panels through lag 726. All 690 entrances matched numerically. Each still needs a proof from blank.</p>
 <section id="stats">
 <div><small>01 &nbsp; Visit-count theorem</small><b>Complete</b><small>Exact counts and grouped minima</small></div>
 <div><small>02 &nbsp; Prefix cohort</small><b>3,171 / 3,171</b><small>All proved from blank</small></div>
-<div><small>03 &nbsp; Frontier panels</small><b>635 / 886</b><small>Conditional on entrance</small></div>
+<div><small>03 &nbsp; Frontier panels</small><b>690 / 886</b><small>Conditional on entrance</small></div>
 <div><small>04 &nbsp; Other blank paths</small><b>3 / 823</b><small>Two rigid and one flexible</small></div></section>
 <div class="band" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="legend"><strong class="proved">3,174 proved from blank</strong><strong class="conditional">635 conditional</strong><strong class="survey">1,071 survey only</strong></div>
+<div class="legend"><strong class="proved">3,174 proved from blank</strong><strong class="conditional">690 conditional</strong><strong class="survey">1,016 survey only</strong></div>
 <nav id="tabs" class="buttons" aria-label="Row selection"></nav>
 <nav aria-label="Filter and sort">
 <label>Rule contains<input type="search" id="query" placeholder="e.g. LLRR" autocomplete="off"></label>
 <label>Blank status<select id="status"><option value="">All statuses</option><option>proved from blank</option><option>conditional on entrance</option><option>survey only</option></select></label>
 <label>Outcome<select id="outcome"><option value="">All outcomes</option><option>flexible</option><option>rigid</option></select></label>
-<label>Sort by<select id="order"><option value="rule">Spelling</option><option value="period">Least lag</option><option value="remaining_moves">Remaining moves</option><option value="checked_prefix">Longest prefix</option><option value="saved_values">Most values saved</option></select></label>
+<label>Sort by<select id="order"><option value="rule">Spelling</option><option value="period">Least lag</option><option value="remaining_moves">Remaining moves</option><option value="checked_prefix">Longest prefix</option><option value="translated_blocks">Most translations</option><option value="reused_moves">Most reused moves</option><option value="saved_values">Most values saved</option></select></label>
 <span class="space"></span><button id="reset">Reset</button><button id="download">Save filtered CSV</button></nav>
-<nav class="spread"><span id="results" aria-live="polite"></span><small id="hint">Select an underlined rule to compare checkpoint layouts.</small><div><button id="prev">Previous</button> <button id="next">Next</button></div></nav>
-<div class="panel"><table aria-label="Illustrated survey spellings and verification evidence"><thead><tr><th>Literal rule</th><th>Blank status</th><th>Outcome</th><th>Lag</th><th>Drift</th><th>Min visits</th><th>Line min</th><th>Proved prefix</th><th>Clock</th><th>Remaining</th><th>Patches</th><th>Saved</th></tr></thead><tbody id="body"></tbody></table></div>
+<nav class="spread"><span id="results" aria-live="polite"></span><small id="hint">Select an underlined rule to inspect its proof.</small><div><button id="prev">Previous</button> <button id="next">Next</button></div></nav>
+<div class="panel"><table aria-label="Illustrated survey spellings and verification evidence"><thead><tr><th>Literal rule</th><th>Blank status</th><th>Outcome</th><th>Lag</th><th>Drift</th><th>Min visits</th><th>Line min</th><th>Proved prefix</th><th>Clock</th><th>Remaining</th><th id="kind">Opening</th><th id="amount">Blocks</th></tr></thead><tbody id="body"></tbody></table></div>
 <p id="details"></p>
-<p>For rows marked “survey only”, lag and outcome are predictions. The prefix and remaining columns refer to partial blank paths. For the new 77, “Line min” merges residue classes on a line. This overcounts the minimum for 50 rules and makes the rotation test fail for 12. “Saved” counts packed values omitted across seven checkpoints compared with full boards. A dash means no value in this ledger.</p>
+<p><b>Two rules share 1,327 moves.</b> The proof for LRLRLRRLRRLLRLRR extends the older prefix for LRLRLRRLRRLLLRRR from 256 to 1,327. At move 1,328 the heads separate. This transfer is counted once in the prefix totals.</p>
+<p>For rows marked “survey only”, lag and outcome are predictions. The prefix and remaining columns refer to partial blank paths. In the new 55, “Opening” describes the first 256 moves. “Blocks” counts translated 16-move blocks in the next 3,840 moves. In the previous 77, “Saved” counts packed values omitted across seven checkpoints compared with full boards. For these two batches, “Line min” merges residue classes on a line. This overcounts the minimum for 83 rules and makes the rotation test fail for 14. A dash means no value in this ledger.</p>
 <footer>Derived from Liam Welsh, <a href="https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6">Turmite Highway Atlas</a>, © 2026 Liam Welsh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This ledger adds proof coverage, phase classification and prefix lengths. Third-party rights and <a href="https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/REUSE.md">Atlas data terms</a> apply. All filtering runs locally.</footer>
 </main>
 <dialog id="experiment" aria-labelledby="name">
-<nav class="spread"><small>CHECKPOINT COMPARISON &nbsp; / &nbsp; MOVES 256–2,048</small><button id="close" aria-label="Close checkpoint comparison">Close</button></nav>
+<nav class="spread"><small id="mode">CHECKPOINT COMPARISON</small><button id="close" aria-label="Close rule details">Close</button></nav>
 <h2 id="name"></h2><p id="counts"></p>
+<section id="reuse" hidden>
+<p id="totalReuse"></p>
+<p id="origin"></p>
+<p id="description"></p>
+<div class="panel" id="translations"><table aria-label="Translated sixteen-move blocks">
+<thead><tr><th>Source start</th><th>Reuse start</th><th>Shift (x, y)</th><th>Sites</th></tr></thead>
+<tbody id="uses"></tbody></table></div>
+<p><small>Each start is the number of elapsed moves before the 16-move block. The shift takes source cells to the later cells. The sites column counts distinct departure cells in that block.</small></p>
+<small>These are proof steps reused within the verified prefix. Reuse still requires checking the hypotheses and does not imply a timing improvement.</small>
+</section>
+<section id="planner">
 <p>Choose a preset or switch individual rows. Under the verified policy each patch must be followed by a full board. Equal tile counts favour fewer patches.</p>
 <nav aria-label="Layout presets"><button id="best">Verified layout</button><button id="full">All full</button><button id="alt">Alternating</button><button id="patch">All patches</button></nav>
 <div class="panel"><table aria-label="Comparison by checkpoint"><thead><tr><th>Move</th><th>Choice</th><th>Full cost</th><th>Patch cost</th><th>Used</th></tr></thead><tbody id="parts"></tbody></table></div>
 <p id="score" aria-live="polite"></p>
 <small>Costs count packed tile values. Edits here are local calculations. They do not change the Lean proofs or the CSV.</small>
+</section>
 </dialog>
 <script>
 const rows=DATASET;
 const get=id=>document.getElementById(id), num=x=>x===''?'—':Number(x).toLocaleString('en-US');
+const hits=TRANSLATIONS;
 const sets=[
- ['New 77',r=>r.study==='Frontier through 576'],['Line overcount',r=>+r.line_minimum>+r.min_visits],
- ['Failed line test',r=>r.line_accepts==='false'],['With patches',r=>+r.patches>0],
- ['All checked prefixes',r=>!!r.checked_prefix],['Next through 726',r=>r.priority==='3'&&!r.study&&+r.period<=726],
+ ['New 55',r=>r.study==='Frontier through 726'],['Borrowed openings',r=>!!r.seed_origin],
+ ['Translated blocks',r=>+r.translated_blocks>0],['Previous 77',r=>!!r.layout],
+ ['Line overcount',r=>+r.line_minimum>+r.min_visits],['Failed line test',r=>r.line_accepts==='false'],
+ ['All checked prefixes',r=>!!r.checked_prefix],['Next through 876',r=>r.priority==='3'&&!r.study&&+r.period<=876],
  ['All frontier',r=>r.priority==='3'],['Full survey',r=>true]];
 let tab=0,page=0,view=[];const per=15;
 function choose(i){tab=i;page=0;for(const k of ['query','status','outcome','order'])get(k).value=k==='order'?'rule':'';render()}
 sets.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);get('tabs').append(b)});
+function showReuse(r){
+ const items=hits[r.rule]||[], table=get('uses');
+ get('totalReuse').textContent=num(r.reused_moves)+' of 4,096 moves reuse proofs · '+items.length+' translated '+(items.length===1?'block':'blocks');
+ const origin=get('origin');
+ if(r.seed_origin){
+  const name=document.createElement('b');name.textContent=r.seed_origin;
+  origin.replaceChildren('The first 256 moves borrow the opening of ',name,'. Lean verifies agreement on the phases used.');
+ }else origin.textContent='The first 256 moves were checked directly for this spelling.';
+ get('description').textContent=items.length?
+  'Later in this same walk, translated blocks cover '+num(16*items.length)+' moves. The '+num(r.footprint_entries)+' site counts include repetitions across blocks.':
+  'All subsequent moves through 4,096 were checked directly. This rule uses no translated blocks.';
+ get('translations').hidden=!items.length;
+ table.replaceChildren();
+ for(const h of items){
+  const tr=table.insertRow();
+  for(const v of [num(h.earlier),num(h.later),'('+h.dx+', '+h.dy+')',num(h.sites)])tr.insertCell().textContent=v;
+ }
+}
 function inspect(r){
- const f=r.occupied_tiles.split('|').map(Number),p=r.changed_tiles.split('|').map(Number);
+ const old=!!r.layout;
+ get('mode').textContent=old?'CHECKPOINT COMPARISON  /  MOVES 256–2,048':'PROOF REUSE  /  MOVES 0–4,096';
+ get('reuse').hidden=old;get('planner').hidden=!old;
+
  get('name').textContent=r.rule;
  get('counts').textContent='Lag '+r.period+' with drift ('+r.dx+', '+r.dy+'). The exact visit minimum is '+r.min_visits+'. Grouping by line gives '+r.line_minimum+' and the line-based rotation test '+(r.line_accepts==='false'?'fails.':'passes.');
+ if(!old){showReuse(r);get('experiment').showModal();return}
+ const f=r.occupied_tiles.split('|').map(Number),p=r.changed_tiles.split('|').map(Number);
  const presets={best:r.layout,full:'FFFFFFF',alt:'FPFPFPF',patch:'PPPPPPP'};
  const slots=get('parts');slots.replaceChildren();
  const buttons=[],used=[];
@@ -102,19 +144,24 @@ function render(){
  [...get('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===tab?'true':'false'));
  const q=get('query').value.trim().toUpperCase(),o=get('outcome').value,s=get('status').value,key=get('order').value;
  view=rows.filter(r=>sets[tab][1](r)&&r.rule.includes(q)&&(!s||s===r.blank_status)&&(!o||o===r.outcome));
- if(key!=='rule')view.sort((a,b)=>a[key]===''?Number(b[key]!==''):b[key]===''?-1:(+a[key]-b[key])*(['checked_prefix','saved_values'].includes(key)?-1:1));
+ if(key!=='rule')view.sort((a,b)=>a[key]===''?Number(b[key]!==''):b[key]===''?-1:(+a[key]-b[key])*(['checked_prefix','saved_values','translated_blocks','reused_moves'].includes(key)?-1:1));
  const start=page*per,shown=view.slice(start,start+per);
  get('prev').disabled=page===0;get('next').disabled=start+per>=view.length;get('download').disabled=!view.length;
  get('results').textContent=view.length?num(start+1)+'–'+num(start+shown.length)+' of '+num(view.length)+' spellings':'No matching spellings';
- get('hint').hidden=!shown.some(r=>r.layout);
+ get('hint').hidden=!shown.some(r=>r.layout||r.translated_blocks!=='');
+ const old=tab===3;
+ get('kind').textContent=old?'Patches':'Opening';get('amount').textContent=old?'Saved':'Blocks';
  const root=get('body');root.replaceChildren();
  for(const r of shown){let tr=document.createElement('tr');root.append(tr);
- [r.rule,r.blank_status,r.outcome,num(r.period),'('+r.dx+', '+r.dy+')',r.min_visits,num(r.line_minimum),num(r.checked_prefix),num(r.entrance_clock||r.segmented_clock),num(r.remaining_moves),num(r.patches),num(r.saved_values)].forEach((v,i)=>{let td=document.createElement('td');if(i===0&&r.layout){
+ [r.rule,r.blank_status,r.outcome,num(r.period),'('+r.dx+', '+r.dy+')',r.min_visits,num(r.line_minimum),num(r.checked_prefix),num(r.entrance_clock||r.segmented_clock),num(r.remaining_moves),old?num(r.patches):(r.translated_blocks===''?'—':r.seed_origin?'Borrowed':'Direct'),old?num(r.saved_values):num(r.translated_blocks)].forEach((v,i)=>{let td=document.createElement('td');if(i===0&&(r.layout||r.translated_blocks!=='')){
    const btn=document.createElement('button');btn.className='inspect';btn.textContent=v;btn.onclick=()=>inspect(r);td.append(btn)
   }else td.textContent=v;
   if(i===1)td.className='state '+r.blank_status.split(' ')[0];tr.append(td)})}
  const sum=k=>num(view.reduce((t,r)=>t+Number(r[k]),0)),n=view.filter(r=>r.checked_prefix).length;
  get('details').textContent=n?num(n)+' filtered prefixes cover '+sum('checked_prefix')+' moves. Their remaining obligations total '+sum('remaining_moves')+' moves.':'The selection has no partial blank prefixes.';
+ if(view.some(r=>r.translated_blocks!=='')){
+  get('details').textContent+=' In the selected new rules, '+sum('translated_blocks')+' translated blocks and '+view.filter(r=>r.seed_origin).length+' borrowed openings cover '+sum('reused_moves')+' moves.';
+ }
 }
 for(const id of ['query','status','outcome','order'])get(id).oninput=()=>{page=0;render()};
 get('prev').onclick=()=>{page--;render()};get('next').onclick=()=>{page++;render()};get('reset').onclick=()=>choose(0);

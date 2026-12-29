@@ -50,6 +50,8 @@ For the [106 additional rules through lag 420](../studies/atlas-cohort/FRONTIER4
 
 For [the 77 further panels through lag 576](../studies/atlas-cohort/FRONTIER576.md), run `python3 -B studies/atlas-cohort/verify_576.py --fresh --replay`. This checks the 615 prefixes, both groupings of the period, the checkpoint planner and the 32,768-step walk. It also replays the earlier frontier batches. Run `python3 -B studies/atlas-cohort/verify_reuse.py` for the [shared tile experiment](../studies/atlas-cohort/REUSE.md) and negative tests. The full numerical walks are optional and separate from kernel checking.
 
+For [55 additional panels through lag 726](../studies/atlas-cohort/FRONTIER726.md), run `python3 -B studies/atlas-cohort/verify_726.py --fresh --replay`. This cumulative check includes the earlier frontier proofs, so you can omit their `--fresh` flags. It checks 670 scheduled prefixes and compiles the [local replay example](LocalReplay.md). Run `python3 -B studies/atlas-cohort/verify_continue.py` to reconstruct all 129 control snapshots. The [local study](../studies/atlas-cohort/LOCAL.md) gives commands for the searches and timings.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

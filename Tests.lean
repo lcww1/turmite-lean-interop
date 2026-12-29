@@ -1,6 +1,8 @@
 module
 
 public import TurmiteInterop
+public import Tests.LocalReplay
+public import Tests.SeedTransfer
 @[expose] public section
 
 /-! The blank RL and LR starts have opposite first landings.
