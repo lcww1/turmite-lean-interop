@@ -1,5 +1,7 @@
 # Rotation test on the illustrated Highway Atlas
 
+**Follow-up.** The [Lean census](../../atlas-cohort/) now proves the visit counts and classifications from blank for a selected 3,171-row cohort and one separate rigid control. The full survey below records the original computational scope.
+
 **Target population.** Every row of [highways.csv](https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/data/highways.csv) at revision [538579e](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6). Each row represents a literal blank-start L/R word with its specified phase, orientation and signed drift. The survey covers 4,880 illustrated entries and excludes none of those rows. The larger coverage ledger, unillustrated certificates, other initial poses and other paths of each rule lie outside this population.
 
 | Counting unit | Flexible | Rigid | Total |

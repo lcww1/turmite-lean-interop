@@ -11,6 +11,10 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**A Lean census of 3,171 Atlas spellings**](studies/atlas-cohort/) · [Visit-count theorem](docs/VisitCount.md) · [Aggregate proofs](studies/atlas-cohort/Cohort/Totals.lean) · [Progress](studies/atlas-cohort/PROGRESS.md)
+
+The census proves flexibility from blank for 3,148 primitive spellings and 23 proper powers, with 99 distinct trace keys. A separate [rigid example](studies/atlas-cohort/Cohort/Control.lean) has the same minimum visit count as a flexible example. The new API and optional study use this checkout.
+
 [**Which positional highways determine their observations?**](studies/primitive-highways/Note.md) · [LLR proofs](studies/primitive-highways/) · [General theorem](TurmiteInterop/Classification.lean) · [Reuse guide](docs/Classification.md)
 
 For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. Larger least lags and loss of periodicity require infinite paint. The [Atlas study](studies/primitive-highways/survey/) finds flexibility for 1,760 of 1,793 trace keys cited by primitive spellings in this collection. Browse [all 4,880 results](studies/primitive-highways/survey/results.csv) and the [review and attribution record](studies/primitive-highways/REVIEW.md). These additions use the current checkout and are outside the v0.1.0 release.

@@ -1,5 +1,7 @@
 # Highway research programme
 
+The subsequent [Atlas verification programme](../atlas-cohort/PROGRESS.md) tracks its own four priorities, including formal verification of a subset of the survey.
+
 Updated 29 December 2026. The four project steps are complete. The new work is included on `main`. The earlier v0.1.0 release is unchanged.
 
 | Step | Deliverable | Status | Evidence |

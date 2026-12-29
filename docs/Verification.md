@@ -34,6 +34,10 @@ The [Verify workflow](../.github/workflows/check.yml) runs this replay on pushes
 
 In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new project](../studies/primitive-highways/) uses path dependencies to test the current library and reuses the earlier study's checked geometry. It runs the Lean rotation test on the derived Atlas table, audits selected theorem dependencies on axioms and freshly replays the entire `Primitive` import closure. [Survey reproduction](../studies/primitive-highways/survey/) separately checks the empirical inputs. The six original Comparator targets are unchanged.
 
+## Atlas cohort
+
+Run `python3 -B studies/atlas-cohort/verify.py --fresh` for the [3,171-row census and rigid control](../studies/atlas-cohort/). This optional study verifies the pinned certificate sources, regenerates witness files in memory, checks the formal list against the survey and audits 114 named declarations. The [programme tracker](../studies/atlas-cohort/PROGRESS.md) distinguishes the verified cohort from the remaining survey predictions.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

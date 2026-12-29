@@ -44,6 +44,8 @@ example {w : Word} {s r : State} {n : Nat}
 
 ## Test a blank-background block
 
+Use the [visit-count theorem](VisitCount.md) to obtain the minimum from one certified positional block. The [Atlas census](../studies/atlas-cohort/) illustrates both outcomes.
+
 If the block sites start at zero and the least total visit count is m, evaluate `rotationTest w m`. A true result means that a positive phase offset below the word length gives the same first m turns. This includes offsets that preserve the entire word. [`Plan.rotation_iff`](../TurmiteInterop/RotationTest.lean) proves the equivalence from visit-rank witnesses. The block may contain multiple visits to one site, and the total includes visits outside the block. A short local segment by itself cannot establish the input hypotheses.
 
 See the [LLR application](../studies/primitive-highways/Primitive.lean) for a proof of the input witnesses, the opposite binary case, and an independent derivation of all least multiples. The [research note](../studies/primitive-highways/Note.md) explains the geometric argument and [traces the method](../studies/primitive-highways/Note.md#5-relation-to-prior-work) from Jillhewar and Ke to McNamara’s multicolour treatment.

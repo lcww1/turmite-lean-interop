@@ -1,0 +1,58 @@
+# A Lean census of 3,171 Atlas spellings
+
+[Reusable theorem](../../docs/VisitCount.md) · [Census proofs](Cohort/Totals.lean) · [Rigid control](Cohort/Control.lean) · [Four priorities](PROGRESS.md) · [Original survey](../primitive-highways/survey/)
+
+All **3,171 distinct literal spellings** in this cohort have flexible blank paths. Lean proves the least positive positional lag, signed displacement and minimum total number of visits at late sites for each row. On that same path, including the transient, compatible initial tapes can realise every positive multiple of the positional lag as the least observation period. Another compatible tape has no observational highway. Larger least lags and loss of periodicity require infinite initial paint.
+
+| Source of positional evidence | Spellings | Primitive | Proper powers | Flexible | Rigid |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 86 certified openings with all suffixes through total length 16 | 3,158 | 3,135 | 23 | 3,158 | 0 |
+| Shorter spellings using a certified power | 13 | 13 | 0 | 13 | 0 |
+| **Cohort** | **3,171** | **3,148** | **23** | **3,171** | **0** |
+| Separate control, excluded from the cohort | 1 | 1 | 0 | 0 | 1 |
+
+The cohort cites **99 trace keys**. Its primitive spellings cite 98. A key names an Atlas source spelling. Distinct keys can share a path. Selection by certificate availability favours large suffix families, so these figures do not estimate prevalence. The [original note](../primitive-highways/Note.md) defines the two highway predicates and distinguishes prior contributions.
+
+## Which claims does Lean prove?
+
+The formal list is `AtlasCohort.cohort`. No theorem assumes the contents of a CSV, a simulator’s output or a measured entrance to the blank orbit. Python proposes a small witness for each opening. Lean checks each against its blank trajectory. A wrong witness cannot justify a row.
+
+| Claim | Lean declaration or file |
+| --- | --- |
+| A site on a cleared tail is visited exactly as many times as its group occurs in one period | [`Plan.visit_count` and `Plan.minimum_of_check`](../../TurmiteInterop/VisitCount.lean) |
+| Exact history block, prefix transport and power projection | [`historyBlock`, `Family.counts`, `Family.transport`, `powerPositions`](Cohort/Adapter.lean) |
+| Family list equals the historical list of 86 entries | [`roster`](Cohort/Families.lean), [historical entries](Cohort/History/Atlas.lean) |
+| Literal positive powers and residual suffixes for the 13 projections | [`projections`](Cohort/Projections.lean) and `Projection.geometry` |
+| All suffixes, exact primitivity criterion and each row’s geometry | [`mem_suffixes`, `primitive_iff`, `geometry`](Cohort/Rows.lean) |
+| Least lag, drift, first compatible nonzero phase and correspondence between the rotation test and flexibility | [`Row.positional`, `Row.first_spec`, `Row.flex_iff`](Cohort/Semantics.lean) |
+| Every spelling occurs once, every row is flexible, and all spelling totals | [`unique_words`, `classified`, `census`](Cohort/Totals.lean) |
+| Trace membership, uniqueness and both totals | [`traceKeys_spec`, `trace_totals`](Cohort/Traces.lean) |
+| Primitive rigid control and its separation from the census | [`Control.rigid`](Cohort/Control.lean), [`control_check`](Cohort.lean) |
+
+The aggregate proof checks distinct literal spellings using a bit set. `primitive_iff` proves that its executable predicate excludes exactly decompositions into two or more copies of a shorter word. The classification always uses the literal alphabet, including when a longer rule supplied the positional proof.
+
+## Two paths with minimum two
+
+**LLLRLLLR** has least positional lag 52 and drift (−2,−2). The minimum is two. Starting phases 0 and 1 both give LL, so a late group admits a choice. This case tests grouping by the full displacement. Replacing it with (−1,−1) would change the equivalence relation.
+
+**LLRLRRLRLRRRLR** has least lag 196 and the same drift. Only phase 0 gives LL. Every compatible colouring therefore repeats its reads and headings at lag 196 from a common sufficient cut. The packed proof starts at blank, verifies a sufficient positional cut of 2,419 for the triple word and checks minimality. Projecting back to 14 phases preserves positions and visit counts. The rotation test then uses the 14-letter word. No assertion about the earliest onset is needed.
+
+## Reproduction and trust boundary
+
+From the repository root with Lean 4.37.1, Lake and Python 3.10 or later, run
+
+```sh
+python3 -B studies/atlas-cohort/verify.py --fresh
+```
+
+Add `--export /new/path/cohort.csv` to keep a CSV of the 3,171 rows. The output path must be new. [Export.lean](Export.lean) also supports `lake env lean --run Export.lean --control` from this directory. To use the formal results in this study, import `Cohort`. The reusable counting theorem is available with `import TurmiteInterop.VisitCount` and has no dependency on this census.
+
+The [verifier](verify.py) checks 37 upstream sources, three additional historical sources and both generated files, then builds the study. It audits 114 named declarations including all 86 families against the allowed axioms `propext`, `Classical.choice` and `Quot.sound`. The fresh option replays the complete import closure using Lean’s kernel. Finite proof checks use kernel reduction.
+
+The external comparison independently expands the suffixes, finds matching positive powers and checks all nine fields of the [published survey](../primitive-highways/survey/results.csv) for every selected spelling and the control. It checks the pinned CSV digest. The correspondence to external file bytes is an I/O check. The Lean census is a theorem about the explicit list. Other illustrated entries and the exact onset columns of the Atlas are outside these totals.
+
+## Provenance
+
+Liam Welsh’s [TurmiteLean revision 2dc0a68](https://github.com/lcww1/turmite-lean/tree/2dc0a68f4153b6b07f2fc59315c0f20cdb7b6393/TurmiteLean/Highways) supplies the three files under [History](Cohort/History/). The LLLRLLLR source is unchanged. Two imports in Atlas use local module names. The packed checker uses six bits per counter to accommodate the control. The appended history accessor exposes the exact departure list together with its soundness proof. The verifier reverses these changes to check the original hashes. The [diagonal study](../diagonal-highways/proofs/SOURCES.md) supplies the common checker, short powers, literal walker and interop adapter.
+
+The survey comes from Liam Welsh’s [Turmite Highway Atlas](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6), © 2026 Liam Welsh. See the [dataset attribution and CC BY 4.0 terms](../primitive-highways/survey/README.md#attribution). The grouping follows Atharva Jillhewar’s chronological criterion and Tim McNamara’s multicolour rank argument. The [source record](../../NOTICE.md) links their accounts and Hao Ke’s classical tests. OpenAI Codex developed this extension under Welsh’s direction.
