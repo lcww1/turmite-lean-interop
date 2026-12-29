@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 PAIR = ('LLRRLLRLLLLR', 'LLLRLLRRRLRR')
 
 
-def witness(w, p, dx, dy, m):
+def departure_counts(w, p, dx, dy, *, whole_line=False):
     text = (HERE/f'Frontier/Atlas/{w}.lean').read_text()
     west,south,width,height = map(int,re.search(r'Zone := ⟨⟨(.*?)⟩', text)[1].split(','))
     start = re.search(r'a0 : Packed := ⟨\((-?\d+),(-?\d+)\),\.(\w+),(0x[\da-f]+)⟩', text)
@@ -22,13 +22,19 @@ def witness(w, p, dx, dy, m):
         # Lean uses Euclidean division, even for a negative component.
         a,b = (x,dx) if dx else (y,dy)
         q = (a // abs(b)) * (1 if b > 0 else -1)
-        counts[x-q*dx,y-q*dy] += 1
+        key = (dx*y-dy*x, 0) if whole_line else (x-q*dx, y-q*dy)
+        counts[key] += 1
         bit = 8*(x-west+width*(y-south))
         i = (code >> bit) & 255
         code += 1 << bit
         face = (face + (1 if w[i%len(w)]=='R' else -1)) % 4
         x += (0,1,0,-1)[face]
         y += (1,0,-1,0)[face]
+    return counts
+
+
+def witness(w, p, dx, dy, m):
+    counts = departure_counts(w, p, dx, dy)
     return next(k for k,v in counts.items() if v == m)
 
 

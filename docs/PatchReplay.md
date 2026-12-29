@@ -1,5 +1,7 @@
 # Replay from tile changes
 
+For choosing when to supply a full snapshot, see [mixed checkpoints and optimal layouts](CheckpointReplay.md).
+
 [Patch library](../TurmiteInterop/PatchReplay.lean) · [Conversion](../TurmiteInterop/PatchDiff.lean) · [Tile support](../TurmiteInterop/TileSupport.lean) · [Moving replay](MovingReplay.md) · [Worked example and measurements](../studies/atlas-cohort/PATCH.md)
 
 Use a patch when a segment ends with many of the same tiles as it started with. A patch stores the new position and heading and a sorted list of pairs. Each pair gives a tile number and its **new packed value**. A zero clears a tile. Every omitted tile is inherited, even if the ant visited it during this segment.

@@ -11,9 +11,11 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Atlas frontier through lag 420**](studies/atlas-cohort/FRONTIER420.md) · [Patch replay API](docs/PatchReplay.md) · [Measurements](studies/atlas-cohort/PATCH.md) · [Progress on the four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Atlas frontier through lag 576**](studies/atlas-cohort/FRONTIER576.md) · [Mixed checkpoints](docs/CheckpointReplay.md) · [Reuse and timing](studies/atlas-cohort/REUSE.md) · [Four priorities](studies/atlas-cohort/PROGRESS.md)
 
-Lean classifies **558 distinct primitive frontier spellings** on their supplied panels, covering every frontier entry through positional lag 420. Numerical walks matched all proposed entrances. Each blank-start classification still requires a proof of entrance. The 538 checked prefixes now include 1,024 moves for each of 106 new rules and 16,384 moves for one earlier rule. The patch verifier inherits unchanged tiles between checkpoints.
+Lean classifies **635 distinct primitive spellings** on their supplied panels. All 77 additions are flexible. The first 2,048 blank moves of each new rule are proved. Numerical checks matched the entrances, which remain open proof obligations. The [lag-512 example](studies/atlas-cohort/FRONTIER576.md#why-residues-matter) shows how grouping by whole lines can hide flexibility. Two encodings extend a previous blank proof to 32,768 moves.
+
+[**The 106 additions through lag 420**](studies/atlas-cohort/FRONTIER420.md) · [Patch replay API](docs/PatchReplay.md) · [Measurements](studies/atlas-cohort/PATCH.md)
 
 [**The 135 cases through lag 320**](studies/atlas-cohort/FRONTIER320.md) · [Moving-window API](docs/MovingReplay.md) · [Moving replay measurements](studies/atlas-cohort/MOVING.md)
 

@@ -1,5 +1,7 @@
 # A Lean census of 3,171 Atlas spellings
 
+[Through lag 576](FRONTIER576.md), 635 frontier classifications are proved for their prepared panels, with entrance still required from blank. Lean checks 615 prefixes, including 77 to move 2,048 and one to move 32,768. [Checkpoint reuse](REUSE.md) · [Planner and examples](../../docs/CheckpointReplay.md) · [Progress](PROGRESS.md)
+
 [Through lag 420](FRONTIER420.md), Lean checks 558 conditional panel results and 538 partial blank walks. [Patch replay](PATCH.md) extends all 106 new prefixes to 1,024 moves and one earlier proof to 16,384. [See the reusable API](../../docs/PatchReplay.md).
 
 [Through lag 320](FRONTIER320.md), Lean checks 452 distinct frontier records under individual entrance hypotheses. The [moving verifier](MOVING.md) extends all 135 new prefixes through move 512 and one earlier walk through move 4,096.

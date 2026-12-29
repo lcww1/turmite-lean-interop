@@ -12,3 +12,4 @@ public import TurmiteInterop.MovingProfile
 public import TurmiteInterop.PatchReplay
 public import TurmiteInterop.TileSupport
 public import TurmiteInterop.PatchDiff
+public import TurmiteInterop.CheckpointPlanner

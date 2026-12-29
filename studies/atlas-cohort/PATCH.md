@@ -1,6 +1,6 @@
 # How much does a relative checkpoint save?
 
-[Lean API](../../docs/PatchReplay.md) · [106 frontier cases](FRONTIER420.md) · [Moving replay](MOVING.md) · [Review](REVIEW420.md) · [Four priorities](PROGRESS.md)
+[Next 77 cases](FRONTIER576.md) · [Checkpoint reuse](REUSE.md) · [Lean API](../../docs/PatchReplay.md) · [106 frontier cases](FRONTIER420.md) · [Moving replay](MOVING.md) · [Review](REVIEW420.md) · [Four priorities](PROGRESS.md)
 
 **A patch can shorten the input without making the proof cheaper to check.** In the 16,384-move comparison from blank, giving a full tiled snapshot every eighth time reduced the checkpoint literals by 42.5% relative to full tiled snapshots at every boundary (52,568 versus 91,358 bytes). The compiled module grew by 9.4%. The observed median replay process times were 32.91 and 25.65 seconds respectively. The ranges overlap and the machine was busy. These timings are exploratory.
 

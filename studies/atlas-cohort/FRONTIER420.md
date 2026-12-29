@@ -1,6 +1,6 @@
 # Atlas frontier classifications through positional lag 420
 
-[Lean results](Frontier420.lean) · [Proof schedule](Frontier420/Schedule.lean) · [Patch experiment](PATCH.md) · [Review](REVIEW420.md) · [Four priorities](PROGRESS.md)
+[Next 77 cases](FRONTIER576.md) · [Checkpoint reuse](REUSE.md) · [Lean results](Frontier420.lean) · [Proof schedule](Frontier420/Schedule.lean) · [Patch experiment](PATCH.md) · [Review](REVIEW420.md) · [Four priorities](PROGRESS.md)
 
 **All 106 new primitive rules are flexible on their supplied panels.** Lean verifies the first 1,024 moves from blank for each. Numerical simulation matched every proposed entrance. To obtain these classifications from blank in Lean, the remaining walks and entrance checks still need proofs.
 

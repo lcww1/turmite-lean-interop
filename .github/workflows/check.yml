@@ -11,7 +11,7 @@ permissions:
 jobs:
   proofs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier420.Schedule includes all earlier prefix batches.
+      # Frontier576.Audit includes all earlier prefix batches.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -84,7 +84,15 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_320.py --replay
       - name: Verify tile patches, failure cases and the 16384-move prefix
         run: python3 -B studies/atlas-cohort/verify_patch.py
-      - name: Verify 106 classifications through lag 420 and replay all 538 prefixes
-        run: python3 -B studies/atlas-cohort/verify_420.py --fresh --replay
+      - name: Verify 106 classifications through lag 420
+        run: python3 -B studies/atlas-cohort/verify_420.py --replay
+      - name: Verify shared checkpoints and the 32768-move prefix
+        run: python3 -B studies/atlas-cohort/verify_reuse.py
+      - name: Verify 77 classifications through lag 576 and replay all 615 prefixes
+        run: python3 -B studies/atlas-cohort/verify_576.py --fresh --replay
+      - name: Reconstruct benchmark sources and validate recorded measurements
+        run: |
+          python3 -B studies/atlas-cohort/report_reuse.py
+          python3 -B studies/atlas-cohort/benchmark_576.py
       - name: Check the combined Atlas ledger
         run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"

@@ -38,3 +38,9 @@ name = "Patch"
 
 [[lean_lib]]
 name = "Frontier420"
+
+[[lean_lib]]
+name = "Reuse"
+
+[[lean_lib]]
+name = "Frontier576"

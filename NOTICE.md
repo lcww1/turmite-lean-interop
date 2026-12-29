@@ -39,3 +39,7 @@ The [135 additional case files](studies/atlas-cohort/frontier320-sources.csv) us
 ## Frontier through lag 420 and relative checkpoints
 
 The [106 further Atlas case files](studies/atlas-cohort/frontier420-sources.csv) follow the same MIT licence, adaptation and survey terms. The [classification study](studies/atlas-cohort/FRONTIER420.md) credits the earlier visit and multicolour analyses. The [patch library](docs/PatchReplay.md) extends the moving verifier. OpenAI Codex developed these additions under Liam Welsh’s direction. The [review](studies/atlas-cohort/REVIEW420.md) records the scope of the Claude Code critique.
+
+## Frontier through lag 576 and checkpoint reuse
+
+The [77 additional case files](studies/atlas-cohort/frontier576-sources.csv) reuse the same MIT-licensed Atlas proofs by Liam Welsh with the same import and diagnostic changes. The [report](studies/atlas-cohort/FRONTIER576.md) credits the original trajectories and the earlier work on displacement classes and multicolour highways. The progress ledger and derived CSV retain the [Atlas survey attribution and data terms](studies/primitive-highways/survey/README.md#attribution). The [checkpoint experiment](studies/atlas-cohort/REUSE.md) reuses the earlier verified prefix.

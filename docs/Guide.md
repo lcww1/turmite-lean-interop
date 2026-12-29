@@ -23,6 +23,10 @@
 | [`TurmiteInterop.PatchReplay`](../TurmiteInterop/PatchReplay.lean) | [Changed tiles only](PatchReplay.md), `PatchReplay.certify`, `chain_sound`, `ink_unlisted` and `unique` |
 | [`TurmiteInterop.TileSupport`](../TurmiteInterop/TileSupport.lean) | `SparseReplay.Board.support` enumerates each nonzero key once and `length_support` verifies the count |
 | [`TurmiteInterop.PatchDiff`](../TurmiteInterop/PatchDiff.lean) | `PatchReplay.diff` constructs the patch and `check_diff` proves equivalence on pruned snapshots |
+| [`TurmiteInterop.CheckpointReplay`](../TurmiteInterop/CheckpointReplay.lean) | [Mixed checkpoints](CheckpointReplay.md), `chain_sound`, `resume` and `encode_eq` |
+| [`TurmiteInterop.CheckpointCost`](../TurmiteInterop/CheckpointCost.lean) | Legal placements and a small exhaustive checker |
+| [`TurmiteInterop.CheckpointAccounting`](../TurmiteInterop/CheckpointAccounting.lean) | `same_prices`, `realize` and `best_chain` relate prices to successful replays |
+| [`TurmiteInterop.CheckpointPlanner`](../TurmiteInterop/CheckpointPlanner.lean) | `plan_best` certifies a single-pass planner for longer lists |
 | [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
 
 Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.
