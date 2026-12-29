@@ -1,6 +1,6 @@
 # Dense and sparse replay on two known highways
 
-[Reusable API](../../docs/SparseReplay.md) · [Atlas bridge](Sparse/Bridge.lean) · [Raw measurements](sparse-benchmark.csv) · [Benchmark](benchmark_sparse.py) · [Four priorities](PROGRESS.md)
+[Moving-window follow-up](MOVING.md) · [Reusable API](../../docs/SparseReplay.md) · [Atlas bridge](Sparse/Bridge.lean) · [Raw measurements](sparse-benchmark.csv) · [Benchmark](benchmark_sparse.py) · [Four priorities](PROGRESS.md)
 
 **Keep dense replay as the default for these walks.** Tiling helps when the immediate problem is large source literals on mostly empty boards. In both padded tests it also produced larger compiled modules and higher peak memory. The longer walk took substantially more time to check and replay with tiles.
 

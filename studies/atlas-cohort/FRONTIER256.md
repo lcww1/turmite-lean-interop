@@ -1,6 +1,6 @@
 # All Atlas frontier cases through positional lag 256
 
-[Lean classification](Frontier256.lean) · [Numerical receipts](frontier256-replay.csv) · [Prefix proofs](Frontier256/Checked.lean) · [Sparse experiments](SPARSE.md) · [Four priorities](PROGRESS.md)
+[Next 135 cases](FRONTIER320.md) · [Lean classification](Frontier256.lean) · [Numerical receipts](frontier256-replay.csv) · [Prefix proofs](Frontier256/Checked.lean) · [Sparse experiments](SPARSE.md) · [Four priorities](PROGRESS.md)
 
 **The 171 additional primitive spellings are all flexible on their certified panels.** Their conclusions about paths from blank remain conditional on reaching those panels. The independent blank simulations matched every proposed entrance. Together with the [first 20 cases](FRONTIER.md) and [next 126](SHORT.md), Lean now classifies **317 distinct primitive spellings** on the frontier, with 298 flexible and 19 rigid. The formal census covers 62,946 departures in their certified periods.
 

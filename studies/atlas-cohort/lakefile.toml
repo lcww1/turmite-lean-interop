@@ -26,3 +26,9 @@ name = "Sparse"
 
 [[lean_lib]]
 name = "Frontier256"
+
+[[lean_lib]]
+name = "Moving"
+
+[[lean_lib]]
+name = "Frontier320"

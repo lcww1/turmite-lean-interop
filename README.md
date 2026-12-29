@@ -11,13 +11,15 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**All Atlas frontier cases through lag 256**](studies/atlas-cohort/FRONTIER256.md) · [Dense versus sparse replay](studies/atlas-cohort/SPARSE.md) · [Progress across all four priorities](studies/atlas-cohort/PROGRESS.md)
+[**Atlas frontier through lag 320**](studies/atlas-cohort/FRONTIER320.md) · [Moving-window API](docs/MovingReplay.md) · [Benchmarks](studies/atlas-cohort/MOVING.md) · [Progress on the four priorities](studies/atlas-cohort/PROGRESS.md)
 
-The latest 171 flexible cases bring the frontier to **317 conditional classifications**. Each numerical entrance matched. Lean verifies the first 256 moves for 297 of these records. The [tiled verifier](docs/SparseReplay.md) can carry those checkpoints into larger frames without replaying the prefix.
+Lean classifies **452 distinct primitive frontier spellings** on their supplied panels, including all 447 frontier entries through positional lag 320. The blank conclusions still require entrance. Numerical walks matched every proposed entrance. Lean also verifies 432 blank prefixes, including the first 512 moves on each of the 135 new rules and 4,096 moves on one earlier rule.
+
+[**The earlier 171 flexible cases through lag 256**](studies/atlas-cohort/FRONTIER256.md) · [Dense versus sparse replay](studies/atlas-cohort/SPARSE.md) · [Tiled checkpoints](docs/SparseReplay.md)
 
 [**Segmented replay and 126 short frontier cases**](studies/atlas-cohort/SHORT.md) · [Dense verifier](docs/SegmentedReplay.md)
 
-Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`, bringing the unconditional count to **3,174**. Both replay formats certify the same two paths.
+Lean verifies complete blank walks to the entrances for `LR` and `LLLLLLRRLRL`, bringing the unconditional count to **3,174**. Dense, sparse and moving replay certify the same two paths.
 
 [**The 19 rigid frontier cases**](studies/atlas-cohort/FRONTIER.md) · [Least-period test](docs/LeastTranslation.md) · [Lean census](studies/atlas-cohort/Frontier.lean)
 

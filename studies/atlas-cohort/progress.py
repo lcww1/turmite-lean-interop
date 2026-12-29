@@ -25,6 +25,7 @@ def ledger():
         'FrontierExport.lean': 'frontier-replay.csv',
         'ShortExport.lean': 'short-replay.csv',
         'Frontier256Export.lean': 'frontier256-replay.csv',
+        'Frontier320Export.lean': 'frontier320-replay.csv',
     }
     checked = {}
     for priority,label,script,args in [
@@ -32,6 +33,7 @@ def ledger():
         (3,'Frontier pilot and rigid subgroup','FrontierExport.lean',[]),
         (3,'Short frontier','ShortExport.lean',[]),
         (3,'Frontier through 256','Frontier256Export.lean',[]),
+        (3,'Frontier through 320','Frontier320Export.lean',[]),
         (4,'Rigid control','Export.lean',['--control']),
         (4,'Segmented replay','ShortExport.lean',['--complete'])]:
         exported = lean_rows(script,*args)
@@ -44,6 +46,17 @@ def ledger():
             if (w in frontier) != (priority == 3):
                 raise ValueError('Inconsistent route for '+w)
             checked[w] = (priority,label,r.get('clock',''))
+    # Read actual lengths from proof-carrying records. A longer checked
+    # endpoint replaces the earlier endpoint for its literal word.
+    schedule = lean_rows('ScheduleExport.lean')
+    prefixes = {r['rule']:int(r['steps']) for r in schedule}
+    planned = {w for w,(_,study,_) in checked.items()
+               if study in ('Short frontier','Frontier through 256','Frontier through 320')}
+    if len(schedule) != 432 or len(prefixes) != 432 or set(prefixes) != planned:
+        raise ValueError('Incomplete or repeated prefix')
+    for r in schedule:
+        if checked[r['rule']][2] != r['clock'] or not 0 < int(r['steps']) <= int(r['clock']):
+            raise ValueError('Inconsistent prefix for '+r['rule'])
     rows = []
     for r in source:
         w = r['rule']
@@ -52,7 +65,7 @@ def ledger():
         status = 'survey only'
         if label:
             status = 'conditional on entrance' if priority==3 else 'proved from blank'
-        prefix = 256 if label in ('Short frontier','Frontier through 256') else ''
+        prefix = prefixes.get(w, '')
         rows.append(dict(r,priority=priority,study=label,blank_status=status,
                          numerical_entry='matched' if label and priority==3 else '',
                          segmented_clock=clock if label=='Segmented replay' else '',
@@ -61,9 +74,9 @@ def ledger():
                          remaining_moves=int(clock)-prefix if prefix else ''))
     expected = {
         (2,'proved from blank','flexible'): 3171,
-        (3,'conditional on entrance','flexible'): 298,
+        (3,'conditional on entrance','flexible'): 433,
         (3,'conditional on entrance','rigid'): 19,
-        (3,'survey only','flexible'): 569,
+        (3,'survey only','flexible'): 434,
         (4,'proved from blank','flexible'): 1,
         (4,'proved from blank','rigid'): 2,
         (4,'survey only','flexible'): 808,
@@ -71,7 +84,8 @@ def ledger():
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if sum(r['checked_prefix'] or 0 for r in rows) != 76032:
+    if (sum(prefixes.values()) != 148992 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 799146179498):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -80,7 +94,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier256.Checked')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier320.Schedule')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')

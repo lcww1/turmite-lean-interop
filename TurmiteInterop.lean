@@ -7,3 +7,5 @@ public import TurmiteInterop.LeastTranslation
 public import TurmiteInterop.SegmentedReplay
 public import TurmiteInterop.SparseReplay
 public import TurmiteInterop.ReplayTile
+public import TurmiteInterop.MovingReplay
+public import TurmiteInterop.MovingProfile

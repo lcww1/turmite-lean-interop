@@ -31,3 +31,7 @@ The [segmented verifier](TurmiteInterop/SegmentedReplay.lean) adapts the digit r
 ## Frontier through lag 256 and sparse replay
 
 The next [171 Atlas case files](studies/atlas-cohort/frontier256-sources.csv) follow the same MIT licence, adaptation and survey terms as the earlier frontier certificates. The [study](studies/atlas-cohort/FRONTIER256.md) continues the visit argument credited above. The [tiled checker](TurmiteInterop/SparseReplay.lean) and [prefix conversion](TurmiteInterop/ReplayTile.lean) reuse the dense digit lemmas and literal walker. OpenAI Codex developed these additions under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW256.md) describes the scope of the Claude Code critique.
+
+## Frontier through lag 320 and moving replay
+
+The [135 additional case files](studies/atlas-cohort/frontier320-sources.csv) use the same MIT licence and upstream adaptation as the earlier frontier files. The [report](studies/atlas-cohort/FRONTIER320.md) credits prior research and links the Atlas data terms. The [moving checker](TurmiteInterop/MovingReplay.lean) and [tile counts](TurmiteInterop/MovingProfile.lean) reuse the sparse and dense verifiers. OpenAI Codex developed these additions under Liam Welsh’s direction. The [review record](studies/atlas-cohort/REVIEW320.md) describes the scope of the Claude Code critique.

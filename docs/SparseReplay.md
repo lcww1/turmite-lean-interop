@@ -1,6 +1,6 @@
 # Sparse tiled replay in Lean
 
-[Library](../TurmiteInterop/SparseReplay.lean) · [Dense prefix conversion](../TurmiteInterop/ReplayTile.lean) · [Comparison on two blank walks](../studies/atlas-cohort/SPARSE.md) · [Dense replay](SegmentedReplay.md)
+[Moving-window follow-up](MovingReplay.md) · [Library](../TurmiteInterop/SparseReplay.lean) · [Dense prefix conversion](../TurmiteInterop/ReplayTile.lean) · [Comparison on two blank walks](../studies/atlas-cohort/SPARSE.md) · [Dense replay](SegmentedReplay.md)
 
 A sparse checkpoint stores the head position, incoming heading and a tree of packed 16 × 16 tiles. Absent tiles read as zero. A fixed rectangle still bounds every departure. Use the dense verifier for small boards unless the tiled format solves a specific storage problem. On the two walks measured so far, the tiled format reduces source size on wide frames at a cost in compiled bytes and checking time.
 

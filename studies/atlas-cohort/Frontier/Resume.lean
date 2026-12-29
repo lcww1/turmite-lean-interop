@@ -23,10 +23,11 @@ def Remaining (r : Record) (w : Window) (s : State) (n : Nat) : Prop :=
 
 /-- The clock in the record counts all physical moves. The remaining
 obligation starts at the saved state and uses the difference of clocks. -/
-theorem resume_entry {r : Record} {w : Window} {f : Frame} {snap : Snapshot} {k : Nat}
-    (early : f.Segment (ant r.band) initial snap k)
+theorem resume_from {r : Record} {w : Window} {f : Frame} {s : State} {k : Nat}
+    (earlier : ∀ i, i < k → f.Inside (pos (ant r.band) blank i))
+    (resume : ∀ t, walk (ant r.band) blank (k+t) = walk (ant r.band) s t)
     (fits : coversFrame w f) (le : k ≤ r.clock) (done : w.finished r.band = true)
-    (rest : Remaining r w (f.decode snap) (r.clock-k)) : r.Hit := by
+    (rest : Remaining r w s (r.clock-k)) : r.Hit := by
   have physical (t : Nat) :
       walk (ant r.band) blank t =
         PowerTransfer.state (TurmiteLean.Highways.orbit r.band.word t) := by
@@ -38,14 +39,14 @@ theorem resume_entry {r : Record} {w : Window} {f : Frame} {snap : Snapshot} {k 
     change w.box.Inside (PowerTransfer.state (TurmiteLean.Highways.orbit r.band.word i)).cell
     rw [← physical]
     by_cases lt : i < k
-    · have inside := early.from_blank.2 i lt
+    · have inside := earlier i lt
       unfold Frame.Inside pos at inside
       unfold coversFrame at fits
       unfold TurmiteLean.Highways.Frontier.Panel.Inside
       omega
-    · rw [show i = k+(i-k) by omega,early.resume]
+    · rw [show i = k+(i-k) by omega,resume]
       exact bound _ (by omega)
-  have eq := early.resume (r.clock-k)
+  have eq := resume (r.clock-k)
   rw [Nat.add_sub_of_le le,physical] at eq
   apply (Window.entry_iff done bounds).mpr
   refine ⟨(congrArg State.cell eq).trans pose,?_,fun z mem =>
@@ -54,5 +55,13 @@ theorem resume_entry {r : Record} {w : Window} {f : Frame} {snap : Snapshot} {k 
   change PowerTransfer.side _ = PowerTransfer.side _ at he
   cases h : (TurmiteLean.Highways.orbit r.band.word r.clock).heading <;>
     cases h' : r.start.face <;> first | rfl | (rw [h,h'] at he; contradiction)
+
+/-- The clock in the record counts all physical moves. The remaining
+obligation starts at the saved state and uses the difference of clocks. -/
+theorem resume_entry {r : Record} {w : Window} {f : Frame} {snap : Snapshot} {k : Nat}
+    (early : f.Segment (ant r.band) initial snap k)
+    (fits : coversFrame w f) (le : k ≤ r.clock) (done : w.finished r.band = true)
+    (rest : Remaining r w (f.decode snap) (r.clock-k)) : r.Hit :=
+  resume_from early.from_blank.2 early.resume fits le done rest
 
 end AtlasFrontier
