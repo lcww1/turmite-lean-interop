@@ -11,7 +11,7 @@ from verify_frontier import HERE, check_axioms, run
 from verify_short62 import validate, compare
 
 
-def geometry(rows):
+def measure(rows, joint_wraps=()):
     # Independent sliding windows with complex coordinates. Include the transition
     # from phase p-1 to phase p, which linear run counts do not see.
     out = Counter()
@@ -52,13 +52,18 @@ def geometry(rows):
                 steps.append(i)
             wrap = before!=after
             changed += wrap
-        if ((r['contains_previous']=='true')==wrap or p-1 in steps or
+        if ((r['contains_previous']=='true')==wrap or (p-1 in steps)!=(w in joint_wraps) or
                 1+changed-wrap!=int(r['box_runs']) or
                 1+changed+len(steps)!=int(r['run_bound'])):
             raise ValueError('Unexpected deficit '+w)
         if steps:
             pairs[w] = steps
         out[int(wrap),len(steps)] += 1
+    return out,pairs
+
+
+def geometry(rows):
+    out,pairs = measure(rows)
     if (out!={(0,0):52,(1,0):40,(0,1):6,(0,2):1,(1,1):1} or
             pairs['LLLRRRLLLLRRLLRL']!=[4,362] or pairs['LLRRLRLRRLL']!=[32]):
         raise ValueError('Unexpected joint steps')

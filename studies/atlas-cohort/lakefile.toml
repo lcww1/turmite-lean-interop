@@ -185,3 +185,27 @@ name = "Mega48Handoff"
 
 [[lean_lib]]
 name = "Control48"
+
+[[lean_lib]]
+name = "Short26"
+
+[[lean_lib]]
+name = "WrapCases"
+
+[[lean_lib]]
+name = "WrapLong"
+
+[[lean_lib]]
+name = "GapBlank"
+
+[[lean_lib]]
+name = "Mega56"
+
+[[lean_lib]]
+name = "Mega56Handoff"
+
+[[lean_lib]]
+name = "Control56"
+
+[[lean_lib]]
+name = "Sample128"

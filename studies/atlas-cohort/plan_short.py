@@ -63,9 +63,9 @@ def forecast(ledger):
         rows=list(csv.DictReader(f))
     finished={r['rule'] for r in rows if r['study']=='Short 62'}
     todo=[r for r in rows if r['priority']=='4' and
-          (r['blank_status']=='survey only' or r['rule'] in finished or r['study'] in ('Short 38','LR powers'))]
+          (r['blank_status']=='survey only' or r['rule'] in finished or r['study'] in ('Short 38','LR powers','Short 26','Rigid short','Joint wraps'))]
     if len(rows)!=4880 or len({r['rule'] for r in rows})!=4880 or len(todo)!=810:
-        raise ValueError('Expected the 24,504, 35,252 or control-48 progress ledger')
+        raise ValueError('Expected the 24,504, 35,252, control-48 or control-56 progress ledger')
     plan=[]
     for r in todo:
         rec=scan.get(r['rule'])

@@ -19,14 +19,14 @@ def inputs(pilot=False):
     return [inspect(r) for r in data]
 
 
-def partition(text,row):
+def partition(text,row,*,threshold=4000,width=4):
     """Bound the reduction cache for the longest two periods.
 
     The optional list of departures is fully checked against the replay.
     The assembled path and profile tests have precisely the old types.
     """
     t,p = row['T'],row['p']
-    if p<4000:
+    if p<threshold:
         return text
     from generate_profiles import run
     cells = run(row['rule'],t,p)[0]
@@ -53,7 +53,7 @@ def partition(text,row):
         checks.append(f'theorem test{name} : {name}.all {test} = true :=\n  {proof}')
     split('path','Cell',[str(z).replace(' ','') for z in cells],128,
           '(fun x => decide (broad.Inside x ∧ height sites (single x) band.drift = 0))')
-    split('plan','Profile',profiles,4,
+    split('plan','Profile',profiles,width,
           f'(fun g => g.check broad {p} (path ++ path.map (shift band.drift 1)))')
     rest = rest.replace(f'def path := (trace band grid {p} at{t}).getD []\n\n','')
     a,b = rest.split('theorem proved')

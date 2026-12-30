@@ -53,6 +53,12 @@ def validate(rows, pilot=False, atlas=None, roster=None):
                          if (z+delta,d,a)[:n]!=path[i+p][:n])
         if [boundary(i) for i in (1,2,3)]!=[int(r[k]) for k in ('position','pose','clock')]:
             raise ValueError('Failed clock boundary '+w)
+        if r['outcome']=='rigid':
+            # This export has no alternate phase or predecessor diagnostics.
+            if r['alternative'] or any((w+w)[j:j+int(r['min_visits'])]==w[:int(r['min_visits'])]
+                                       for j in range(1,len(w))):
+                raise ValueError('Unexpected matching rotation '+w)
+            continue
         z,d = path[t-1][0],path[t][1]
         xs,ys = zip(*[(e.real,e.imag) for e,_,_ in path[t:t+p]])
         inside = min(xs)<=z.real<=max(xs) and min(ys)<=z.imag<=max(ys)

@@ -13,6 +13,10 @@ def select(path):
         rows = list(csv.DictReader(f))
     with (HERE/'gap-scan.csv').open() as f:
         scan = {r['rule']:r for r in csv.DictReader(f)}
+    # Reconstruct the earlier roster even after these proofs enter the ledger.
+    for r in rows:
+        if r['study'] in ('Short 26','Rigid short','Joint wraps'):
+            r['blank_status'] = 'survey only'
     if (len({r['rule'] for r in rows})!=4880 or
             Counter(r['blank_status'] for r in rows)!={
             'survey only':705,'conditional on entrance':886,'proved from blank':3289}):

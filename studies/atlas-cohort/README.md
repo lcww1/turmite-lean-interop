@@ -1,5 +1,9 @@
 # Atlas classifications and onset times in Lean
 
+[**A highway rectangle can fail again**](RESULTS-58720256.md) · [First 14](Short26/Pilot.lean) · [26 and a rigid case](SHORT26.md) · [Two joint wraps](WRAP-CASES.md) · [128-case theorem](Sample128.lean) · [Exact gap schedule](GAP-BLANK.md) · [Checks and credit](REVIEW58720256.md)
+
+Start with `python3 -B verify_short26.py --pilot` for the first 14. The [58,720,256-move control](MEGA56.md) and the [tracker](PROGRESS.md) have separate reproduction instructions.
+
 [**When do two edges move together?**](RESULTS-50331648.md) · [Short study](SHORT38.md) · [First 22](Short38/Pilot.lean) · [Combined 100](Short38.lean) · [Powers of LR](LR-POWERS.md) · [Late gap returns](GAP-RETURN.md) · [50,331,648 moves](MEGA48.md)
 
 Run `python3 -B verify_short38.py --pilot` for the first 22. [Reproduction and scope](REVIEW50331648.md) covers all 38 new blank proofs, the interactive 100-case explorer and a wider numerical test.
@@ -22,9 +26,9 @@ Two primitive rules differing by one final R have rectangle delays of **21 and z
 
 For the primitive family **LᵏR**, k ≥ 3, the blank path begins translating at 24k + 6, full readings follow at 24k + 7 and a full rectangle works at 24k + 8. [Lean](SingleRight.lean) proves the classification for every lag, for both orientations, and establishes the [visit histogram](SingleRight/Visits.lean) and [flexibility](SingleRight/Flexibility.lean) of LᵏR.
 
-The [ledger](PROGRESS.md) counts **3,289 classifications from blank**, comprising the census of 3,171 and 118 of the 823 separate cases (116 flexible and two rigid). All [886 frontier paths](Frontier35252.lean) have prepared-panel proofs (867 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 705 separate cases have survey classifications only.
+The [ledger](PROGRESS.md) counts **3,318 classifications from blank**, comprising the census of 3,171 and 147 of the 823 separate cases (144 flexible and three rigid). All [886 frontier paths](Frontier35252.lean) have prepared-panel proofs (867 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 676 separate cases have survey classifications only.
 
-The [schedule through lag 35,252](Control48.lean) covers 866 spellings and 79,030,831 moves. The final two prefixes reach 524,288 each. The [long control](MEGA48.md) reaches 50,331,648. The [previous spacing benchmark](EXIT-SPACING.md) and [new adaptive comparison](benchmark_mega48.py) test checkpoint choices.
+The [schedule through lag 35,252](Control56.lean) covers 866 spellings and 87,419,439 moves. The final two prefixes reach 524,288 each. The [long control](MEGA56.md) reaches 58,720,256. The [previous spacing benchmark](EXIT-SPACING.md) and [adaptive comparison](benchmark_mega48.py) test checkpoint choices.
 
 [Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
 

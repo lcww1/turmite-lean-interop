@@ -49,6 +49,43 @@ jobs:
         working-directory: studies/primitive-highways
         run: python3 -B verify.py
 
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the two-cell criterion, pilot and rigid example
+        working-directory: studies/atlas-cohort
+        run: |
+          lake build WrapCases.Boundary GapBlank.Cutoff
+          python3 -B verify_short26.py --pilot
+          python3 -B verify_short26.py
+      - name: Verify the paired wraps and the 128-case theorem
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_wrap_cases.py
+          python3 -B verify_short26.py --combined
+          python3 -B explore_more.py --output "$RUNNER_TEMP/paths128.html"
+      - name: Verify the schedules on blank and the late entrance comparison
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_gap_blank.py --fresh --numerical --scan
+          python3 -B verify_mega56.py --handoff-only --fresh
+          python3 -B verify_mega56_handoff.py
+
   atlas:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -221,9 +258,15 @@ jobs:
           python3 -B verify_mega48.py
           python3 -B benchmark_mega48.py
           python3 -B verify_control48.py
+      - name: Verify the continuation to 58720256 and its place in the schedule
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega56.py
+          python3 -B verify_control56.py
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
           python3 -B studies/atlas-cohort/plan_short.py "$RUNNER_TEMP/atlas-progress.csv"
           python3 -B studies/atlas-cohort/plan_next.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-43.csv
           python3 -B studies/atlas-cohort/plan_after38.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-30.csv
+          python3 -B studies/atlas-cohort/plan_after26.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-26.csv

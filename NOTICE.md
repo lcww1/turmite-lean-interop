@@ -101,3 +101,7 @@ The [62 proof records](studies/atlas-cohort/short62-verified.csv), [explorer](st
 ## Short cohort extension, LR powers and boundary events
 
 The [43 candidates](studies/atlas-cohort/next-43.csv), [38 proof exports](studies/atlas-cohort/short38-verified.csv) and [numerical follow-up](studies/atlas-cohort/next-30.csv) use the same MIT-licensed Atlas release and survey as the preceding short study. Preserve the Atlas record-level credits. The [scope note](studies/atlas-cohort/REVIEW50331648.md) distinguishes the catalogue data and Tim McNamara’s translated-cycler test and footprint work from the additional Lean results. External decider and Golly checks are independent validation. Neither program is bundled here.
+
+## Two-cell boundary test and blank multiplier schedules
+
+The [26 flexible](studies/atlas-cohort/short26-verified.csv), [rigid](studies/atlas-cohort/rigid-short-verified.csv) and [joint wrap](studies/atlas-cohort/wrap-cases-verified.csv) records, [wider search](studies/atlas-cohort/gap-blank.csv) and [next roster](studies/atlas-cohort/next-26.csv) use the same MIT-licensed [Turmite Highway Atlas at 538579e](https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/data/highways.csv) and retain the literal words. See the source rows for historical attribution. The [review](studies/atlas-cohort/REVIEW58720256.md) distinguishes Tim McNamara’s translated-cycler criterion and the numerical comparison with his archived decider from the Lean proofs in this repository. The decider is an optional external check.
