@@ -74,6 +74,16 @@ class Packet(unittest.TestCase):
                 self.assertEqual(check(doc)["result"] == "verified-infinite", success,
                                  (word, p, t))
 
+    def test_painted_box(self):
+        doc = load("llr-painted-box")
+        self.assertEqual(doc["evidence"]["method"], "tight-rectangle-v1")
+        for method in ("tight-rectangle-v1", "forward-rays-v1"):
+            doc["evidence"]["method"] = method
+            self.assertEqual(check(doc)["result"], "verified-infinite")
+            blank = check(dict(doc, paint=[]))
+            self.assertEqual((blank["result"], blank["t"]), ("counterexample", 38))
+            self.assertEqual(check(dict(doc, paint=doc["paint"][::-1]))["result"], "invalid-input")
+
     def test_start05_mirror_and_control(self):
         left = load("start05-lrll")
         right = dict(left, word="RLRR", paint=[[1, 0, 3]])
@@ -115,9 +125,25 @@ class Packet(unittest.TestCase):
                     json.dumps(doc).encode().replace(b'"heading": 2', b'"heading": 2e0')]:
             self.assertEqual(reader.report(raw, True)["result"], "invalid-input")
 
+    def test_reader_limits(self):
+        doc = load("llr-observation")
+        # A 640-digit heading reaches schema validation. A longer token stops decoding.
+        self.assertEqual(check(dict(doc, heading=10**639))["result"], "invalid-input")
+        for change in (dict(heading=10**640), dict(ant=[10**640, 0])):
+            result = check(dict(doc, **change))
+            self.assertEqual((result["result"], result["reason"]),
+                             ("evidence-not-verified", "reader budget"))
+        raw = json.dumps(doc).encode()
+        for data in [b"\xef\xbb\xbf" + raw, raw.replace(b'"period":', b'"period":18,"period":')]:
+            self.assertEqual(reader.report(data)["result"], "invalid-input")
+
     def test_scope(self):
         doc = load("llrr-exclusion")
         self.assertEqual(check(doc)["kernel"], "not-run")
+        axioms = doc["evidence"]["allowed_axioms"]
+        for names in (axioms[::-1], axioms + ["sorryAx"]):
+            changed = dict(doc["evidence"], allowed_axioms=names)
+            self.assertEqual(check(dict(doc, evidence=changed))["result"], "evidence-not-verified")
         self.assertIn(doc["evidence"]["statement"], (PACKET / "LLRR.lean").read_text())
         for change in [dict(paint=[[0, 0, 1]]), dict(word="LLLL"), dict(heading=1),
                        dict(ant=[0, 1]), dict(evidence=dict(doc["evidence"], commit="main"))]:

@@ -6,7 +6,7 @@ A draft companion to existing classical-ant formats. Two readers can compare
 See the [proposal](https://github.com/nasqret/langton/issues/1#issuecomment-8234267817)
 and [independent checks](https://github.com/nasqret/langton/issues/1#issuecomment-8235009374).
 
-From the repository root, using Python 3.9+ and its standard library:
+Run the tests from the repository root with Python 3.9+ and its standard library.
 
 ```sh
 python3 -B scripts/test_certificate.py
@@ -40,9 +40,10 @@ report the limit without rounding, wrapping or inferring falsity.
   orientation and phase zero, including powers. Never rotate, reflect or shorten it.
 * `ant` is an absolute pair [x,y] on ℤ², east and north positive.
   Incoming `heading` 0,1,2,3 means north,east,south,west respectively.
-* `paint` lists exactly the initially nonzero cells as [x,y,index] triples,
-  strictly increasing by numeric (x,y), with 1 ≤ index < length. All other
-  indices are zero. Reject bad triples, duplicate sites, bad order and bad
+* `paint` lists exactly the initially nonzero cells as [x,y,index] triples
+  with 1 ≤ index < length. Use strictly increasing lexicographic order
+  on integer coordinates, **x first, then y** for equal x. All unlisted
+  cells have index zero. Reject bad triples, duplicate sites, bad order and bad
   phases **before** constructing [Marks](../TurmiteInterop/Seeds.lean).
   Then map each to ((x,y), bounded index) and call `seed`. This avoids
   `phaseAt`'s first-entry rule and any modular repair of bad input.
@@ -105,7 +106,7 @@ require exact divisibility and k ≥ 0, and check the other component too.
 A hit fails the method. A short empirical repeat cannot replace this test.
 
 **Why it works.** The union of rays contains the block and is closed under
-adding v. Compare two walks offset by p moves. The shifted pose and phase
+adding v. Compare the same trajectory at clocks t and t+p. The shifted pose and phase
 agreement on this region persist through each matched read, turn and write.
 The second block therefore follows the first shifted by v and stays in the
 region. Induct on blocks to continue forever. Project the resulting observation
@@ -116,13 +117,18 @@ Outside the box there are no block writes. Once a ray leaves, it cannot re-enter
 so equality forces a constant exterior phase, zero by finite support. This
 also forces the last inside phase to be zero. Conversely, overlap agreement,
 zero leading phases and a blank exterior along the whole sweep give the displayed equality.
+Every enclosing axis-aligned rectangle contains the tight box. Its forward
+sweep therefore contains the tight box’s entire forward sweep. If any
+rectangle works, the tight box works. Conversely, the tight box itself
+is an admissible rectangle.
 
 ## Theorem evidence
 
 [llrr-exclusion.json](../examples/literal-square-draft-2/cases/llrr-exclusion.json)
 defines the exact `theorem-instance` fields and the only recognised pin.
-Require string values except for the array of allowed axiom names. Match
-all metadata against the pin and the start against LLRR at (0,0), north,
+Require string values except for `allowed_axioms`, an array of strings.
+Match every field exactly, including the order of that array. Reordering
+names leaves the evidence unmatched. Require LLRR at (0,0), north,
 with empty paint. It starts with L and has even length and equal pairs
 from phase zero. These are the [PairAligned hypotheses](https://github.com/lcww1/turmite-lean/blob/748bb014b8eb3cdbd3dcae10b881fa91584897d8/TurmiteLean/Highways/PairedReturns.lean#L34).
 The theorem rules out a tail indexed by block number and offset, equivalent
@@ -136,21 +142,32 @@ own Lean 4.34.1. Review the instance against the fixture before compiling.
 Never execute arbitrary text from a certificate.
 
 ```sh
-# From the interop root, set proof to the separate pinned checkout.
+# From the Interop root, set proof to the separate pinned checkout.
+(
 set -e
-test "$(git -C "${proof:?set proof first}" rev-parse HEAD)" = 748bb014b8eb3cdbd3dcae10b881fa91584897d8
-test -e "$proof/LLRR.lean" || cp examples/literal-square-draft-2/LLRR.lean "$proof/LLRR.lean"
-cmp examples/literal-square-draft-2/LLRR.lean "$proof/LLRR.lean"
-cd "$proof"
+unset ELAN_TOOLCHAIN LEAN_PATH LEAN_SRC_PATH LEAN_SYSROOT
+packet="$PWD/examples/literal-square-draft-2"
+cd "${proof:?set proof first}"
+test "$(git rev-parse HEAD)" = 748bb014b8eb3cdbd3dcae10b881fa91584897d8
+changes=$(git status --porcelain --untracked-files=all)
+test -z "$changes" || { echo "Use a clean proof checkout" >&2; exit 1; }
+test "$(cat lean-toolchain)" = leanprover/lean4:v4.34.1
+version=$(lake env lean --version)
+printf '%s\n' "$version" | grep -F 'Lean (version 4.34.1,'
 lake build TurmiteLean.Highways.PairedReturns
-lake env lean --version
-lake env lean -o LLRR.olean LLRR.lean
-LEAN_PATH=. lake env leanchecker LLRR
+out=$(mktemp -d)
+audit=$(lake env lean -R "$packet" -o "$out/LLRR.olean" "$packet/LLRR.lean")
+printf '%s\n' "$audit"
+test "$audit" = "'llrr_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]"
+LEAN_PATH="$out" lake env leanchecker --verbose LLRR
+)
 ```
 
-Check the exact statement in the opened namespace and require every reported
-axiom to belong to the allowed list. Neither a matching premise nor any finite
-count of returns establishes the exclusion.
+The recipe checks the source revision, clean working tree, declared and active
+toolchain, and exact axiom output for this pin. It writes the instance build
+to a temporary directory. Check the statement in the opened namespace against
+the fixture. A matching premise or a finite count of returns alone cannot
+establish the exclusion.
 
 ## Reports and regression targets
 
@@ -159,7 +176,9 @@ The CLI writes a separate JSON line per input. Identify it by `sha256`
 `version` and `result`. Record `method` when applicable, inclusive
 `replayed` clock endpoints, `anchor` for replay, and failure details.
 The manifest maps filenames to expected report fields. Its optional
-`mode: step` selects a separate start-only probe.
+`"mode": "step"` selects a start-only probe and is not a report field.
+Compare every other listed field exactly, including array order. Additional
+fields are allowed. The byte hash identifies the input even for invalid JSON.
 
 | Result | Meaning |
 | --- | --- |
@@ -171,10 +190,25 @@ The manifest maps filenames to expected report fields. Its optional
 | `verified-infinite` | Replay criterion and any prefix passed. Mathematical induction as above, no kernel claim |
 | `instance-verified` | Separate kernel report with matched premises, pin, toolchain, declaration and actual axiom audit |
 
-If a sufficient test fails, this reader checks the requested observable for
-T ≤ t < A+p and reports the first mismatch, if any. This diagnostic window
-is part of the regression protocol. Local limits are 640 digits per integer,
+For a counterexample, `pair` contains the two rows in time order. For a
+theorem match, `matched` lists the checked premises and `kernel` records
+whether Lean ran. Failure details go in `reason`. The two insufficient-evidence
+fixtures require `"reset failed"` because the translated pose passes but
+the phase comparison fails. Other diagnostic wording is informative.
+
+For these regression files, a passing replay test uses clocks 0 through A+p.
+If the pose or reset test fails, check the requested observable for
+T ≤ t < A+p and report the first mismatch, if any. The reference reader
+replays through A+2p−1 for this diagnostic window.
+
+**Reader limits.** The Python reader stops decoding when an integer token
+exceeds 640 decimal digits, excluding its sign. This happens before field
+validation. For example, a 641-digit heading yields `evidence-not-verified`
+with `reason` set to `reader budget`, whereas a 640-digit heading reaches
+the range check and yields `invalid-input`. The reader also requires
 A+2p ≤ 100000 and |S| × (1 + both support sizes summed) ≤ 2000000.
+These are implementation limits. A budget result leaves validity unresolved
+at the point where checking stopped.
 
 | Blank word | p | v | Position | Pose | Observation |
 | --- | ---: | --- | ---: | ---: | ---: |
@@ -193,6 +227,11 @@ the drift it starts at 56. [Background and credit](../studies/atlas-cohort/FINAL
 The Python tests sample 38–159 inclusive, including LLRLLR at lag 18.
 The [Client test](../examples/Client.lean) checks the painted example and
 a conditional prefix argument in Lean. It does not verify JSON or this reader.
+
+The [painted LLR box](../examples/literal-square-draft-2/cases/llr-painted-box.json)
+starts one move into the blank walk, with an extra mark at (100,−1) outside
+the forward sweep. At T=38 both methods pass. Removing the paint gives a
+counterexample at 38. Reversing the two triples gives invalid input.
 
 The two probes contain just the first five fields. Report the initial
 `read`, phase `written`, `next_pose` [x,y,heading] and `next_read` after
