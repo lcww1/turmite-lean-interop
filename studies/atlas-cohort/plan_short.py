@@ -1,4 +1,4 @@
-"""Estimate near-term work from the Frontier24504 ledger. Numerical only."""
+"""Reconstruct the short list before or after verifying its 62 members."""
 import argparse
 import csv
 from collections import Counter
@@ -61,9 +61,11 @@ def forecast(ledger):
         scan={r['rule']:r for r in csv.DictReader(f)}
     with ledger.open() as f:
         rows=list(csv.DictReader(f))
-    todo=[r for r in rows if r['blank_status']=='survey only' and r['priority']=='4']
-    if len(rows)!=4880 or len(todo)!=810:
-        raise ValueError('Expected the 24,504 progress ledger')
+    finished={r['rule'] for r in rows if r['study']=='Short 62'}
+    todo=[r for r in rows if r['priority']=='4' and
+          (r['blank_status']=='survey only' or r['rule'] in finished)]
+    if len(rows)!=4880 or len({r['rule'] for r in rows})!=4880 or len(todo)!=810:
+        raise ValueError('Expected the 24,504 or 35,252 progress ledger')
     plan=[]
     for r in todo:
         rec=scan.get(r['rule'])
@@ -76,6 +78,8 @@ def forecast(ledger):
     plan.sort(key=lambda r:(r['replay'],r['rule']))
     if len(plan)!=62 or sum(x['replay'] for x in plan)!=136354:
         raise ValueError('Changed work estimate')
+    if finished and finished!={x['rule'] for x in plan}:
+        raise ValueError('Completed cases differ from the original selection')
     s=StringIO()
     writer=csv.DictWriter(s,fieldnames=plan[0],lineterminator='\n')
     writer.writeheader()

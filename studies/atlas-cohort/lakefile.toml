@@ -155,3 +155,15 @@ name = "ExitSpacing"
 
 [[lean_lib]]
 name = "LastFailure"
+
+[[lean_lib]]
+name = "Mega40"
+
+[[lean_lib]]
+name = "Frontier35252"
+
+[[lean_lib]]
+name = "GapTypes"
+
+[[lean_lib]]
+name = "Short62"

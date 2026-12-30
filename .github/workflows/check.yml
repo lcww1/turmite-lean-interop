@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier24504.Verified includes all earlier prefix batches and Mega32.
+      # Frontier35252.Verified includes all earlier prefix batches and Mega40.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -167,7 +167,7 @@ jobs:
       - name: Verify 33554432 moves and four further frame exits
         run: python3 -B studies/atlas-cohort/verify_mega32.py
       - name: Verify two panels through lag 24504 and all 864 scheduled prefixes
-        run: python3 -B studies/atlas-cohort/verify_24504.py --replay --fresh
+        run: python3 -B studies/atlas-cohort/verify_24504.py --replay
       - name: Compare checkpoint intervals across a frame exit
         working-directory: studies/atlas-cohort
         run: |
@@ -191,7 +191,21 @@ jobs:
           python3 -B studies/atlas-cohort/verify_modules.py
           python3 -B studies/atlas-cohort/benchmark_incremental.py
           python3 -B studies/atlas-cohort/verify_incremental.py
+      - name: Check the short pilot, all 62 blank proofs and their four clocks
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short62.py --pilot
+          python3 -B verify_short62.py --fresh
+      - name: Check the three conditional gap schedules and their numerical entrances
+        run: python3 -B studies/atlas-cohort/verify_gap_types.py --numerical --fresh
+      - name: Check the long continuation and the final two prepared frontier paths
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega40.py
+          python3 -B benchmark_mega40.py
+          python3 -B verify_35252.py --replay --fresh
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
           python3 -B studies/atlas-cohort/plan_short.py "$RUNNER_TEMP/atlas-progress.csv"
+          python3 -B studies/atlas-cohort/plan_next.py "$RUNNER_TEMP/atlas-progress.csv"

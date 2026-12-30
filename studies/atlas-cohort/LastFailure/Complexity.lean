@@ -106,12 +106,13 @@ def changes (boxAt : Nat → Panel) : Nat → Nat
   | 0 => 0
   | n+1 => changes boxAt n + changed (boxAt n) (boxAt (n+1))
 
-/-- Compress the p starts into maximal runs of identical hulls. There
-are at most 1 + 2 (|dx| + |dy|) runs, independently of the lag. -/
-theorem profile_bound (tr : Translation.Events w d p T) (hp : 0 < p)
-    (boxAt : Nat → Panel) (h : ∀ i, i < p → Hull w (T+i) p (boxAt i)) :
-    1 + changes boxAt (p-1) ≤ 1 + 2*(d.1.natAbs + d.2.natAbs) := by
-  have count (n : Nat) (hn : n < p) :
+/-- Count changes up to and including the transition between periods.
+At m = p this compares the last hull with the translate of the first. -/
+theorem profile_steps (tr : Translation.Events w d p T) (hp : 0 < p)
+    (boxAt : Nat → Panel) {m : Nat} (le : m ≤ p)
+    (h : ∀ i, i ≤ m → Hull w (T+i) p (boxAt i)) :
+    changes boxAt m ≤ 2*(d.1.natAbs + d.2.natAbs) := by
+  have count (n : Nat) (hn : n ≤ m) :
       (changes boxAt n : Int) ≤ score d (boxAt n) - score d (boxAt 0) := by
     induction n with
     | zero => simp [changes]
@@ -127,10 +128,18 @@ theorem profile_bound (tr : Translation.Events w d p T) (hp : 0 < p)
         have strict : score d (boxAt (n+1)) ≠ score d (boxAt n) :=
           fun e => ne (by rw [same e]; simp)
         omega
-  have u := h 0 hp
+  have u := h 0 (Nat.zero_le m)
   rw [Nat.add_zero] at u
-  have upper := (variation tr hp u (h (p-1) (by omega)) (by omega) (by omega)).2.1
-  have := count (p-1) (by omega)
+  have upper := (variation tr hp u (h m (by omega)) (by omega) (by omega)).2.1
+  have := count m (by omega)
   omega
+
+/-- Compress the p starts into maximal runs of identical hulls. There
+are at most 1 + 2 (|dx| + |dy|) runs, independently of the lag. -/
+theorem profile_bound (tr : Translation.Events w d p T) (hp : 0 < p)
+    (boxAt : Nat → Panel) (h : ∀ i, i < p → Hull w (T+i) p (boxAt i)) :
+    1 + changes boxAt (p-1) ≤ 1 + 2*(d.1.natAbs + d.2.natAbs) :=
+  Nat.add_le_add_left (profile_steps tr hp boxAt (by omega : p-1 ≤ p)
+    (fun i hi => h i (by omega))) 1
 
 end AtlasFrontier.LastFailure

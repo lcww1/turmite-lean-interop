@@ -48,6 +48,7 @@ def ledger():
         'Frontier3884Export.lean': 'frontier3884-replay.csv',
         'Frontier6668Export.lean': 'frontier6668-replay.csv',
         'Frontier12396Export.lean': 'frontier12396-replay.csv',
+        'Frontier35252Export.lean': 'frontier35252-replay.csv',
         'Frontier24504Export.lean': 'frontier24504-replay.csv',
     }
     checked = {}
@@ -70,6 +71,8 @@ def ledger():
         (3,'Frontier through 6668','Frontier6668Export.lean',[]),
         (3,'Frontier through 12396','Frontier12396Export.lean',[]),
         (3,'Frontier through 24504','Frontier24504Export.lean',[]),
+        (3,'Frontier through 35252','Frontier35252Export.lean',[]),
+        (4,'Short 62','Short62Export.lean',[]),
         (4,'Segmented replay','FinalRExport.lean',[]),
         (4,'Segmented replay','LastFailureExport.lean',[]),
         (4,'Single right family','SingleRightExport.lean',[]),
@@ -91,11 +94,11 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('Schedule24504Export.lean')
+    schedule = lean_rows('Schedule35252Export.lean')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
                if study == 'Short frontier' or study.startswith('Frontier through ')}
-    if len(schedule) != 864 or len(prefixes) != 864 or set(prefixes) != planned:
+    if len(schedule) != 866 or len(prefixes) != 866 or set(prefixes) != planned:
         raise ValueError('Incomplete or repeated prefix')
     for r in schedule:
         if checked[r['rule']][2] != r['clock'] or not 0 < int(r['steps']) <= int(r['clock']):
@@ -111,25 +114,24 @@ def ledger():
         prefix = prefixes.get(w, '')
         rows.append(dict(r,priority=priority,study=label,blank_status=status,
                          numerical_entry='matched' if label and priority==3 else '',
-                         segmented_clock=clock if label=='Segmented replay' else '',
+                         segmented_clock=clock if label in ('Short 62','Segmented replay') else '',
                          family_clock=clock if label=='Single right family' else '',
                          entrance_clock=clock if priority==3 else '',
                          checked_prefix=prefix,
                          remaining_moves=int(clock)-prefix if prefix else ''))
     expected = {
         (2,'proved from blank','flexible'): 3171,
-        (3,'conditional on entrance','flexible'): 865,
+        (3,'conditional on entrance','flexible'): 867,
         (3,'conditional on entrance','rigid'): 19,
-        (3,'survey only','flexible'): 2,
-        (4,'proved from blank','flexible'): 11,
+        (4,'proved from blank','flexible'): 73,
         (4,'proved from blank','rigid'): 2,
-        (4,'survey only','flexible'): 798,
+        (4,'survey only','flexible'): 736,
         (4,'survey only','rigid'): 12,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 61205039 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1672759646284):
+    if (sum(prefixes.values()) != 70642223 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1675253562390):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -139,7 +141,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
     parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 2 and previous batches')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier24504.Verified','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier35252.Verified','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')
@@ -156,4 +158,5 @@ if __name__=='__main__':
                  lean_rows('Detail1662Export.lean'),lean_rows('Detail2060Export.lean'),
                  lean_rows('Detail3048Export.lean'),
                  lean_rows('Detail3884Export.lean'),lean_rows('Detail6668Export.lean'),
-                 lean_rows('Detail12396Export.lean'),lean_rows('Detail24504Export.lean'))
+                 lean_rows('Detail12396Export.lean'),lean_rows('Detail24504Export.lean'),
+                 lean_rows('Detail35252Export.lean'))

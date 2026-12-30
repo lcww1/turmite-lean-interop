@@ -145,7 +145,7 @@ example : ¬ ∃ p d, Good LLRL.band.word 256702 p d :=
 
 
 
-def decider(checkout):
+def decider(checkout, tests=None):
     """Cross-check with the archived, unmodified decider on fresh inputs."""
     from verify_twelve import ARCHIVE, REV
     checker = subprocess.check_output(['git','-C',str(checkout),'show',REV+':'+ARCHIVE+'scripts/decide.py'])
@@ -153,10 +153,10 @@ def decider(checkout):
         raise ValueError('Unexpected upstream checker')
     with TemporaryDirectory() as tmp:
         Path(tmp,'decide.py').write_bytes(checker)
-        run(tmp,sys.executable,'-I','-B','-c',COMPARE)
+        run(tmp,sys.executable,'-I','-B','-c',COMPARE if tests is None else COMMON+tests)
 
 
-COMPARE = """
+COMMON = """
 from collections import Counter
 import runpy
 api = runpy.run_path('decide.py')
@@ -202,6 +202,9 @@ def test(w,p,delta,times,signs):
             counts[rule,result.get('clause','accepted')]+=1
     print(w,len(times),counts,flush=True)
 
+"""
+
+COMPARE = COMMON + """
 test('LLRL',384,(4,4),[(t,256284<=t<=256317 or 256470<=t<=256701 or 256854<=t)
     for t in range(256240,257238)],(1,-1))
 spans = [(75970884,75971285)]+[(75971392+404*j,75971689+404*j) for j in range(7)]

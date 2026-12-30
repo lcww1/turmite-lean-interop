@@ -144,7 +144,27 @@ python3 -B verify_mega32.py
 python3 -B verify_24504.py --replay --fresh
 python3 -B verify_exit_spacing.py
 python3 -B benchmark_exit_spacing.py
-python3 -B progress.py /new/path/ledger.csv --tracker /new/path/view
+```
+
+### The 62 blank proofs and complete prepared frontier
+
+In `studies/atlas-cohort`, the first two commands check the [pilot and full short study](../studies/atlas-cohort/SHORT62.md) independently of the large frontier. Use the [review](../studies/atlas-cohort/REVIEW35252.md) for optional Atlas and McNamara comparisons. The third checks the [conditional multiplier laws](../studies/atlas-cohort/GAP-TYPES.md).
+
+```sh
+python3 -B verify_short62.py --pilot
+python3 -B verify_short62.py --fresh
+python3 -B verify_gap_types.py --numerical --fresh
+```
+
+The [41,943,040-move control](../studies/atlas-cohort/MEGA40.md) and [886 prepared paths](../studies/atlas-cohort/FRONTIER35252.md) need substantial time and disk. Run the ledger commands with new destinations.
+
+```sh
+python3 -B verify_mega40.py
+python3 -B benchmark_mega40.py
+python3 -B verify_35252.py --replay --fresh
+python3 -B progress.py /new/path/progress.csv --tracker /new/path/tracker
+python3 -B plan_short.py /new/path/progress.csv
+python3 -B plan_next.py /new/path/progress.csv
 ```
 
 ## Independent statement comparison
