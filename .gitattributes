@@ -2,3 +2,4 @@ studies/diagonal-highways/proofs/Upstream/** linguist-vendored
 studies/diagonal-highways/**/*.pdf binary
 studies/atlas-cohort/Cohort/History/** linguist-vendored
 studies/atlas-cohort/Frontier/Atlas/** linguist-vendored
+examples/literal-square-draft-2/cases/*.json text eol=lf

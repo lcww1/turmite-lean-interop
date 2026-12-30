@@ -1,0 +1,125 @@
+{
+  "client.json": {
+    "mode": "step",
+    "next_pose": [
+      4,
+      -5,
+      1
+    ],
+    "next_read": 0,
+    "read": 1,
+    "result": "finite-only",
+    "sha256": "9126c3b34e281c4cb6f63d42d954236857de6b873a3929e0b874525f52cae765",
+    "written": 0
+  },
+  "invalid-duplicate.json": {
+    "result": "invalid-input",
+    "sha256": "7ef4663c9e8c067432c6ab5ac09cb7bd7c7be53dd8c105deed158012ddf2d9ec"
+  },
+  "invalid-fractional-coordinate.json": {
+    "result": "invalid-input",
+    "sha256": "aec6c291390346349d40ac21778f2543219fb8dcfdc731f7cbeddf6f1dca350a"
+  },
+  "invalid-fractional-index.json": {
+    "result": "invalid-input",
+    "sha256": "40fadfe659b969d01ba00b454dcede6eadf509fbc903b739590725dc44e898f6"
+  },
+  "invalid-missing-observable.json": {
+    "result": "invalid-input",
+    "sha256": "704c828e82ee9f12b0413790a076fae31715287215a7eac952e9ab07ca327756"
+  },
+  "invalid-phase-range.json": {
+    "result": "invalid-input",
+    "sha256": "a4c30d174fbe2ce5439da49eed8e70167bed38cd493562cab31ea27eff792312"
+  },
+  "invalid-short-triple.json": {
+    "result": "invalid-input",
+    "sha256": "7202085a24b46549674db5986f91287835dec22d7ae67b04db7371797934f04a"
+  },
+  "invalid-unknown-observable.json": {
+    "result": "invalid-input",
+    "sha256": "6e40fc6dd6a32d03396c28fa331386c9741dc5e28471163e22ab00f98a1e7332"
+  },
+  "invalid-unsorted.json": {
+    "result": "invalid-input",
+    "sha256": "a9a4ca319cf4be030f4b29e4a17b1f628151af7fd9e812de2bb66d8b5d24fc2c"
+  },
+  "invalid-zero-index.json": {
+    "result": "invalid-input",
+    "sha256": "0f5ed2cdf61e43a0ce73dc8edcbdf38a8e4db2daad2b6df9905ab14ba3d4a951"
+  },
+  "invalid-zero-period.json": {
+    "result": "invalid-input",
+    "sha256": "dcb9440d2b7ce251a67b435ee0eb5c6fa11b72c85cad22086133228cdffcdba9"
+  },
+  "invalid-zero-shift.json": {
+    "result": "invalid-input",
+    "sha256": "c3dd370321f4d379894fffa027913789e246fd8baa3b92cbf708e2aa47f2eecf"
+  },
+  "llr-observation.json": {
+    "result": "verified-infinite",
+    "sha256": "fb64bcb539f69c8907c7538a606ef714e2e28e3ac0c25230ba5db85020af1727"
+  },
+  "llr-pose.json": {
+    "result": "verified-infinite",
+    "sha256": "ad5902be61ee0faa0dcbc000adaa4a7827af6afe44976dfeb28a1145bbac630f"
+  },
+  "llr-position.json": {
+    "result": "verified-infinite",
+    "sha256": "9ab9f1149d223f0a3f1cfd4f4bf4c8f6e851341a57010314bd59bac66f02f9c4"
+  },
+  "llrllr-observation-39.json": {
+    "result": "counterexample",
+    "sha256": "282369296a9ee7de77fa40eee2768a161ce0fa9961a3cd2da087f1a51785bf42",
+    "t": 50
+  },
+  "llrllr-observation-box.json": {
+    "result": "evidence-not-verified",
+    "sha256": "c746d7ca3ceb2609663a25e247bfb8a6132a56cee7b405e164112b36f8074eaf"
+  },
+  "llrllr-observation.json": {
+    "result": "verified-infinite",
+    "sha256": "12cd79090594388bc43479255d4595aae2e0a67c4a2720679cc328f21988f700"
+  },
+  "llrllr-pose-early-rays.json": {
+    "result": "evidence-not-verified",
+    "sha256": "c8b7d201307b817dca02f9149150eac7d71924e6e89b476625b083ee3002874f"
+  },
+  "llrllr-pose.json": {
+    "result": "verified-infinite",
+    "sha256": "6497115795c1a3dfbf182613d7143d12165efc7caa3670f1458e373e54ca701c"
+  },
+  "llrllr-position.json": {
+    "result": "verified-infinite",
+    "sha256": "9c4682b13b6133ea56141b382f6faab590b1995d07df7de47056c4464b131c87"
+  },
+  "llrr-exclusion.json": {
+    "result": "hypotheses-match",
+    "sha256": "39de3bb22d70b33907461228c5722b8e8713f0c1364b3adae5b263d535f55d24"
+  },
+  "rl-observation.json": {
+    "result": "verified-infinite",
+    "sha256": "63aac4bcf268bbcaa726b2b34407e718789795a3b741d5ed51c726426e1866c4"
+  },
+  "rl-pose.json": {
+    "result": "verified-infinite",
+    "sha256": "980bf24891946323bf19f7c4efd5d5455f0900aededdaf32c6996bca5231e2a7"
+  },
+  "rl-position.json": {
+    "result": "verified-infinite",
+    "sha256": "c3181e9599619bf114e1cdfb85bb716ae19dc5f03154cb4a08002a80e4497621"
+  },
+  "start05-lrll.json": {
+    "mode": "step",
+    "next_pose": [
+      -1,
+      0,
+      3
+    ],
+    "next_read": 3,
+    "read": 0,
+    "result": "finite-only",
+    "sha256": "a4dabf4ec48882ce3942ec856cc6c0eb247d80363c509b8f8cfe49f2b6f36a6c",
+    "written": 1
+  }
+}

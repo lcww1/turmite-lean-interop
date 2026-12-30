@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+      - name: Check the finite-seed certificate packet
+        run: python3 -B scripts/test_certificate.py
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |

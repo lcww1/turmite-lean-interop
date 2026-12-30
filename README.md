@@ -9,6 +9,8 @@ Suppose you have proved that an ant's positions eventually repeat every 104 move
 
 The package has no Mathlib or other Lake dependencies. It uses scoped versions of the [TurmiteLean and Steady models](NOTICE.md). If you work directly with the original Lean 4.36 declarations, use the [original-source build](docs/Verification.md#original-source-build).
 
+Try the [draft finite-seed certificate profile](docs/CertificateProfile.md) and its [regression packet](examples/literal-square-draft-2/manifest.json) with `python3 -B scripts/test_certificate.py`. It distinguishes position, incoming heading and exact phase read, with separate evidence and verifier reports.
+
 ## Research on positional and observational highways
 
 [**Opposite corners**](studies/atlas-cohort/RESULTS-92274688.md) · [Why sites return](studies/atlas-cohort/OPPOSITE.md) · [Reusable site theorem](studies/atlas-cohort/LastFailure/Intervals.lean) · [218 paths](studies/atlas-cohort/SHORT18.md) · [One-cell test](studies/atlas-cohort/GAIN-SIXTEEN.md) · [Proof and credit](studies/atlas-cohort/REVIEW92274688.md)
