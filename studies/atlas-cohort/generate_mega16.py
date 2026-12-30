@@ -55,9 +55,8 @@ def join(name,parts):
     return f'({name} {join(name,parts[:i])} {join(name,parts[i:])})'
 
 
-def compact_module(text):
+def compact_module(text,plan=MEGA16):
     """Check the old and new tapes in adjacent 16-row strips before joining the facts."""
-    plan = MEGA16
     strips = []
     checks = []
     for j in range(0,plan.boxes[-1][3],16):
@@ -80,8 +79,8 @@ theorem repacked : Octa.Repack.check grid at{plan.stop} tight reduced = true :=
 theorem same_state : decode grid at{plan.stop} = decode tight reduced :=
   Octa.Repack.decode_eq repacked
 '''
-    return module(plan,['Mega16.Shared','Repack'],body,
-                  'A 320-column encoding of the final state, verified on the full 336-column frame.')
+    return module(plan,[plan.name+'.Shared','Repack'],body,
+                  f'A {plan.compact[2]}-column encoding of the final state, verified on the full {plan.boxes[-1][2]}-column frame.')
 
 
 def generated(saved=None):

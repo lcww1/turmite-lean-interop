@@ -11,11 +11,15 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**One more R changes the rectangle delay**](studies/atlas-cohort/FINAL-R.md) · [Lean statements](studies/atlas-cohort/FinalR.lean) · [Interactive replay](studies/atlas-cohort/final-r.html) · [Atlas through lag 12,396](studies/atlas-cohort/FRONTIER12396.md) · [Review](studies/atlas-cohort/REVIEW12396.md)
+
+Two primitive rules agree on their first 124 turns. One waits **21 moves** from full observation agreement to a successful rectangle. The other waits **zero**. [Lag reduction](studies/atlas-cohort/Corner/Reduction.lean) rules out an earlier success by taking a multiple. In [LLR](studies/atlas-cohort/FinalR/LLR.lean), rectangles actually stop working at 52 and resume at 56. [Every translating observation tail from blank](studies/atlas-cohort/Corner/Permanent.lean) eventually admits rectangles for all multiples simultaneously.
+
+Of 4,880 Atlas spellings, [**3,183 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). Another 882 have a conditional proof and a numerical entrance match. The remaining 815 have survey predictions only. The [25,165,824-move control](studies/atlas-cohort/MEGA24.md) and [checkpoint spacing trials](studies/atlas-cohort/LONG-SPACING.md) measure progress toward proof from blank.
+
 [**One right turn, every length from four**](studies/atlas-cohort/SINGLE-RIGHT.md) · [Lean statements](studies/atlas-cohort/SingleRight.lean) · [Interactive comparison](studies/atlas-cohort/single-right.html) · [Atlas through lag 6,668](studies/atlas-cohort/FRONTIER6668.md) · [Review](studies/atlas-cohort/REVIEW6668.md)
 
 For every **LᵏR with k ≥ 3**, a blank walk first translates at **24k + 6**. Its heading, turns and full observations follow one move later. A full rectangle first works one move after that. The theorem identifies the [phase sequence](studies/atlas-cohort/SingleRight/Trace.lean) in the notation of Gajardo, Lutfalla and Rao, proves the least period 16k + 4, and rules out earlier starts at any other lag. At the first rectangle clock the smallest one-period box is 5 × 4.
-
-Of 4,880 Atlas spellings, [**3,181 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). Another 876 have a conditional proof and a numerical entrance match. The remaining 823 have survey predictions only. The [16,777,216-move control](studies/atlas-cohort/MEGA16.md) and [balanced memory measurements](studies/atlas-cohort/BALANCE.md) test how far the replay method can scale.
 
 [**Four onset times with drift (2, 2)**](studies/atlas-cohort/THIRTEEN.md) · [All lags and rectangle bounds](studies/atlas-cohort/THIRTEEN-ALL.md) · [Atlas through lag 3,884](studies/atlas-cohort/FRONTIER3884.md) · [Review](studies/atlas-cohort/REVIEW3884.md)
 

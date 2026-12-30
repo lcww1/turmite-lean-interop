@@ -121,6 +121,20 @@ The family command checks 70 declarations, 28 examples, both new survey exports 
 
 The [frame theorem](../studies/atlas-cohort/Balance/Sixteen.lean) characterises even partially filled tiles at the new endpoint. To build and replay the three actual benchmark layouts at both earlier clocks, add `--layouts all` to `verify_balance.py`. The default benchmark command validates the two stored sessions. Use fresh destination names for the ledger and tracker.
 
+For [the final-R pair and LLR](../studies/atlas-cohort/FINAL-R.md), the [six cases through lag 12,396](../studies/atlas-cohort/FRONTIER12396.md), the [long control](../studies/atlas-cohort/MEGA24.md) and the [spacing benchmark](../studies/atlas-cohort/LONG-SPACING.md), run the following from `studies/atlas-cohort`.
+
+```sh
+python3 -B verify_final_r.py --fresh
+python3 -B verify_mega24.py
+python3 -B verify_12396.py --replay --fresh
+python3 -B verify_long_spacing.py
+lake env leanchecker --verbose LongSpacing
+python3 -B benchmark_long_spacing.py
+python3 -B progress.py /new/path/ledger.csv --tracker /new/path/view
+```
+
+The pair can be checked separately from the large prefix builds. For an optional comparison of 2,946 fresh inputs on the original decider, add `--mcnamara CHECKOUT` to the first command. The pinned revision is the same as for the earlier comparisons. The 12,396 verifier's `--fresh` covers the cumulative schedule, including the 25,165,824-move control. The [frontier note](../studies/atlas-cohort/FRONTIER12396.md) distinguishes the default replay sample from a rerun of all six numerical entrances. Use new output paths for the ledger and tracker.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.

@@ -1,12 +1,16 @@
 # A Lean census of 3,171 Atlas spellings
 
+[One more R](FINAL-R.md) · [Lean statements](FinalR.lean) · [Interactive comparison](final-r.html) · [Through lag 12,396](FRONTIER12396.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW12396.md)
+
+Two primitive rules differing by one final R have rectangle delays of **21 and zero** from blank. For [LLR](FinalR/LLR.lean), a rectangle succeeds at 39, fails at 52 and succeeds permanently from 56. See [lag reduction](Corner/Reduction.lean) for the obstruction and [permanent success](Corner/Permanent.lean) for a uniform upper bound on every translating observation tail.
+
 [One right turn](SINGLE-RIGHT.md) · [Lean statements](SingleRight.lean) · [Compare the two tapes](single-right.html) · [Through lag 6,668](FRONTIER6668.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW6668.md)
 
 For the primitive family **LᵏR**, k ≥ 3, the blank path begins translating at 24k + 6, full readings follow at 24k + 7 and a full rectangle works at 24k + 8. [Lean](SingleRight.lean) proves the classification for every lag, for both orientations, and establishes the [visit histogram](SingleRight/Visits.lean) and [flexibility](SingleRight/Flexibility.lean) of LᵏR.
 
-The [ledger](PROGRESS.md) counts **3,181 classifications from blank**, comprising this census of 3,171 and 10 of the 823 separate cases (8 flexible and 2 rigid). On the frontier, [876 of 886](Frontier6668.lean) have proofs on prepared panels (857 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 10 frontier cases and 813 separate cases have survey predictions only.
+The [ledger](PROGRESS.md) counts **3,183 classifications from blank**, comprising this census of 3,171 and 12 of the 823 separate cases (10 flexible and 2 rigid). On the frontier, [882 of 886](Frontier12396.lean) have proofs on prepared panels (863 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other four frontier cases and 811 separate cases have survey predictions only.
 
-The [schedule through lag 6,668](Frontier6668/Schedule.lean) covers 856 spellings. The seven new prefixes reach 1,048,576 moves each. The [long control](MEGA16.md) reaches 16,777,216 moves. The [benchmark](BALANCE.md) compares compilation and independent replay of three ways to check the same tape transfers.
+The [schedule through lag 12,396](Frontier12396/Schedule.lean) covers 862 spellings. The six new prefixes reach 524,288 moves each. The [long control](MEGA24.md) reaches 25,165,824 moves. The [spacing benchmark](LONG-SPACING.md) compares three spacings on an identical earlier block.
 
 [Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
 

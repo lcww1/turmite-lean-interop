@@ -18,7 +18,7 @@ private theorem fixed (inside : ∀ j, j < p → U.Inside (orbit w (T+j)).cell)
     simpa only [ne,ite_false] using ih (by omega)
 
 /-- Only finitely many cells have been written at a finite time. -/
-private theorem eventually_zero (w : Word) (T : Nat) (moves : d ≠ (0,0)) (z : Cell) :
+theorem eventually_zero (w : Word) (T : Nat) (moves : d ≠ (0,0)) (z : Cell) :
     ∃ M : Nat, ∀ k, M ≤ k → (orbit w T).symbols (shift d k z) = 0 := by
   have inj (i j : Nat) (h : shift d i z = shift d j z) : i = j := by
     simp [shift,Int.mul_comm] at h
@@ -77,20 +77,22 @@ structure Region (w : Word) (E : Nat) (d : Cell) (W : Panel) (R : Cell → Prop)
   outside : ∀ z, R z → ¬ W.Inside z → ¬ W.Inside (shift d 1 z)
   clear : ∀ z, R z → ¬ W.Inside z → (orbit w E).symbols z = 0
 
+theorem region_active (r : Rectangle w E p d W) (reg : Region w E d W R)
+    (t : Nat) (lo : E ≤ t) : R (orbit w t).cell := by
+  let n := (t-E)/p
+  let i := (t-E)%p
+  have hi : i < p := Nat.mod_lt _ r.positive
+  have eq : t = E+(p*n+i) := by
+    have := Nat.mod_add_div (t-E) p
+    unfold n i
+    omega
+  have x := r.inside i hi
+  rw [eq,(r.propagate_all n i (by omega)).cell]
+  exact reg.forward _ (reg.sub _ x) n
+
 theorem region_matches (r : Rectangle w E p d W) (reg : Region w E d W R)
     (ht : E ≤ T) (m : Nat) :
     Matches R d m (orbit w (T+p*m)) (orbit w T) := by
-  have active (t : Nat) (lo : E ≤ t) : R (orbit w t).cell := by
-    let n := (t-E)/p
-    let i := (t-E)%p
-    have hi : i < p := Nat.mod_lt _ r.positive
-    have eq : t = E+(p*n+i) := by
-      have := Nat.mod_add_div (t-E) p
-      unfold n i
-      omega
-    have x := r.inside i hi
-    rw [eq,(r.propagate_all n i (by omega)).cell]
-    exact reg.forward _ (reg.sub _ x) n
   have once (t : Nat) (lo : E ≤ t) :
       Matches R d 1 (orbit w (t+p)) (orbit w t) := by
     induction lo with
@@ -104,7 +106,7 @@ theorem region_matches (r : Rectangle w E p d W) (reg : Region w E d W R)
         rw [fixed r.inside _ off p (by omega),reg.clear _ (reg.forward _ hz 1) off,reg.clear _ hz mem]
     | @step t ht ih =>
       rw [show t+1+p=t+p+1 by omega]
-      exact step_matches w ih (active t ht)
+      exact step_matches w ih (r.region_active reg t ht)
   induction m with
   | zero => simp; exact ⟨by simp,rfl,by simp⟩
   | succ m ih =>

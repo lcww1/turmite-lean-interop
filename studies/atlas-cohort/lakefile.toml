@@ -131,3 +131,15 @@ name = "SingleRight"
 
 [[lean_lib]]
 name = "Balance"
+
+[[lean_lib]]
+name = "Mega24"
+
+[[lean_lib]]
+name = "Frontier12396"
+
+[[lean_lib]]
+name = "LongSpacing"
+
+[[lean_lib]]
+name = "FinalR"

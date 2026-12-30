@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier6668.Verified includes all earlier prefix batches and Mega16.
+      # Frontier12396.Verified includes all earlier prefix batches and Mega24.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -145,11 +145,23 @@ jobs:
           python3 -B studies/atlas-cohort/verify_mega16.py
           python3 -B studies/atlas-cohort/verify_fit16.py
       - name: Verify seven panels through lag 6668 and the combined 856 prefixes
-        run: python3 -B studies/atlas-cohort/verify_6668.py --replay --fresh
+        run: python3 -B studies/atlas-cohort/verify_6668.py --replay
       - name: Check the frame theorem and balanced replication
         run: |
           python3 -B studies/atlas-cohort/verify_balance.py
           python3 -B studies/atlas-cohort/benchmark_balance.py
+      - name: Check both final-R rules, the LLR gap and permanent rectangles
+        run: python3 -B studies/atlas-cohort/verify_final_r.py --fresh
+      - name: Verify 25165824 moves and six further frame exits
+        run: python3 -B studies/atlas-cohort/verify_mega24.py
+      - name: Verify six panels through lag 12396 and the combined 862 prefixes
+        run: python3 -B studies/atlas-cohort/verify_12396.py --replay --fresh
+      - name: Verify the three checkpoint spacings on the same blank walk
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_long_spacing.py
+          lake env leanchecker --verbose LongSpacing
+          python3 -B benchmark_long_spacing.py
       - name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py

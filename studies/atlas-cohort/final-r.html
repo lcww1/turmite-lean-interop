@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One more R · TurmiteLean</title>
+<style>
+:root{color-scheme:light;--ink:#132c3a;--green:#0d685f;--line:#d3dedb;--bad:#aa3623;--base:#f4f6f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.46 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:24px 32px}
+header,.between,.keys,nav,.row,.controls,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between,header,.row{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid #bdcecb}
+header,small,.tag{font-weight:680;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+header b{display:inline-flex;align-items:center;gap:10px}
+h1,h2{font:normal 46px/1.12 Georgia,serif;letter-spacing:-.025em;margin:23px 0 8px}
+h2{font-size:27px} p{margin:8px 0 15px}
+.lead{max-width:860px;font-size:17px;color:#405566}
+nav{margin:21px 0 16px;gap:8px}
+button,select{font:inherit;color:inherit;font-weight:600;font-size:14px;border:1px solid #c1d1cd;background:white;border-radius:7px;padding:8px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--green)} button:disabled{opacity:.38;cursor:default}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4687c6;outline-offset:3px}
+a{color:var(--green)} code{font-family:ui-monospace,monospace}
+nav button{flex:1;min-width:160px;display:flex;align-items:baseline;justify-content:space-between;font-size:16px;padding:12px 15px}
+nav em{font-size:13px;font-weight:450;font-style:normal}
+nav span{color:#ffbc66;background:#934007;padding:0 2px;border-radius:2px}
+article{background:white;padding:20px 24px 15px;border:1px solid var(--line);border-radius:12px}
+.row{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.row strong{font-size:19px}.row label,.controls{font-size:14px}.controls{gap:7px;margin:15px 0 9px}
+.controls button{padding:6px 10px}.controls output{font-size:19px;font-weight:660;min-width:101px}
+input{flex:1;min-width:120px;accent-color:var(--green);margin:0}
+#track{display:flex;gap:2px;height:20px}
+#track i{display:block;flex:1;background:#b6e2d2;border-radius:2px}
+#track .no{background:repeating-linear-gradient(135deg,#ffd0bc,#ffd0bc 3px,#f8b59d 3px,#f8b59d 5px)}
+#track .here{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.keys{margin:7px 0 12px;gap:6px;color:#546474;font-size:13px}
+.keys button{font-size:13px;padding:4px 8px;border:0;text-decoration:underline;text-underline-offset:3px}
+#status{font-size:14px;background:#e0f3ec;color:var(--green);padding:5px 10px;font-weight:650;border-radius:5px}
+#status.bad{color:var(--bad);background:#ffe9df}
+.note{background:#f2f6f6;border-radius:7px;padding:13px 16px;line-height:1.46}
+#why{margin:6px 0 0;max-width:94ch;font-size:15px}
+.grids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:23px;margin-top:18px}
+figure{margin:0;text-align:center}
+figure svg{display:block;width:100%;max-height:390px;margin:7px auto}
+svg text{font-family:ui-monospace,monospace;text-anchor:middle;dominant-baseline:central;pointer-events:none;fill:var(--ink)}
+figcaption{font-size:15px;font-weight:630}
+.legend{justify-content:center;font-size:13px;color:#405566;margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;background:#ccece4;border-radius:2px}
+.legend .err{background:#ffd1bb;border:2px solid var(--bad)}.legend .mark{background:white;border:2px solid #146599}
+#detail{text-align:center;font-size:14px;color:var(--green);font-weight:600}
+footer{font-size:14px;color:#405566;border-top:1px solid var(--line);padding:14px 0 22px;margin-top:21px}
+@media(max-width:680px){main{padding:16px}header{font-size:10px}h1{font-size:36px}.lead{font-size:16px}article{padding:13px}.row strong{font-size:16px}nav button{flex-basis:100%;padding:8px 11px}.grids{grid-template-columns:1fr;gap:12px}input{order:4;flex-basis:100%;margin:6px 0}.controls{justify-content:space-between}.note{padding:11px}.between{gap:4px}#track{gap:1px}.legend{gap:5px 10px}figcaption{font-size:14px}figure svg{max-height:345px}}
+</style>
+</head>
+<body>
+<main>
+<header><b><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><path stroke="#0d685f" stroke-width="3" fill="none" d="M1 23H11V13H21V3H26M1 13V3H11"/><rect x="17" y="19" width="7" height="7" fill="#be6134"/></svg>TurmiteLean &nbsp; / &nbsp; Highway atlas</b>Blank plane &nbsp; · &nbsp; North up</header>
+<h1>One more R changes the delay</h1>
+<p class="lead">The first 124 turns agree. At the origin one ant then reads phase 0 and turns left. The other reads phase 15 and turns right. Once each highway repeats, how long does its whole rectangle take to agree?</p>
+<nav aria-label="Choose rule">
+<button><code>LLRRRLRLLRLLLRR</code><em>21 moves</em></button>
+<button><code>LLRRRLRLLRLLLRR<span>R</span></code><em>No delay</em></button>
+<button><code>LLR</code><em>A gap in the starts</em></button>
+</nav>
+<article>
+<div class="row"><strong id="title"></strong><label>Compare after &nbsp;<select id="copies"><option value="1">1 period</option><option value="2">2 periods</option><option value="3">3 periods</option></select></label></div>
+<div class="controls"><output id="clock" for="time"></output><button id="prev" aria-label="Previous move">−1</button><input id="time" type="range" aria-label="Start clock"><button id="next" aria-label="Next move">+1</button></div>
+<div id="track" role="img"></div>
+<div class="keys"><span>Jump to</span><span id="jump"></span></div>
+<div class="note" aria-live="polite"><div class="between"><b id="status"></b><span id="dims"></span></div><p id="why"></p></div>
+<div class="grids">
+<figure><figcaption id="source"></figcaption><svg id="left" role="img"></svg></figure>
+<figure><figcaption id="target"></figcaption><svg id="right" role="img"></svg></figure>
+</div>
+<div class="legend"><span><i></i>Departure site</span><span><i class="err"></i>Unequal phases</span><span><i class="mark"></i>Head</span><span>Dot = phase 0</span></div>
+<div id="detail"></div>
+</article>
+<h2>What the rectangle tests</h2>
+<p>Both grids use the smallest box covering the departures in the chosen block. The end grid moves with the ant. Numbers give the stored phases before each boundary move. A pale green site was used somewhere in the block, even if its phase is now zero.</p>
+<p>McNamara’s test also checks the translated head, the leading cells and blank space ahead. Try <button id="demo">LLR at 39</button>, then double the lag. The larger box includes an extra painted cell. Even with one period, starting at 52 admits that cell again. At 56 the problem disappears for every multiple.</p>
+<footer>Each change replays the rule locally. The strip shows the tested starts from the first full observation. Solid green means the rectangle passes, and stripes mark failure. The <a href="FINAL-R.md">research note</a> and <a href="FinalR.lean">Lean proofs</a> cover all starts and lags. The Langton’s Ant Project reported both long rules. Tim McNamara developed the rectangle criterion.</footer>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id), buttons=[...document.querySelectorAll('nav button')];
+const words=['LLRRRLRLLRLLLRR','LLRRRLRLLRLLLRRR','LLR'];
+const cases=[[326,7,-7,334,355],[386,-7,-7,275,275],[18,-1,-1,39,56]];
+const key=(x,y)=>x+','+y;
+const coord=(x,y)=>('('+x+', '+y+')').replaceAll('-','−');
+function replay(w,length){
+ const board=new Map(), states=[];
+ let x=0,y=0,h=0;
+ for(let t=0;t<=length;t++){
+  const k=key(x,y),phase=board.get(k)||0;
+  states.push({x,y,h,board:new Map(board)});
+  if(phase+1===w.length)board.delete(k);else board.set(k,phase+1);
+  h=(h+(w[phase]==='R'?1:3))%4;
+  x+=[0,1,0,-1][h]; y+=[1,0,-1,0][h];
+ }
+ return states;
+}
+let index,states,frames,m,start,end,dx,dy,q;
+function test(t){
+ const before=states[t],after=states[t+q],visits=new Set();
+ let l=Infinity,b=Infinity,r=-Infinity,u=-Infinity;
+ for(let i=t;i<t+q;i++){
+  const {x,y}=states[i];visits.add(key(x,y));
+  l=Math.min(l,x);r=Math.max(r,x);b=Math.min(b,y);u=Math.max(u,y);
+ }
+ const inside=(x,y)=>l<=x&&x<=r&&b<=y&&y<=u, cells=[];
+ let valid=after.x===before.x+dx&&after.y===before.y+dy&&before.h===after.h;
+ for(let y=u;y>=b;y--)for(let x=l;x<=r;x++){
+  const a=before.board.get(key(x,y))||0,c=after.board.get(key(x+dx,y+dy))||0;
+  if(a!==c||(!inside(x+dx,y+dy)&&a!==0))valid=false;
+  cells.push({x,y,a,c,hit:visits.has(key(x,y)),bad:a!==c});
+ }
+ // All displayed drifts have negative vertical component. Walk back from
+ // each initially nonzero site until it lies above the entire rectangle.
+ for(const pos of before.board.keys()){
+  let [x,y]=pos.split(',').map(Number);
+  if(inside(x,y))continue;
+  while(y<=u){x-=dx;y-=dy;if(inside(x,y))valid=false}
+ }
+ return {before,after,l,u,width:r-l+1,height:u-b+1,cells,valid};
+}
+function grid(data,right){
+ const {cells,width,height,l,u}=data, origin=right?data.after:data.before;
+ const sx=right?dx:0,sy=right?dy:0,svg=get(right?'right':'left');
+ const unit=26,pad=31;
+ svg.setAttribute('viewBox',[-pad,-pad,width*unit+pad+3,height*unit+pad+3].join(' '));
+ svg.setAttribute('aria-label',(right?'End':'Start')+' phases, '+width+' columns and '+height+' rows');
+ const labels=[];
+ for(let x=0;x<width;x++)labels.push('<text x="'+(x+.5)*unit+'" y="-13">'+(l+x+sx)+'</text>');
+ for(let y=0;y<height;y++)labels.push('<text y="'+(y+.5)*unit+'" x="-15">'+(u-y+sy)+'</text>');
+ const lines=cells.map(({x,y,a,c,hit,bad})=>{
+  const val=right?c:a,head=x+sx===origin.x&&y+sy===origin.y;
+  const fill=bad?'#ffd1bb':hit?'#ccece4':'#f0f2f4',edge=bad?'#aa3623':head?'#146599':'none';
+  return '<g transform="translate('+(x-l)*unit+' '+(u-y)*unit+')"><title>'+coord(x+sx,y+sy)+' · phase '+val+(hit?' · departure':' · unused')+'</title><rect x="1" y="1" width="24" height="24" rx="3" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/><text x="13" y="13" font-size="14" font-weight="'+(val?650:400)+'">'+(val||'·')+'</text></g>';
+ });
+ svg.innerHTML='<g font-size="11">'+labels.join('')+'</g>'+lines.join('');
+}
+function show(t){
+ get('time').value=t;
+ get('clock').textContent='Move '+t;
+ get('prev').disabled=t===start;get('next').disabled=t===end;
+ const data=frames[t-start],bad=data.cells.filter(c=>c.bad);
+ const ok=data.valid;
+ for(const [j,el] of [...get('track').children].entries())el.classList.toggle('here',j+start===t);
+ get('status').textContent=ok?'Pass · full rectangle':'Fail · '+bad.length+(bad.length===1?' conflict':' conflicts');
+ get('status').className=ok?'':'bad';
+ get('dims').textContent=data.width+' × '+data.height+' cells  ·  '+q+' moves';
+ let why;
+ if(index===0){
+  why=ok?'Column 1 has left the box. The departure phases and the unused cells now agree after translation.':
+    'The departures at 354 and 452 force column 1 and row −2. At their intersection phase 8 disagrees with phase 7 in the translated copy.';
+ }else if(index===1){
+  why='The box passes from the first full observation at 275, including all unused cells. The drift goes west and south.';
+ }else{
+  why=ok?(t<52?'One period ends before departure 69. The left edge stays at x = 0, excluding the painted cell at (−1, −1). Try two periods.':'The last departure on row −1 was at 55. The painted cell stays outside the rectangle for all multiples.'):
+   'The block includes departures 55 and 69. Their row and column force the unused cell (−1, −1) into the box. Its phase 2 disagrees with a blank cell.';
+ }
+ get('why').textContent=why;
+ get('source').textContent='Start · '+t;
+ get('target').textContent='End · '+(t+q)+' · shifted by '+coord(dx,dy);
+ grid(data,false);grid(data,true);
+ get('detail').textContent=bad.length?bad.map(c=>coord(c.x,c.y)+' → '+coord(c.x+dx,c.y+dy)+'  ·  '+c.a+' ≠ '+c.c).join('   /   '):
+  data.cells.filter(c=>!c.hit).length+' unused cells also match.';
+}
+function select(i,t,blocks){
+ index=i;m=blocks;get('copies').value=m;
+ const [p,x,y,a]=cases[i];start=a;end=a+31;q=m*p;dx=x*m;dy=y*m;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ get('title').textContent='Period '+p+'  ·  Drift '+coord(x,y);
+ const slider=get('time');slider.min=start;slider.max=end;
+ states=replay(words[i],end+q);
+ frames=Array.from({length:end-start+1},(_,j)=>test(start+j));
+ get('track').replaceChildren(...frames.map((data,j)=>{
+  const cell=document.createElement('i');
+  cell.title='Start '+(j+start)+(data.valid?' passes':' fails');
+  cell.className=data.valid?'':'no';cell.onclick=()=>show(j+start);return cell;
+ }));
+ get('track').setAttribute('aria-label','Rectangle tests from '+start+' to '+end+', '+frames.filter(d=>d.valid).length+' passed');
+ get('jump').replaceChildren(...[[334,335,354,355,365],[275,276,290,306],[39,51,52,55,56,70]][i].map(k=>{
+  const btn=document.createElement('button');btn.textContent=k;btn.onclick=()=>show(k);return btn;
+ }));
+ show(t);
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i,cases[i][3],1));
+get('time').oninput=e=>show(+e.target.value);
+get('copies').onchange=e=>select(index,+get('time').value,+e.target.value);
+get('prev').onclick=()=>show(+get('time').value-1);
+get('next').onclick=()=>show(+get('time').value+1);
+get('demo').onclick=()=>{buttons[2].click();buttons[2].scrollIntoView({block:'start'})};
+select(0,334,1);
+</script>
+</body>
+</html>

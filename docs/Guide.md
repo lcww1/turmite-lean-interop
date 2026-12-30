@@ -65,6 +65,8 @@ The [diagonal highway study](../studies/diagonal-highways/) gives an explicit co
 
 ## Reusing existing work
 
+To compare the first and permanent rectangle times, see [One more R](../studies/atlas-cohort/FINAL-R.md). The study module [`Corner.Permanent`](../studies/atlas-cohort/Corner/Permanent.lean) gives `Rectangle.permanent_iff` for eventual existence and `Rectangle.divisor` for changing the lag on a known observation tail. [`FinalR`](../studies/atlas-cohort/FinalR.lean) provides examples and the [LLR exception](../studies/atlas-cohort/FinalR/LLR.lean). These imports use the optional Atlas study.
+
 For one proof covering infinitely many blank starts, see [LᵏR](../studies/atlas-cohort/SINGLE-RIGHT.md). In the optional Atlas study, import [`SingleRight`](../studies/atlas-cohort/SingleRight.lean). The namespace `AtlasFrontier.SingleRight` contains `clocks` for all lags, `tight` for the first rectangle, `trace` for the literal old phases and `classified` for the Interop result. A parameter is an ordinary natural number in a theorem, so no code generation is needed to instantiate it.
 
 For a new example, [`Corner.Region`](../studies/atlas-cohort/Corner/Region.lean) extends full rectangles to later starts and larger lags on a forward-invariant region with blank exterior. [`Corner.Reflection`](../studies/atlas-cohort/Corner/Reflection.lean) mirrors exact thresholds while exchanging L and R. [`Balance.Encode`](../studies/atlas-cohort/Balance/Encode.lean) characterises the possible frames for any sparse snapshot. It can be imported without a large control.
