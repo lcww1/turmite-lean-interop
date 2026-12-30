@@ -11,6 +11,8 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Four clocks for a highway**](studies/atlas-cohort/RESULTS-35252.md) · A short account of the 62 blank proofs, the completed prepared frontier and how to verify the pilot.
+
 [**The departure just before a highway begins**](studies/atlas-cohort/SHORT62.md) · [Explore 62 proofs](studies/atlas-cohort/short62.html) · [Lean census](studies/atlas-cohort/Short62.lean) · [Checks and attribution](studies/atlas-cohort/REVIEW35252.md)
 
 For **62 primitive rules from blank**, Lean proves the exact starts for positions, poses, observations and rectangles. In 31 cases all four clocks differ. The cell just left forces 33 rectangle delays. A further 13 need a different conflicting cell. In [three longer examples](studies/atlas-cohort/GAP-TYPES.md), conditional on specified tape data, increasing the lag can bring gaps back after 32 gapless multiples.

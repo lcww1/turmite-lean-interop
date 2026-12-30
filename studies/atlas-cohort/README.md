@@ -1,5 +1,7 @@
 # Atlas classifications and onset times in Lean
 
+[**Four clocks for a highway**](RESULTS-35252.md) · A short account of the 62 blank proofs, the completed prepared frontier and how to verify the pilot.
+
 [62 blank proofs](SHORT62.md) · [Explorer](short62.html) · [Pilot](Short62/Pilot.lean) · [Census](Short62.lean) · [Multiple gaps](GAP-TYPES.md) · [Complete frontier](FRONTIER35252.md) · [41,943,040 moves](MEGA40.md) · [Review](REVIEW35252.md) · [Progress](PROGRESS.md)
 
 Start with `python3 -B verify_short62.py --pilot` for the first 13. Run `python3 -B verify_short62.py --fresh` for all 62. The [proof export](short62-verified.csv) records four clocks for each literal rule. In 31 cases all four differ.
