@@ -230,3 +230,21 @@ name = "GapReturn60"
 
 [[lean_lib]]
 name = "Sample154"
+
+[[lean_lib]]
+name = "Mega72"
+
+[[lean_lib]]
+name = "Control72"
+
+[[lean_lib]]
+name = "Short30"
+
+[[lean_lib]]
+name = "GainFour"
+
+[[lean_lib]]
+name = "Marked196"
+
+[[lean_lib]]
+name = "Return92"

@@ -11,8 +11,8 @@ ALL_CASES = dict(CASES, Seven=(RULE,T,PERIOD,-2,2))
 HEADINGS = ['north','east','south','west']
 
 
-def extract(name, observed=None):
-    w,t,p,dx,dy = ALL_CASES[name]
+def extract(name, observed=None, case=None):
+    w,t,p,dx,dy = case or ALL_CASES[name]
     path,start,(x,y,h),board,(x1,y1,h1) = observed or run(w,t,p)
     if (x1,y1,h1)!=(x+dx,y+dy,h):
         raise ValueError('Unexpected drift or heading')

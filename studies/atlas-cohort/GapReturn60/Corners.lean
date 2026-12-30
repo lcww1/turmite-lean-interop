@@ -1,4 +1,5 @@
 import GapReturn60
+import GapTypes.Marked
 
 /-! Explanation of the nine gaps on the actual path. Each extremal mark
 becomes the exact northwest corner throughout its interruption. -/
@@ -8,23 +9,6 @@ open LastFailure Rectangle
 open TurmiteInterop.Itinerary (scale)
 set_option autoImplicit false
 attribute [local irreducible] orbit
-
-namespace LastFailure.Diagonal
-
-/-- A nonzero unread symbol at the intersection of two extreme edges
-rules out every rectangle, including enlargements of the tight box. -/
-theorem Edges.blocked {a : Diagonal} {w : Word} {T E S p m : Nat} {z : Cell}
-    (c : a.Tail w T E p) (lo : T ≤ S) (idle : a.idle z)
-    (ink : (orbit w T).symbols z ≠ 0)
-    (edges : a.Edges w S (p*m) (a.X z) (a.Y z)) :
-    ¬ Good w S (p*m) (scale a.d m) := by
-  rintro ⟨V,r⟩
-  apply ink
-  apply c.absent lo r idle
-  apply edges.forced r (fun t ht => c.never t (by omega)) idle
-  exact ⟨0,by simp⟩
-
-end LastFailure.Diagonal
 
 namespace GapReturn60.LLLLLLRRLRRR
 
@@ -41,10 +25,10 @@ theorem northwest (m k j : Nat) (hm : 0 < m) (hj : j < 42) :
     solver.tail.pos solver.tail.positive hm
   rw [show 560150+98*k+31+j = 560150+(31+j)+98*k by omega]
   have x : axis.X (corner m k) = axis.high broad+k*axis.u+((m-1:Nat):Int)*axis.u := by
-    simp [axis,Diagonal.X,Diagonal.high,broad,corner]
+    simp [axis,Diagonal.u,Diagonal.X,Diagonal.high,Diagonal.rawX,Diagonal.rawHigh,Diagonal.wx,Diagonal.sy,Diagonal.sx,broad,corner]
     omega
   have y : axis.Y (corner m k) = axis.low broad+k*axis.u := by
-    simp [axis,Diagonal.Y,Diagonal.low,broad,corner]
+    simp [axis,Diagonal.u,Diagonal.Y,Diagonal.low,Diagonal.rawY,Diagonal.rawLow,Diagonal.wy,Diagonal.sy,Diagonal.sx,broad,corner]
   rwa [x,y]
 
 /-- An obstruction proof using the actual marked cell, independent

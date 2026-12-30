@@ -41,7 +41,8 @@ private theorem contact {r k : Nat} (hn : 3 ≤ n) (hm : 0 < m)
     (valid : 56 ≤ S ∨ (18*m = 18 ∧ 39 ≤ S ∧ S ≤ 51)) :
     axis.Reached (H r+k*axis.u+((m-1:Nat):Int)*axis.u) (L r+k*axis.u) m (ink n) ↔
       ¬ Schedule n m S := by
-  simp [axis,Diagonal.Reached,Diagonal.X,Diagonal.Y,ink,Schedule,H,L]
+  simp [axis,Diagonal.u,Diagonal.Reached,Diagonal.X,Diagonal.Y,Diagonal.rawX,Diagonal.rawY,
+      Diagonal.wx,Diagonal.wy,Diagonal.sx,Diagonal.sy,ink,Schedule,H,L]
   constructor
   · rintro ⟨j,x,y⟩
     have enough : j = 0 ∨ (m:Int) ≤ (j:Int)*m := by

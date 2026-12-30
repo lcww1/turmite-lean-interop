@@ -15,7 +15,7 @@ def select(path):
         scan = {r['rule']:r for r in csv.DictReader(f)}
     # Reconstruct the earlier roster even after these proofs enter the ledger.
     for r in rows:
-        if r['study'] in ('Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return'):
+        if r['study'] in ('Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30'):
             r['blank_status'] = 'survey only'
     if (len({r['rule'] for r in rows})!=4880 or
             Counter(r['blank_status'] for r in rows)!={

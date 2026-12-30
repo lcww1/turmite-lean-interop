@@ -13,14 +13,15 @@ set_option maxHeartbeats 64000000
 set_option Elab.async false
 attribute [local irreducible] orbit
 
-def axis : Diagonal := ⟨true,true,4,-48,50,-91,false⟩
+def axis : Diagonal := ⟨true,true,4,-48,50,-91,false,0,0⟩
 def marks : List Cell := [
   (-34,51),(-33,54),(-30,55),(-26,59),(-25,60),(6,63),(7,66),(8,67),(17,68),(18,69)]
 
 theorem exterior : axis.Exterior band.word 256241 broad marks := by
   apply Diagonal.from_replay (P := ⟨-48,50,112,22⟩) seg256241 _ (by decide +kernel)
   intro z q h
-  simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Bool.false_eq_true,ite_false,ite_true,Frame.Inside,
+  simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Diagonal.rawX,Diagonal.rawY,
+      Diagonal.wx,Diagonal.wy,Diagonal.sx,Diagonal.sy,Int.mul_one,Int.natCast_zero,Int.zero_add,Bool.false_eq_true,ite_false,ite_true,Frame.Inside,
     grid,window,Window.frame,Panel.Inside] at *
   omega
 
@@ -29,7 +30,8 @@ theorem solver : axis.Solver band.word 256241 43 384 marks plan := by
     apply Diagonal.certified (a:=axis) (wait:=43) conflicts walk translation
       (by decide) (by decide) (by decide) exterior _ (by decide +kernel)
     intro z q h
-    simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Panel.Inside,Diagonal.d,broad,shift,
+    simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Diagonal.rawX,Diagonal.rawY,
+      Diagonal.wx,Diagonal.wy,Diagonal.sx,Diagonal.sy,Int.mul_one,Int.natCast_zero,Int.zero_add,Panel.Inside,Diagonal.d,broad,shift,
       Bool.false_eq_true,ite_false,ite_true] at *
     omega
   have spec : Spectrum band.word 256241 384 axis.d :=

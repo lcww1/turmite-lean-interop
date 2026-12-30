@@ -17,14 +17,15 @@ attribute [local irreducible] orbit
 theorem blank_prefix : Prefix := GapWalk.LLLLLLRRLRRR.replay
 theorem verified : Short62.Proved claim := proved blank_prefix
 
-def axis : Diagonal := ⟨true,true,1,-44,58,-99,true⟩
+def axis : Diagonal := ⟨true,true,1,-44,58,-99,true,0,0⟩
 def marks : List Cell := [
   (58,-15),(59,-12),(60,-11),(61,-10),(62,-9),(63,-8),(64,-1),(65,28),(66,29)]
 
 theorem exterior : axis.Exterior band.word 560150 broad marks := by
   apply Diagonal.from_replay (P := ⟨58,-44,22,128⟩) (seg560150 blank_prefix) _ (by decide +kernel)
   intro z q h
-  simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,ite_true,Frame.Inside,
+  simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Diagonal.rawX,Diagonal.rawY,
+      Diagonal.wx,Diagonal.wy,Diagonal.sx,Diagonal.sy,Int.mul_one,Int.natCast_zero,Int.zero_add,ite_true,Frame.Inside,
     grid,GapWalk.LLLLLLRRLRRR.frame,Panel.Inside] at *
   omega
 
@@ -35,7 +36,8 @@ theorem solver : axis.Solver band.word 560150 73 98 marks plan := by
     apply Diagonal.certified (a:=axis) (wait:=73) (inventoryProof blank_prefix) walk verified.events
       (by decide) (by decide) (by decide) exterior _ (by decide +kernel)
     intro z q h
-    simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Panel.Inside,Diagonal.d,broad,shift,
+    simp only [axis,Diagonal.Q,Diagonal.X,Diagonal.Y,Diagonal.rawX,Diagonal.rawY,
+      Diagonal.wx,Diagonal.wy,Diagonal.sx,Diagonal.sy,Int.mul_one,Int.natCast_zero,Int.zero_add,Panel.Inside,Diagonal.d,broad,shift,
       ite_true] at *
     omega
   have spec : Spectrum band.word 560150 98 axis.d :=

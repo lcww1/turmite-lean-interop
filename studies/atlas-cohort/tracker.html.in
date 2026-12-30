@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1270px;padding:35px 30px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;color:var(--green);font:650 12px/1.5 system-ui;letter-spacing:1.5px}header span{display:flex;align-items:center;gap:10px}h1{font:500 clamp(35px,5vw,60px)/1.1 Georgia,serif;margin:26px 0 10px;letter-spacing:-1.7px}p{margin:7px 0;color:var(--muted);max-width:920px}
 #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin:24px 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #stats div{background:white;padding:19px}small{color:var(--muted);font-size:13px}strong{font-weight:620}#stats b{display:block;font:500 30px/1.6 Georgia,serif;color:var(--ink)}
-.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:68.545%}.band i+i{background:#d49a52;width:18.156%}.band i+i+i{background:#a3b1c4;width:13.299%}
+.band{display:flex;height:8px;border-radius:5px;overflow:hidden}.band i{background:#147763;width:69.180%}.band i+i{background:#d49a52;width:18.156%}.band i+i+i{background:#a3b1c4;width:12.664%}
 nav{display:flex;gap:8px;align-items:center;margin:16px 0 12px;flex-wrap:wrap}button,select,input{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b4c3bf;background:#fff;padding:8px 12px;border-radius:6px;max-width:100%}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--green);background:#e0f0eb;color:#00453e}#results{font-weight:650}
 button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26a78a}
 .buttons{margin-top:25px;gap:6px}.buttons button{padding:8px 9px}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650}label input,label select{font-weight:400}
@@ -154,16 +154,16 @@ details.extra{background:#fff;border:1px solid var(--line);border-radius:9px;pad
 <div><small>01 &nbsp; Visit-count theorem</small><b>Complete</b><small>Exact counts and grouped minima</small></div>
 <div><small>02 &nbsp; Prefix cohort</small><b>3,171 / 3,171</b><small>All proved from blank</small></div>
 <div><small>03 &nbsp; Frontier panels</small><b>886 / 886</b><small>Conditional on entrance</small></div>
-<div><small>04 &nbsp; Other blank paths</small><b>174 / 823</b><small>Four rigid and 170 flexible</small></div></section>
+<div><small>04 &nbsp; Other blank paths</small><b>205 / 823</b><small>Five rigid and 200 flexible</small></div></section>
 <div class="band" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="legend"><strong class="proved">3,345 proved from blank</strong><strong class="conditional">886 conditional</strong><strong class="survey">649 survey only</strong></div>
-<details class="extra" id="short62" open><summary>Nine gaps from blank &nbsp;·&nbsp; 154 primitive paths</summary>
-<p><strong>LLLLLLRRLRRR.</strong> Interruptions occur exactly at 24, 26, 32 and 60 periods. Twenty-seven consecutive clear multipliers separate 32 from 60. Each of the nine gaps lasts 42 starts. All multipliers pass together from move 561,105.</p>
-<p><a href="return60.html">Inspect the nine marked cells and their schedules ↗</a></p>
-<p>Of 151 short flexible paths, 77 have four distinct clocks and 30 pass at the first repeating observation. None has a simultaneous gain and loss on the last slide. Both longer paths chosen for that behaviour do. The example chosen for its gaps has neither a paired slide nor a changing wrap.</p>
-<p><a href="paths154.html">Explore all 154 paths ↗</a></p>
-<p><strong>One more rigid path.</strong> On LLLLRLLLRRLRRLLR the first position, pose, observation and rectangle occur at 68,550, 68,551, 68,551 and 68,553. Every valid board following the entire path has least observation lag 212.</p>
-<p><strong>Gain alone on LLRRLLR.</strong> Lean has verified the first 2,097,152 moves and a separate terminal segment. The four clocks remain conditional on a further 78,571,776 moves. The row stays outside the blank count.</p>
+<div class="legend"><strong class="proved">3,376 proved from blank</strong><strong class="conditional">886 conditional</strong><strong class="survey">618 survey only</strong></div>
+<details class="extra" id="short62" open><summary>Two gaps share a marked cell &nbsp;·&nbsp; 184 primitive paths</summary>
+<p><strong>LLLLLRLLLRLRLLR.</strong> At three periods the rectangle fails again for 12 starts. At four periods it fails again for 334. Both gaps end at 86,874. The phase-4 cell (−7, 30) blocks starts in both gaps.</p>
+<p><a href="marked196.html">Follow the six marked corners ↗</a> · <a href="return60.html">Compare nine interruptions on LLLLLLRRLRRR ↗</a></p>
+<p>Lean verifies all 181 short paths, two selected paired wraps and the earlier return. Appending R to LLRRLRLRRLL gives the same future readings after alignment and a half-turn, yet the rectangles disagree for 46 starts.</p>
+<p><a href="paths184.html">Explore all 184 paths ↗</a></p>
+<p><strong>Rigid path.</strong> On LLLLLRLRRLLRLLR the first position, pose, observation and rectangle occur at 244,644, 244,645, 244,646 and 244,646. Every valid board following the path has least observation lag 256.</p>
+<p><strong>Two results still depend on an entrance.</strong> For LLLRLLRLRRRLRRLL the 92 clear multipliers between 90 and 183 require the proposed arrival and exterior marks. For LLRRLLR the proof from blank reaches 4,194,304. Another 76,474,624 moves would connect to the separate terminal proof.</p>
 <p><strong>Gaps on blank LLRL.</strong> At lags of 384 times a positive multiplier, successful starts are interrupted for multipliers 1–2 and 8–10 only. From 11 onward all starts from move 258,204 pass and all earlier starts from the observation onset fail.</p>
 <section id="bands" aria-label="LLRL schedules">
 <h3>Which starts work at each multiplier?</h3>
@@ -332,9 +332,9 @@ Then compare <button class="inspect" data-t="222">222</button> with <button clas
 <tr><td>1,024</td><td>129</td><td>2,051,027</td><td>4,436 MiB</td></tr>
 </tbody></table></div>
 <p>Source size fell 51%. Total wall time changed by a median +0.63% within pairs. These measurements give no clear speed advantage.</p></details>
-<details class="extra" id="control"><summary>Where the control left its frame &nbsp;·&nbsp; 67,108,864 moves</summary>
+<details class="extra" id="control"><summary>Where the control left its frame &nbsp;·&nbsp; 75,497,472 moves</summary>
 <p><b>LLRRRRLRRLRLRLRR</b> first landed outside the 80 × 80 frame at move 191,616, at (−10, 40). The move wrote its departure cell inside the frame. The proof split a checkpoint interval into two runs of 128 moves and added 16 rows on the north side before the next write.</p>
-<p>At move 262,144 the head is at (−14, 0) facing north. Lean proves the 80 × 96 endpoint frame is minimal among rectangles with whole 16 × 16 tiles. Fifty-four more crossings lead to the extended endpoint.</p>
+<p>At move 262,144 the head is at (−14, 0) facing north. Lean proves the 80 × 96 endpoint frame is minimal among rectangles with whole 16 × 16 tiles. Fifty-seven more crossings lead to the extended endpoint.</p>
 <div class="panel"><table aria-label="Frame extensions after move 262144"><thead><tr><th>Move</th><th>First landing outside</th><th>New tile strip</th><th>Frame after extension</th></tr></thead><tbody>
 <tr><td>287,741</td><td>(−41, 10)</td><td>West</td><td>96 × 96</td></tr>
 <tr><td>355,199</td><td>(40, 9)</td><td>East</td><td>112 × 96</td></tr>
@@ -390,6 +390,9 @@ Then compare <button class="inspect" data-t="222">222</button> with <button clas
 <tr><td>58,203,194</td><td>(127, −233)</td><td>South</td><td>512 × 496</td></tr>
 <tr><td>62,973,989</td><td>(−281, −64)</td><td>West</td><td>528 × 496</td></tr>
 <tr><td>66,004,867</td><td>(232, 95)</td><td>East</td><td>544 × 496</td></tr>
+<tr><td>68,950,474</td><td>(−71, −249)</td><td>South</td><td>544 × 512</td></tr>
+<tr><td>69,948,928</td><td>(−14, 248)</td><td>North</td><td>544 × 528</td></tr>
+<tr><td>74,379,017</td><td>(−297, −20)</td><td>West</td><td>560 × 528</td></tr>
 </tbody></table></div>
 <p>At move 524,288 the head is at (10, 18) facing south. The tape then has 7,202 nonzero cells. Lean proves that growing the old frame by whole tiles requires 112 × 128. Realigning the grid lets the same endpoint fit in 96 × 112, the minimum dimensions in whole tiles.</p>
 <p>At move 1,048,576 the head is at (22, −38) facing north. The 11,221 nonzero cells span 123 columns and 129 rows. Realigning the final 144 × 144 frame fits the endpoint into 128 × 144.</p>
@@ -402,7 +405,8 @@ Then compare <button class="inspect" data-t="222">222</button> with <button clas
 <p><strong>At 41,943,040 moves</strong> the ant is at (−126, −100) facing south. Its 135,589 nonzero cells span 436 columns and 419 rows and fit in 448 × 432.</p>
 <p><strong>At 50,331,648 moves</strong> the ant is at (24, −34) facing north. Its 154,640 nonzero cells span 466 columns and 437 rows. Shifting the tile origin fits the endpoint into 480 × 448.</p>
 <p><strong>At 58,720,256 moves</strong> the ant is at (38, 66) facing north. The 171,328 nonzero cells fit in 493 × 469, or 496 × 480 with whole tiles.</p>
-<p><strong>At 67,108,864 moves</strong> the ant is at (−160, 52) facing north. Its 190,027 nonzero cells fit in 520 × 491, or 528 × 496 with whole tiles. A separate proof covers the last 8,203 moves from a supplied state at 102,367,232 and verifies the proposed entrance at 102,375,435. Connecting the two parts requires 35,258,368 moves.</p>
+<p><strong>At 67,108,864 moves</strong> the ant is at (−160, 52) facing north. Its 190,027 nonzero cells fit in 520 × 491, or 528 × 496 with whole tiles.</p>
+<p><strong>At 75,497,472 moves</strong> the ant is at (8, 86) facing north. Its 204,025 nonzero cells span 544 × 515, or 544 × 528 with whole tiles. A separate proof covers the last 8,203 moves from a supplied state at 102,367,232 and verifies the proposed entrance at 102,375,435. Connecting the two parts requires 26,869,760 moves.</p>
 </details>
 <details class="extra" id="reuseStudy"><summary>Which blocks recur? &nbsp;·&nbsp; Prior 35 rules</summary>
 <p><strong>Through lag 1,124.</strong> Lean checks the first 16,384 moves from blank for each spelling. One rule also has a second proof using two local sources. Together they supply 68 translated blocks. Nine of those blocks agree on every turn while differing on all 16 reads. <button class="inspect" id="traceExample">Step through a verified pair</button></p>
@@ -442,7 +446,7 @@ Then compare <button class="inspect" data-t="222">222</button> with <button clas
 <div class="panel"><table aria-label="Illustrated survey spellings and verification evidence"><thead><tr><th>Literal rule</th><th>Blank status</th><th>Outcome</th><th>Lag</th><th>Drift</th><th>Min visits</th><th>Line min</th><th>Proved prefix</th><th id="clockType">Clock</th><th>Remaining</th><th id="kind">Opening</th><th id="amount">Blocks</th></tr></thead><tbody id="body"></tbody></table></div>
 <p id="details"></p>
 <p><b>Two rules share 1,327 moves.</b> The proof for LRLRLRRLRRLLRLRR extends the older prefix for LRLRLRRLRRLLLRRR from 256 to 1,327. At move 1,328 the heads separate. This transfer is counted once in the prefix totals.</p>
-<p><b>Blank paths.</b> The 866 partial proofs cover 95,808,047 moves, including one 67,108,864-move control. Their proposed entrances are another 1,675,228,396,566 moves away in total. Four frequency checks extended earlier prefixes to 8,192. Their detail views show the original experiments. “Remaining” counts the moves from each proved prefix to its numerical entrance. For the single right family, “Clock” gives the first full observation. For survey-only rows, lag and outcome are predictions.</p>
+<p><b>Blank paths.</b> The 866 partial proofs cover 104,196,655 moves, including one 75,497,472-move control. Their proposed entrances are another 1,675,220,007,958 moves away in total. Four frequency checks extended earlier prefixes to 8,192. Their detail views show the original experiments. “Remaining” counts the moves from each proved prefix to its numerical entrance. For the single right family, “Clock” gives the first full observation. For survey-only rows, lag and outcome are predictions.</p>
 <p><b>Reuse.</b> For the latest 2 and the previous batches of 2, 6, 7, 11, 14, 19, 24, 31, 35, 45 and 55, “Opening” describes the first 256 moves. “Blocks” counts later 16-move translations within the same walk. The 2, 2, 6, 7, 11, 14, 19, 24 and 31 use direct continuation after the opening. The 35 and 45 match turns. The 55 require identical phases. For lag 8,148 the least visit count is checked by frequency, independently of prefix replay. For the previous 77, “Saved” counts packed values omitted across seven checkpoints compared with full boards.</p>
 <p><b>Line test.</b> Across thirteen batches from lag 421 to 35,252, grouping by line overcounts the visit minimum for 199 of 328 spellings and makes the rotation test fail for 60. The latest two account for one overcount and one failure. A dash means no value in this ledger.</p>
 <footer>Derived from Liam Welsh, <a href="https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6">Turmite Highway Atlas</a>, © 2026 Liam Welsh, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This ledger adds proof coverage, phase classification and prefix lengths. Third-party rights and <a href="https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/REUSE.md">Atlas data terms</a> apply. All filtering runs locally.</footer>
@@ -769,6 +773,7 @@ const batch3048=r=>r.study==='Frontier through 3048',loan3048=r=>batch3048(r)&&!
 const newest=r=>r.study==='Frontier through 2060',newLoan=r=>newest(r)&&!!r.seed_origin;
 const latest=r=>r.study==='Frontier through 1662',prior=r=>r.study==='Frontier through 1296',direct=r=>batch35252(r)||batch24504(r)||batch12396(r)||batch6668(r)||batch3884(r)||batch3048(r)||newest(r)||latest(r)||prior(r),frequent=r=>r.study==='Frontier through 1124',interval=r=>r.study==='Frontier through 876',patchRows=r=>!!r.layout;
 const borrowed=r=>latest(r)&&!!r.seed_origin,previousLoan=r=>prior(r)&&!!r.seed_origin;
+const short30=r=>r.study==='Short 30',rigid30=r=>r.study==='Rigid 30';
 const short25=r=>r.study==='Short 25',return60=r=>r.study==='Gap return',rigid25=r=>r.study==='Rigid 25';
 const short26=r=>r.study==='Short 26',wraps=r=>r.study==='Joint wraps',rigidShort=r=>r.study==='Rigid short';
 const short62=r=>r.study==='Short 62',short38=r=>r.study==='Short 38',powers=r=>r.study==='LR powers';
@@ -811,7 +816,7 @@ const sets=[
  ['16 reads differ',r=>+r.all_different_blocks>0],
  ['Prior 45',interval],['Prior 55',r=>r.study==='Frontier through 726'],['Prior 77',patchRows],
  ['Line overcount',r=>+r.line_minimum>+r.min_visits],['Failed line test',r=>r.line_accepts==='false'],
- ['All prefixes',r=>!!r.checked_prefix],['Gap return',return60],['Short 25',short25],['Rigid 25',rigid25],['Short 26',short26],['Joint wraps',wraps],['Rigid short',rigidShort],['Short 38',short38],['LR powers',powers],['Short 62',short62],['Single right family',singleRight],['Other blank proofs',r=>r.priority==='4'&&!!r.study],
+ ['All prefixes',r=>!!r.checked_prefix],['Short 30',short30],['Rigid 30',rigid30],['Gap return',return60],['Short 25',short25],['Rigid 25',rigid25],['Short 26',short26],['Joint wraps',wraps],['Rigid short',rigidShort],['Short 38',short38],['LR powers',powers],['Short 62',short62],['Single right family',singleRight],['Other blank proofs',r=>r.priority==='4'&&!!r.study],
  ['Frontier',r=>r.priority==='3'],['Full survey',r=>true]];
 let tab=0,page=0,view=[];const per=15;
 function choose(i){tab=i;page=0;for(const k of ['query','status','outcome','order'])get(k).value=k==='order'?'rule':'';render()}
@@ -987,7 +992,8 @@ function render(){
  if(sets[tab][1]===rigidShort)get('details').textContent='Four clocks at 47,702, 47,703, 47,782 and 47,822. Every valid board following this entire path has least observation lag 116.';
  if(sets[tab][1]===rigid25)get('details').textContent='The four clocks are 68,550, 68,551, 68,551 and 68,553. Every valid board following the path has least observation lag 212.';
  if(sets[tab][1]===return60)get('details').textContent='At 60 periods the two gaps begin at 560,965 and 561,063. At 61 periods and above, the first success at 561,105 is permanent.';
- if([short62,short38,short26,short25,wraps].includes(sets[tab][1]))get('details').textContent='Clock gives the first full observation. See the 154-path explorer for all four onsets and the first passing rectangle.';
+ if(sets[tab][1]===rigid30)get('details').textContent='The four clocks are 244,644, 244,645, 244,646 and 244,646. Every valid board following the path has least observation lag 256.';
+ if([short62,short38,short26,short25,short30,wraps].includes(sets[tab][1]))get('details').textContent='Clock gives the first full observation. See the 184-path explorer for all four onsets and the first passing rectangle.';
  if(isNew&&view.length)get('details').textContent+=' The exact test accepts '+num(view.reduce((n,r)=>n+r.exact_offsets.split('|').length,0))+' offsets across this selection. Line grouping loses '+sum('offsets_lost')+'. Offset is the first positive starting phase that passes the exact turn test. Select a spelling to try all offsets.';
  if(!isNew&&view.some(r=>r.translated_blocks!=='')){
   get('details').textContent+=' Across the selection, '+sum('translated_blocks')+' translated blocks and '+view.filter(r=>r.seed_origin).length+' borrowed openings cover '+sum('reused_moves')+' moves.';

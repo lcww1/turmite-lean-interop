@@ -144,7 +144,7 @@ def numerical(key):
     left,bottom,_,_ = hull(tr[wait:wait+p])
     limit = max(a-b for a,b in oriented)
     signs = [str(dx>0).lower(),str(dy>0).lower()]
-    if abs(dy)!=u or axis != signs+list(map(str,(u,left,bottom,limit)))+["false"]:
+    if abs(dy)!=u or axis != signs+list(map(str,(u,left,bottom,limit)))+["false","0","0"]:
         raise ValueError('Unexpected orientation or quadrant')
     lx,ly,_,_ = hull(oriented)
     board0 = {(a*sx,b*sy):c for (a,b),c in start.items() if c and a*sx>=lx and b*sy>=ly}

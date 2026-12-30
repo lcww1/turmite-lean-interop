@@ -80,7 +80,7 @@ set_option maxHeartbeats 6400000
 
 def ink (n : Nat) : Cell := (-1-(n:Int),-2)
 def seeded (n : Nat) := runFrom band.word (paint (ink n) blank)
-def axis : Diagonal := ⟨false,false,1,-2,1,0,false⟩
+def axis : Diagonal := ⟨false,false,1,-2,1,0,false,0,0⟩
 
 theorem zone (t : Nat) (ht : 39 ≤ t) :
     axis.Q (track t).cell ∧ ¬ axis.idle (track t).cell := by
@@ -130,7 +130,8 @@ theorem clean {z : Cell} (west : z.1 < -1) (off : axis.idle z) (t : Nat) :
 variable {n m T q : Nat} {v : Cell} {W : Panel}
 
 theorem idle (hn : 3 ≤ n) : axis.idle (ink n) := by
-  simp [axis,ink,Diagonal.idle,Diagonal.X,Diagonal.Y]
+  simp [axis,ink,Diagonal.idle,Diagonal.X,Diagonal.Y,Diagonal.rawX,Diagonal.rawY,
+      Diagonal.wx,Diagonal.wy,Diagonal.sx,Diagonal.sy]
   omega
 
 theorem avoid (hn : 3 ≤ n) (t : Nat) : (track t).cell ≠ ink n :=
@@ -163,9 +164,9 @@ theorem remove (hn : 3 ≤ n) (hm : 0 < m) :
     apply r.avoids (by simp [paint])
     rw [Diagonal.scaled,Nat.one_mul]
     have west : (shift axis.d m (ink n)).1 < -1 := by
-      simp [shift,ink,axis,Diagonal.d];omega
+      simp [shift,ink,axis,Diagonal.d,Diagonal.sx];omega
     have ne : shift axis.d m (ink n) ≠ ink n := by
-      simp [shift,ink,axis,Diagonal.d,Prod.ext_iff];omega
+      simp [shift,ink,axis,Diagonal.d,Diagonal.sx,Diagonal.sy,Prod.ext_iff];omega
     simp only [paint,ne,ite_false]
     exact clean west (by rw [Diagonal.line]; exact idle hn) _
   exact ⟨unpaint r miss,miss⟩
