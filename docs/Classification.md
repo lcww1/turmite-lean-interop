@@ -1,8 +1,10 @@
 # Reusing the fixed-path classification
 
+Atlas study paths refer to `studies/atlas-cohort` in the separate `turmite-atlas-proofs` project.
+
 The library works for every nonempty cyclic L/R word on the square lattice. The starting phase at each site must be valid. Infinite initial paint is allowed. The reference trajectory must already be known to translate with nonzero drift.
 
-This API is in the current checkout. The earlier v0.1.0 tag still supplies the six original bridge results. For local reuse, require the checkout by path in a Lean 4.37.1 project and run `lake update TurmiteLeanInterop`.
+This API is included in v0.2.0. The earlier v0.1.0 tag still supplies the six original bridge results. For local reuse, require the checkout by path in a Lean 4.37.1 project and run `lake update TurmiteLeanInterop`.
 
 ```toml
 [[require]]
@@ -43,6 +45,8 @@ example {w : Word} {s r : State} {n : Nat}
 5. For constructive input to the proof, `h.realize` accepts a sequence of admissible phases on one translated ray. `h.encode_bits` handles a predicate on the naturals. The resulting tapes may be noncomputable. `h.single_edit` separately controls finite recolourings of a finitely painted reference.
 
 ## Test a blank-background block
+
+Use the [visit-count theorem](VisitCount.md) to obtain the minimum from one certified positional block. The Atlas census illustrates both outcomes.
 
 If the block sites start at zero and the least total visit count is m, evaluate `rotationTest w m`. A true result means that a positive phase offset below the word length gives the same first m turns. This includes offsets that preserve the entire word. [`Plan.rotation_iff`](../TurmiteInterop/RotationTest.lean) proves the equivalence from visit-rank witnesses. The block may contain multiple visits to one site, and the total includes visits outside the block. A short local segment by itself cannot establish the input hypotheses.
 

@@ -9,12 +9,12 @@ lake build
 python3 scripts/verify.py
 ```
 
-The default targets are the library, `Solution` and `Tests`. The verifier elaborates the standalone challenge in a temporary directory with only the toolchain pin. It checks that model definitions match, that the named targets agree across metadata and configuration, and that the solution sources exclude proof placeholders. It asks Lean for the axioms of each main theorem and selected helpers. The allowed set is `propext`, `Classical.choice` and `Quot.sound`. Then it replays the library and test modules with `leanchecker` and builds both [the client](../examples/Client.lean) and the README snippet in a new Lake project.
+The default targets are the library, `Solution` and `Tests`. The verifier elaborates the standalone challenge in a temporary directory with only the toolchain pin. It checks that model definitions match, that the named targets agree across metadata and configuration, and that the solution sources exclude proof placeholders. It asks Lean for the axioms of each main theorem and selected helpers. The allowed set is `propext`, `Classical.choice` and `Quot.sound`. Then it replays the library and test modules with `leanchecker` and builds [the client](../examples/Client.lean), [the running maximum proof](../examples/RecordRadius.lean) and the README snippet in a new Lake project.
 
 For a fuller replay use `python3 scripts/verify.py --fresh`. This asks `leanchecker` to start fresh on the test module's import closure. To test the public Git dependency instead of using a local path for the consumer, run
 
 ```sh
-python3 scripts/verify.py --git https://github.com/lcww1/turmite-lean-interop.git --rev v0.1.0
+python3 scripts/verify.py --git https://github.com/lcww1/turmite-lean-interop.git --rev v0.2.0
 ```
 
 The verifier prints the resolved dependency commit. A full 40-character SHA may replace the tag to enforce an exact pin. This option affects the consumer only. The other checks run on the current checkout.
@@ -34,12 +34,16 @@ The [Verify workflow](../.github/workflows/check.yml) runs this replay on pushes
 
 In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new project](../studies/primitive-highways/) uses path dependencies to test the current library and reuses the earlier study's checked geometry. It runs the Lean rotation test on the derived Atlas table, audits selected theorem dependencies on axioms and freshly replays the entire `Primitive` import closure. [Survey reproduction](../studies/primitive-highways/survey/) separately checks the empirical inputs. The six original Comparator targets are unchanged.
 
+## Sharp onsets
+
+Run `python3 -B studies/onsets/verify.py --fresh` from the repository root. This builds the optional examples, checks the axioms of the named results, compares the interval bounds with direct walks and replays the combined import closure. See the [onset table](../studies/onsets/). The companion project carries its own reproduction guide.
+
 ## Independent statement comparison
 
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/lcww1/turmite-lean-interop.git compare-interop
+git clone --branch v0.2.0 https://github.com/lcww1/turmite-lean-interop.git compare-interop
 cd compare-interop
 lake comparator --config comparator.json --paranoid
 ```

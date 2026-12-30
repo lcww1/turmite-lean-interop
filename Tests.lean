@@ -1,6 +1,22 @@
 module
 
 public import TurmiteInterop
+public import TurmiteInterop.Replay
+public import TurmiteInterop.SparseReplay
+public import TurmiteInterop.ReplayTile
+public import TurmiteInterop.MovingReplay
+public import TurmiteInterop.MovingProfile
+public import TurmiteInterop.PatchReplay
+public import TurmiteInterop.TileSupport
+public import TurmiteInterop.PatchDiff
+public import TurmiteInterop.CheckpointPlanner
+public import TurmiteInterop.LocalReplay
+public import TurmiteInterop.TurnReplay
+public import TurmiteInterop.SeedTransfer
+public import TurmiteInterop.IntervalReplay
+public import Tests.LocalReplay
+public import Tests.IntervalReplay
+public import Tests.SeedTransfer
 @[expose] public section
 
 /-! The blank RL and LR starts have opposite first landings.

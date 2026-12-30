@@ -26,12 +26,15 @@ def isolated_spec():
     meta = json.loads((ROOT / 'formalization.yaml').read_text())
     if [st['lean'] for st in meta['alignment']['statements']] != names:
         raise ValueError('Metadata and comparator targets differ')
-    for file in [*ROOT.glob('*.lean'), *ROOT.glob('TurmiteInterop/*.lean'),
-                 *ROOT.glob('examples/*.lean')]:
+    for file in ROOT.rglob('*.lean'):
+        if {'.lake', '.git'}.intersection(file.relative_to(ROOT).parts):
+            continue
+        if file.is_symlink():
+            raise ValueError('Lean symlink: ' + str(file))
         source = file.read_text()
         if not source.startswith('module\n') or len(source.splitlines()) > 10000:
             raise ValueError('Check module header or length: ' + file.name)
-        if file.name != 'Challenge.lean' and re.search(
+        if file != ROOT / 'Challenge.lean' and re.search(
                 r'\b(sorry|sorryAx|admit|axiom|native_decide)\b|import\s+Challenge\b', source):
             raise ValueError('Check proof sources: ' + file.name)
     with tempfile.TemporaryDirectory() as tmp:
@@ -46,10 +49,14 @@ def client(git, rev):
         dst = Path(tmp)
         shutil.copyfile(ROOT / 'lean-toolchain', dst / 'lean-toolchain')
         shutil.copyfile(ROOT / 'examples/Client.lean', dst / 'Client.lean')
+        shutil.copyfile(ROOT / 'examples/RecordRadius.lean', dst / 'RecordRadius.lean')
         src = ('git = ' + json.dumps(git) + '\nrev = ' + json.dumps(rev)
                if git else 'path = ' + json.dumps(str(ROOT)))
         (dst / 'lakefile.toml').write_text('''name = "Consumer"
-defaultTargets = ["Client"]
+defaultTargets = ["Client", "RecordRadius"]
+
+[[lean_lib]]
+name = "RecordRadius"
 
 [[lean_lib]]
 name = "Client"
@@ -63,6 +70,8 @@ name = "TurmiteLeanInterop"
         run(dst, 'lake', 'update', 'TurmiteLeanInterop')
         run(dst, 'lake', 'build')
         run(dst, 'lake', 'env', 'leanchecker', '--verbose', 'Client')
+        run(dst, 'lake', 'env', 'leanchecker', '--verbose', 'RecordRadius')
+        check_axioms(dst, ['RecordRadius'], ['RecordRadius.sublinear_record'])
         run(dst, 'lake', 'lean', 'Check.lean')
         if git:
             clone = dst / '.lake/packages/TurmiteLeanInterop'
@@ -76,7 +85,9 @@ def proofs(fresh):
     run(ROOT, 'lake', 'build')
     extra = ['one_step', 'same_period', 'period_sets', 'decode_encode', 'encode_decode',
              'painted_decode', 'highway_decode_iff', 'valid_seed', 'painted_seed',
-             'Tests.classic_run', 'Tests.circle_no_highway']
+             'Tests.classic_run', 'Tests.circle_no_highway', 'Itinerary.classify',
+             'Itinerary.Plan.visit_count', 'Itinerary.Grouped.sound', 'Itinerary.checkLeast_sound',
+             'ReplayCut.succeeds_iff', 'ReplayCut.available', 'ReplayCut.suffix', 'ReplayCut.cut']
     check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])
     if fresh:
         run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', '--fresh', 'Tests')

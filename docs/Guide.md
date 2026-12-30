@@ -12,7 +12,28 @@
 | [`TurmiteInterop.Speed`](../TurmiteInterop/Speed.lean) | The bridge plus `Steady.steady`, `Steady.velocity`, `sublinear_of_no_highway` |
 | [`TurmiteInterop.Classification`](../TurmiteInterop/Classification.lean) | [Fixed-path API](Classification.md) including `Itinerary.classify`, `Plan.spectrum`, `Plan.dichotomy` and `Plan.single_edit` |
 | [`TurmiteInterop.RotationTest`](../TurmiteInterop/RotationTest.lean) | The classification plus `rotationTest` and `Plan.rotation_iff` |
-| [`TurmiteInterop`](../TurmiteInterop.lean) | All of the above |
+| [`TurmiteInterop.VisitCount`](../TurmiteInterop/VisitCount.lean) | [Whole-path counts from a block](VisitCount.md) with `Plan.visit_count`, `Plan.minimum_of_check` and `checkAt_sound` |
+| [`TurmiteInterop.LeastTranslation`](../TurmiteInterop/LeastTranslation.lean) | [Least positional lag from one block](LeastTranslation.md) with `checkLeast_sound` |
+| [`TurmiteInterop.GroupedVisits`](../TurmiteInterop/GroupedVisits.lean) | [Sorted minimum check](LeastTranslation.md#using-the-same-block-for-visit-counts) with `Grouped.sound` |
+| [`TurmiteInterop.SegmentedReplay`](../TurmiteInterop/SegmentedReplay.lean) | [Exact replay and checkpoints](SegmentedReplay.md) with `Frame.certify`, `Frame.Segment.append` and `Frame.chain_sound` |
+| [`TurmiteInterop.SparseReplay`](../TurmiteInterop/SparseReplay.lean) | [Tiled checkpoints](SparseReplay.md) with `certify`, `Segment.append` and `chain_sound` |
+| [`TurmiteInterop.ReplayTile`](../TurmiteInterop/ReplayTile.lean) | [Reuse a dense 16 × 16 prefix](SparseReplay.md) with `of_tile` and `decode_liftTile` |
+| [`TurmiteInterop.MovingReplay`](../TurmiteInterop/MovingReplay.lean) | [One active tile](MovingReplay.md), `MovingReplay.run_eq` and `MovingReplay.certify` on existing sparse checkpoints. See the checkpoint spacing measurements (`SPACING.md`) and cross-rule comparison (`CROSS.md`) alongside the module-sharing experiment (`MODULES.md`) and 2,097,152-move example (`MEGA2.md`) |
+| [`TurmiteInterop.ReplayCut`](../TurmiteInterop/ReplayCut.lean) | Split an existing moving replay using `ReplayCut.cut` and recover a suffix with `ReplayCut.suffix` |
+| [`TurmiteInterop.Replay`](../TurmiteInterop/Replay.lean) | All optional replay imports together for clients of the combined research tree |
+| [`TurmiteInterop.MovingProfile`](../TurmiteInterop/MovingProfile.lean) | `MovingReplay.loads_eq` relates logical tile loads to runs of departures in the mathematical walk |
+| [`TurmiteInterop.PatchReplay`](../TurmiteInterop/PatchReplay.lean) | [Changed tiles only](PatchReplay.md), `PatchReplay.certify`, `chain_sound`, `ink_unlisted` and `unique` |
+| [`TurmiteInterop.TileSupport`](../TurmiteInterop/TileSupport.lean) | `SparseReplay.Board.support` enumerates each nonzero key once and `length_support` verifies the count |
+| [`TurmiteInterop.PatchDiff`](../TurmiteInterop/PatchDiff.lean) | `PatchReplay.diff` constructs the patch and `check_diff` proves equivalence on pruned snapshots |
+| [`TurmiteInterop.CheckpointReplay`](../TurmiteInterop/CheckpointReplay.lean) | [Mixed checkpoints](CheckpointReplay.md), `chain_sound`, `resume` and `encode_eq` |
+| [`TurmiteInterop.CheckpointCost`](../TurmiteInterop/CheckpointCost.lean) | Legal placements and a small exhaustive checker |
+| [`TurmiteInterop.CheckpointAccounting`](../TurmiteInterop/CheckpointAccounting.lean) | `same_prices`, `realize` and `best_chain` relate prices to successful replays |
+| [`TurmiteInterop.CheckpointPlanner`](../TurmiteInterop/CheckpointPlanner.lean) | `plan_best` certifies a single-pass planner for longer lists |
+| [`TurmiteInterop.LocalReplay`](../TurmiteInterop/LocalReplay.lean) | [Translate a segment](LocalReplay.md) using a checked footprint and matching phases |
+| [`TurmiteInterop.TurnReplay`](../TurmiteInterop/TurnReplay.lean) | Reuse the same turns with different initial phases and certify the target tape |
+| [`TurmiteInterop.SeedTransfer`](../TurmiteInterop/SeedTransfer.lean) | Reuse another spelling's blank opening via the sum of the final phases |
+| [`TurmiteInterop.IntervalReplay`](../TurmiteInterop/IntervalReplay.lean) | [Combine direct and translated steps](IntervalReplay.md) without supplying interior board snapshots. See the frequent-source study (`FREQUENT.md`) for checks on actual walks. |
+| [`TurmiteInterop`](../TurmiteInterop.lean) | Bridge, seeds, speed, classification, grouped visits and least translation. Import replay modules separately. |
 
 Use `open TurmiteInterop` after the imports. Keep `Steady` qualified to distinguish the two meanings of `Highway` and the argument order of `shift`. Use `#check TurmiteInterop.fixed_period_iff` for the exact Lean type and `#print axioms TurmiteInterop.fixed_period_iff` to inspect dependencies.
 
@@ -45,5 +66,23 @@ This proves `same_period` with an onset A ≥ N, without multiplying p. It does 
 The [diagonal highway study](../studies/diagonal-highways/) gives an explicit counterexample in the library's own types, [`PowerTransfer.fails_without_finite_paint`](../studies/diagonal-highways/proofs/PowerTransfer.lean). It also shows that a single painted cell can delay the earliest observational onset by an arbitrarily large amount. Both results use `run_eq`, which holds for valid infinite tapes.
 
 ## Reusing existing work
+
+The [onset examples](../studies/onsets/) are included here. Other Atlas paths below are relative to `studies/atlas-cohort` in `turmite-atlas-proofs`.
+
+For one proof covering infinitely many blank starts, see LᵏR (`SINGLE-RIGHT.md`). In the optional Atlas study, import `SingleRight` (`SingleRight.lean`). The namespace `AtlasFrontier.SingleRight` contains `clocks` for all lags, `tight` for the first rectangle, `trace` for the literal old phases and `classified` for the Interop result. A parameter is an ordinary natural number in a theorem, so no code generation is needed to instantiate it.
+
+For a new example, [`Corner.Region`](../studies/onsets/Corner/Region.lean) extends full rectangles to later starts and larger lags on a forward-invariant region with blank exterior. `Corner.Reflection` (`Corner/Reflection.lean`) mirrors exact thresholds while exchanging L and R. `Balance.Encode` (`Balance/Encode.lean`) characterises the possible frames for any sparse snapshot. It can be imported without a large control.
+
+For an onset proof in `studies/atlas-cohort`, start with [the four thresholds](../studies/onsets/). `Twelve.Comparison` checks a finite series of paired readings. `Twelve.Persistence` shows how an unvisited mismatch excludes rectangles. `Twelve.Delay` moves a certificate to later times when the panel has room. Import `Corner.Onset` for [`AtlasFrontier.onset_bound`](../studies/onsets/Corner/Onset.lean), which rules out an earlier start for a second commuting, injective action. The [worked proof](../studies/onsets/) treats all positive lags.
+
+For drift (2, 2), see the [13-letter example](../studies/onsets/). Import [`Corner.Gap`](../studies/onsets/Corner/Gap.lean) for the argument from paired readings and [`Thirteen.Onsets`](../studies/onsets/Thirteen/Onsets.lean) for the resulting lag classification. The speed alone allows a candidate lag of 90, half the observed period. Comparing the positions at 233 and 323 rules it out. [`Thirteen.Geometry`](../studies/onsets/) treats full rectangles and [`Thirteen.Exit`](../studies/onsets/Thirteen/Exit.lean) gives exact first exits and counts of distinct sites for a family of square boards. Import [`Thirteen`](../studies/onsets/Thirteen.lean) for `four_onsets` and `smallest` in the namespace `AtlasFrontier.Verified.LLLLLLRRRRLRL`. The latter gives the smallest rectangle covering any closed interval of admissible starts.
+
+To exclude an earlier rectangle, import [`Corner`](../studies/onsets/Corner.lean) in the study. Start with an exact observational onset and one later valid certificate. Find two departures forcing a column and a row. At their intersection, check that the phase at observational onset differs from the phase at its translated copy one period later. The later certificate must contain that translated site. For reference drift (1, 1), [`AtlasFrontier.Rectangle.corner_bound`](../studies/onsets/) gives a lower bound for every candidate lag and drift. For other reference drifts use `corner_bound_projected` with a positive integer projection of the drift, or `corner_bound_of_cover` with explicit bounds on the departure times. See the [two applications](../studies/onsets/Pair259/Minimality.lean) at move 259.
+
+Import [`PairAll`](../studies/onsets/PairAll.lean) for `AtlasFrontier.Pair.pair_times` and `AtlasFrontier.Pair.synchronized`. The first gives [both onset lists](../studies/onsets/). The second determines the [smallest common rectangle at simultaneous period boundaries](../studies/onsets/). For a fixed box covering any closed interval of later starts use `AtlasFrontier.Pair.exact_interval`. Import `Corner.Turns` for [the equivalence between repeating turns and translating poses](../studies/onsets/).
+
+Within `studies/atlas-cohort`, [`Eleven.Rectangle`](../studies/onsets/Eleven/Rectangle.lean) turns McNamara’s rectangle criterion into repeating events. [`Eleven.Mirror`](../studies/onsets/Eleven/Mirror.lean) transports the result to a reflected rule. `Frontier1662.PhaseLimit` (`Frontier1662/PhaseLimit.lean`) checks the first disagreement of two starting phases. `Frontier1296.Cross` (`Frontier1296/Cross.lean`) gives the exact change in logical tile loads when joining checkpoint intervals. These imports are study modules.
+
+For large replay proofs, `Mega8` (`MEGA8.md`) extends a proved endpoint from 4,194,304 to 8,388,608 moves across five changes of frame. Import `Repack` (`REPACK.md`) to split either the equality of two decoded boards or a support count into row intervals. `Repack.joinEq` and `Repack.joinCount` require adjacent intervals. `Mega8.support_count` (`Mega8.lean`) joins 16 such counts. If you share tile values across modules, the incremental benchmark (`INCREMENTAL.md`) shows how to measure which imports and rebuilds an edit affects.
 
 The normal package declares its own scoped types. A theorem about an original `TurmiteLean.Highways.State` cannot simply be applied to a separate `TurmiteInterop.State`. Use the [original-source build](Verification.md#original-source-build) when type identity matters. For a different upstream revision, first check the rule phase, heading convention, write time and definition of highway. Keep a new adapter separate and give it an explicit revision and a client theorem.

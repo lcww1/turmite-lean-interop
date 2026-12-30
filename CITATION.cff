@@ -2,14 +2,13 @@ cff-version: 1.2.0
 message: "Please cite this software and name the Lean declaration and revision you used. See NOTICE.md for the original sources."
 title: "TurmiteLean Interop"
 type: software
-version: "0.1.0"
-date-released: "2026-12-29"
+version: "0.2.0"
 authors:
   - family-names: Welsh
     given-names: Liam
     website: "https://github.com/lcww1"
 repository-code: "https://github.com/lcww1/turmite-lean-interop"
-url: "https://github.com/lcww1/turmite-lean-interop/tree/v0.1.0"
+url: "https://github.com/lcww1/turmite-lean-interop/tree/v0.2.0"
 license: MIT
 abstract: >-
   A Lean 4 library transferring runs, translating periods, least periods

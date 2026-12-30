@@ -1,0 +1,40 @@
+name = "OnsetExamples"
+defaultTargets = ["Onsets"]
+
+[[lean_lib]]
+name = "Onsets"
+
+[[require]]
+name = "PowerTransfer"
+path = "../diagonal-highways/proofs"
+
+[[require]]
+name = "TurmiteLeanInterop"
+path = "../.."
+
+[[lean_lib]]
+name = "Cohort"
+
+[[lean_lib]]
+name = "Corner"
+
+[[lean_lib]]
+name = "Eleven"
+
+[[lean_lib]]
+name = "Frontier"
+
+[[lean_lib]]
+name = "Pair259"
+
+[[lean_lib]]
+name = "PairAll"
+
+[[lean_lib]]
+name = "Thirteen"
+
+[[lean_lib]]
+name = "Twelve"
+
+[[lean_lib]]
+name = "TwelveAll"

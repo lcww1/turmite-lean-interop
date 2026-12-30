@@ -9,15 +9,23 @@ Suppose you have proved that an ant's positions eventually repeat every 104 move
 
 The package has no Mathlib or other Lake dependencies. It uses scoped versions of the [TurmiteLean and Steady models](NOTICE.md). If you work directly with the original Lean 4.36 declarations, use the [original-source build](docs/Verification.md#original-source-build).
 
+[Choose a theorem and try both downstream examples](docs/Reuse.md) · [Migration from the combined research tree](docs/Reuse.md#migrating-from-the-combined-research-tree)
+
 ## Research on positional and observational highways
 
 [**Which positional highways determine their observations?**](studies/primitive-highways/Note.md) · [LLR proofs](studies/primitive-highways/) · [General theorem](TurmiteInterop/Classification.lean) · [Reuse guide](docs/Classification.md)
 
-For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. Larger least lags and loss of periodicity require infinite paint. The [Atlas study](studies/primitive-highways/survey/) finds flexibility for 1,760 of 1,793 trace keys cited by primitive spellings in this collection. Browse [all 4,880 results](studies/primitive-highways/survey/results.csv) and the [review and attribution record](studies/primitive-highways/REVIEW.md). These additions use the current checkout and are outside the v0.1.0 release.
+For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. Larger least lags and loss of periodicity require infinite paint. The [Atlas study](studies/primitive-highways/survey/) finds flexibility for 1,760 of 1,793 trace keys cited by primitive spellings in this collection. Browse [all 4,880 results](studies/primitive-highways/survey/results.csv) and the [review and attribution record](studies/primitive-highways/REVIEW.md).
 
 [**One ant path, every multiple of 18**](studies/diagonal-highways/) · [Read the PDF](studies/diagonal-highways/Highways.pdf) · [Review the Lean proofs](studies/diagonal-highways/proofs/PowerTransfer/Coding.lean)
 
 For `LLRLLR`, one marked square can delay repetition of the observed colours arbitrarily while the path stays fixed. With infinitely many marks on one diagonal, the same path can have any positive multiple of 18 as its least observed lag, or no observed highway at all. The [study](studies/diagonal-highways/) uses the released library and shows exactly where finite initial paint matters.
+
+## New in v0.2.0
+
+[Visit counts](docs/VisitCount.md) group departures modulo the **full displacement**. [Least translation](docs/LeastTranslation.md) checks a proposed positional period. The [onset examples](studies/onsets/) prove that the first repeating positions, poses, reads and rectangular certificates can occur at different times.
+
+The main import provides the bridge, speed theorem, classification and visit counts. Import [replay modules](docs/Guide.md) individually when needed. The separate [turmite-atlas-proofs](https://github.com/lcww1/turmite-atlas-proofs) project holds bulk certificates, benchmark data and long blank walks. Neither a consumer nor the onset study needs that checkout.
 
 ## Import from another project
 
@@ -27,7 +35,7 @@ Use `leanprover/lean4:v4.37.1` in `lean-toolchain`. Add this block to your `lake
 [[require]]
 name = "TurmiteLeanInterop"
 git = "https://github.com/lcww1/turmite-lean-interop.git"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
 Save the following as `Check.lean` and run `lake lean Check.lean`. The proof uses your positional theorem `h` as its only dynamical input.
@@ -69,7 +77,7 @@ See the [API and proof guide](docs/Guide.md) for the coordinate convention, prec
 With elan and the pinned toolchain installed, a normal build needs only Lake.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/lcww1/turmite-lean-interop.git
+git clone --depth 1 --branch v0.2.0 https://github.com/lcww1/turmite-lean-interop.git
 cd turmite-lean-interop
 lake build
 python3 scripts/verify.py
@@ -81,7 +89,7 @@ The [verification guide](docs/Verification.md) covers clean Linux Comparator run
 
 ## Cite and contribute
 
-Liam Welsh. *TurmiteLean Interop*, [version 0.1.0](https://github.com/lcww1/turmite-lean-interop/tree/v0.1.0), 2026. [CITATION.cff](CITATION.cff) · [BibTeX](CITATION.bib)
+Liam Welsh. *TurmiteLean Interop*, [version 0.2.0](https://github.com/lcww1/turmite-lean-interop/tree/v0.2.0), 2026. [CITATION.cff](CITATION.cff) · [BibTeX](CITATION.bib)
 
 Include the declaration name and resolved commit from your Lake manifest in reproducible work. Please credit the [underlying sources](NOTICE.md) for any results you use. OpenAI Codex developed the comparison and packaging under Welsh's direction.
 

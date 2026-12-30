@@ -1,6 +1,6 @@
 module
 
-public import TurmiteInterop.Seeds
+public import TurmiteInterop
 
 /-! This file also builds in a separate Lake project depending only on the library. -/
 @[expose] public section
@@ -22,5 +22,9 @@ theorem transfer {p : Nat} {v : Cell} (hp : 0 < p) (hv : v ≠ (0,0))
 theorem back {p : Nat} (h : LeastLag (ObsPeriod (machine rl 1) (encode start 1)) p) :
     LeastLag (PosPeriod rl start) p :=
   (least_period_iff rfl valid_seed painted_seed p).mpr h
+
+#check TurmiteInterop.Itinerary.classify
+#check TurmiteInterop.Itinerary.Plan.visit_count
+#check TurmiteInterop.Itinerary.Grouped.sound
 
 end Client
