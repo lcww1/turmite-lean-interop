@@ -80,7 +80,7 @@ set_option maxHeartbeats 6400000
 
 def ink (n : Nat) : Cell := (-1-(n:Int),-2)
 def seeded (n : Nat) := runFrom band.word (paint (ink n) blank)
-def axis : Diagonal := ⟨false,false,1,-2,1,0⟩
+def axis : Diagonal := ⟨false,false,1,-2,1,0,false⟩
 
 theorem zone (t : Nat) (ht : 39 ≤ t) :
     axis.Q (track t).cell ∧ ¬ axis.idle (track t).cell := by

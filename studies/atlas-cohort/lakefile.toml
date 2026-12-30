@@ -209,3 +209,24 @@ name = "Control56"
 
 [[lean_lib]]
 name = "Sample128"
+
+[[lean_lib]]
+name = "Short25"
+
+[[lean_lib]]
+name = "GainOnly"
+
+[[lean_lib]]
+name = "Mega64"
+
+[[lean_lib]]
+name = "Control64"
+
+[[lean_lib]]
+name = "GapWalk"
+
+[[lean_lib]]
+name = "GapReturn60"
+
+[[lean_lib]]
+name = "Sample154"

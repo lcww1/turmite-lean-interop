@@ -24,8 +24,9 @@ def Free (b : Band) (i : Nat) := ∀ e ∈ b.failed, i < e.1 ∨ e.2 ≤ i
 
 /-- If the multiplier is fixed, use the exact floor test. Otherwise one
 mark in the initial box obstructs every larger box. A mark below the low
-edge, or strictly right of the first box and below every later one,
-cannot obstruct any multiplier in the range. -/
+edge or strictly right of the first box and below every later one
+cannot obstruct any multiplier in the range. Nor can a mark beyond
+the extreme diagonal of the widest box. Translation preserves X - Y. -/
 def test (b : Band) (a : Diagonal) (M : List Cell) (B : Panel) (k : Nat) (ok : Bool) :=
   if b.lo = b.hi then a.passes M B k b.lo == ok
   else
@@ -33,7 +34,8 @@ def test (b : Band) (a : Diagonal) (M : List Cell) (B : Panel) (k : Nat) (ok : B
     let L := a.low B + k*a.u
     if ok then
       M.all fun z => decide (a.Y z < L ∨ (b.hi ≠ 0 ∧
-        H + ((b.hi-1 : Nat) : Int)*a.u < a.X z ∧ a.Y z < L + b.lo*a.u))
+        (H + ((b.hi-1 : Nat) : Int)*a.u < a.X z ∧ a.Y z < L + b.lo*a.u ∨
+         H + ((b.hi-1 : Nat) : Int)*a.u - L < a.X z - a.Y z)))
     else
       M.any fun z => decide (a.X z ≤ H + ((b.lo-1 : Nat) : Int)*a.u ∧ L ≤ a.Y z)
 
@@ -62,12 +64,14 @@ theorem test_sound {B : Panel} {ok : Bool} (pos : 0 < a.u) (hm : 0 < m)
   have step := Int.mul_le_mul_of_nonneg_right (show (b.lo : Int) ≤ (m : Int) by omega) nn
   have pos' := Int.mul_nonneg (Int.natCast_nonneg m) nn
   have := Int.mul_nonneg (Int.natCast_nonneg j) pos'
-  obtain small | ⟨finite,right,low⟩ := check _ mem
+  obtain small | ⟨finite,away⟩ := check _ mem
   · omega
+  have upper := Int.mul_le_mul_of_nonneg_right
+    (show ((m-1 : Nat) : Int) ≤ ((b.hi-1 : Nat) : Int) by omega) nn
+  obtain ⟨right,low⟩ | diagonal := away
+  case inr => omega
   cases j with
   | zero =>
-    have := Int.mul_le_mul_of_nonneg_right
-      (show ((m-1 : Nat) : Int) ≤ ((b.hi-1 : Nat) : Int) by omega) nn
     simp only [Int.natCast_zero,Int.zero_mul,Int.add_zero] at x
     omega
   | succ j =>

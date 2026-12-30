@@ -196,6 +196,18 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### Nine gaps, 154 paths and the 67,108,864-move control
+
+The first command builds the [complete gap classification](../studies/atlas-cohort/RETURN60.md) separately. It checks the entire import closure in a new kernel environment. The finite cross-check compares 200 independent lag fields. The next commands add the short cohort, the separate rigid word, the joint sample and the gain-only experiment.
+
+```sh
+python3 -B verify_return60.py --fresh --numerical
+python3 -B verify_short25.py --pilot
+python3 -B verify_short25.py --combined
+python3 -B verify_return60.py --combined
+python3 -B verify_gain_only.py
+```
+
 The [terminal comparison](../studies/atlas-cohort/MEGA56.md) uses a supplied late state. The full control needs all prior prefixes. The cumulative ledger also requires every earlier frontier batch. Allow substantial time and disk space for a clean build. Use new output paths. The aggregate is a checked crosswalk of the Lean exports with the survey.
 
 ```sh
@@ -204,14 +216,17 @@ python3 -B benchmark_mega48.py
 python3 -B verify_control48.py
 python3 -B verify_mega56.py
 python3 -B verify_control56.py
+python3 -B verify_mega64.py
+python3 -B verify_control64.py
 python3 -B progress.py /new/path/progress.csv --tracker /new/path/tracker
 python3 -B plan_short.py /new/path/progress.csv
 python3 -B plan_next.py /new/path/progress.csv | cmp - next-43.csv
 python3 -B plan_after38.py /new/path/progress.csv | cmp - next-30.csv
 python3 -B plan_after26.py /new/path/progress.csv | cmp - next-26.csv
+python3 -B plan_after25.py /new/path/progress.csv | cmp - next-31.csv
 ```
 
-Open `Atlas-progress-58720256.html` beside `paths128.html`. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
+Open `Atlas-progress-67108864.html`, `paths154.html` or `return60.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
 
 ## Independent statement comparison
 

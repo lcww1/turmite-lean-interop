@@ -1,0 +1,2 @@
+rule,trace,primitive,period,dx,dy,min_visits,alternative,outcome,clock,position,pose,rectangle,delay,box_runs,run_bound
+LLLLRLLLRRLRRLLR,LLLLRLLLRRLRRLLR,1,212,2,-2,4,,rigid,68551,68550,68551,68553,2,8,9

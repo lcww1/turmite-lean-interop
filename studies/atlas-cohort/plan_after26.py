@@ -11,6 +11,10 @@ from verify_frontier import HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    # Restore the previous roster after the new blank proofs enter the ledger.
+    for r in rows:
+        if r['study'] in ('Short 25','Rigid 25','Gap return'):
+            r['blank_status'] = 'survey only'
     if (len({r['rule'] for r in rows})!=4880 or
             Counter(r['blank_status'] for r in rows)!={
                 'survey only':676,'conditional on entrance':886,'proved from blank':3318}):

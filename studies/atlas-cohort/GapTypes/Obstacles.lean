@@ -13,7 +13,7 @@ attribute [local irreducible] orbit
 
 namespace Seven
 
-def axis : Diagonal := ⟨false,true,2,38,473,-428⟩
+def axis : Diagonal := ⟨false,true,2,38,473,-428,false⟩
 def marks : List Cell := [
   (-50,474),(-51,475),(-56,476),(-57,477),(-60,486),(-64,488),
   (-65,489),(-68,490),(-71,491)]
@@ -39,7 +39,7 @@ end Seven
 
 namespace Four
 
-def axis : Diagonal := ⟨true,false,3,-89,281,-364⟩
+def axis : Diagonal := ⟨true,false,3,-89,281,-364,false⟩
 def marks : List Cell := [
   (-75,-283),(-74,-284),(-69,-285),(-68,-290),(-65,-291),(-61,-293),
   (-54,-296),(-47,-297),(-46,-300),(-44,-302),(-41,-305),(-37,-307),
@@ -67,7 +67,7 @@ end Four
 
 namespace Unequal
 
-def axis : Diagonal := ⟨false,false,6,46,251,-193⟩
+def axis : Diagonal := ⟨false,false,6,46,251,-193,false⟩
 def marks : List Cell := [
   (-64,-251),(-65,-254),(-66,-255),(-72,-257),(-77,-258),(-84,-259),
   (-86,-267),(-88,-269),(-91,-270),(-95,-274),(-96,-275),(-102,-281),

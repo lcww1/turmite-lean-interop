@@ -49,6 +49,38 @@ jobs:
         working-directory: studies/primitive-highways
         run: python3 -B verify.py
 
+  returns:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify all gap returns on blank LLLLLLRRLRRR
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_return60.py --fresh --numerical
+          python3 -B return60_view.py --output "$RUNNER_TEMP/return60.html"
+      - name: Check the first ten and all 25 short proofs with the rigid control
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short25.py --pilot
+          python3 -B verify_short25.py
+      - name: Check the isolated gain and its remaining entrance hypothesis
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_only.py
+
   geometry:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -79,6 +111,12 @@ jobs:
           python3 -B verify_wrap_cases.py
           python3 -B verify_short26.py --combined
           python3 -B explore_more.py --output "$RUNNER_TEMP/paths128.html"
+      - name: Check the expanded short cohort and the three targeted examples
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short25.py --combined
+          python3 -B verify_return60.py --combined
+          python3 -B explore_returns.py --output "$RUNNER_TEMP/paths154.html"
       - name: Verify the schedules on blank and the late entrance comparison
         working-directory: studies/atlas-cohort
         run: |
@@ -263,6 +301,11 @@ jobs:
         run: |
           python3 -B verify_mega56.py
           python3 -B verify_control56.py
+      - name: Verify the 67108864-move continuation, common frame and schedule
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega64.py
+          python3 -B verify_control64.py
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
@@ -270,3 +313,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_next.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-43.csv
           python3 -B studies/atlas-cohort/plan_after38.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-30.csv
           python3 -B studies/atlas-cohort/plan_after26.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-26.csv
+          python3 -B studies/atlas-cohort/plan_after25.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-31.csv
