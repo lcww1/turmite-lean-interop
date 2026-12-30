@@ -94,33 +94,17 @@ def check (b : Band) (a : Diagonal) (M : List Cell) (plan : List Profile)
       (M.all fun z => decide (a.Y z < a.low g.box + K*a.u)) &&
       (List.range K).all fun k => b.block a M p wait k g)
 
-theorem sound (s : a.Solver w T wait p M plan) (hm : 0 < m)
-    (inRange : b.Includes m) (proof : b.check a M plan p wait K = true) (i : Nat) :
-    Good w (T+i) (p*m) (scale a.d m) ↔ b.Free i := by
+/-- The arithmetic check belongs to a single side. It needs only the
+current profile and its residue, so two sides can share the same plan. -/
+theorem on_profile (pos : 0 < a.u) (hm : 0 < m)
+    (inRange : b.Includes m) (proof : b.check a M plan p wait K = true)
+    (inPlan : g ∈ plan) (past : wait ≤ i)
+    (le : k*p+g.lo ≤ i) (lt : i < k*p+g.stop) :
+    a.passes M g.box k m = true ↔ b.Free i := by
   simp only [check,Bool.and_eq_true,List.all_eq_true,List.any_eq_true,
     List.mem_range,decide_eq_true_eq] at proof
-  obtain ⟨⟨⟨lo,⟨e,mem,zero,late⟩⟩,bound⟩,blocks⟩ := proof
-  by_cases early : i < wait
-  · refine iff_of_false ?_ (fun h => ?_)
-    · intro yes
-      have := s.early _ ⟨_,_,yes⟩
-      omega
-    · have := h _ mem
-      omega
-  have hp := s.phase.positive
-  let k := i/p
-  let r := i%p
-  obtain ⟨g,inPlan,left,right⟩ := s.cover _ (Nat.mod_lt i hp)
+  obtain ⟨⟨⟨lo,_⟩,bound⟩,blocks⟩ := proof
   obtain ⟨high,all⟩ := blocks _ inPlan
-  have div : r+p*k = i := Nat.mod_add_div _ _
-  have eq : T+r+p*k = T+i := by omega
-  have exactTest : Good w (T+i) (p*m) (scale a.d m) ↔ a.passes M g.box k m = true := by
-    rw [← eq]
-    exact s.tail.passes_iff s.boundary (by omega) hm (s.hulls g inPlan _ left right)
-  rw [exactTest]
-  have lt : i < k*p+g.stop := by rw [Nat.mul_comm k]; omega
-  have le : k*p+g.lo ≤ i := by rw [Nat.mul_comm k]; omega
-  have pos := s.tail.pos
   by_cases large : K ≤ k
   · refine iff_of_true ?_ ?_
     · simp only [passes,Bool.not_eq_true',← Bool.not_eq_true,List.any_eq_true,reaches_iff pos hm]
@@ -137,7 +121,7 @@ theorem sound (s : a.Solver w T wait p M plan) (hm : 0 < m)
   have blockOK := all k (by omega)
   simp only [block,Bool.or_eq_true,Bool.and_eq_true,List.all_eq_true,List.any_eq_true,
     decide_eq_true_eq] at blockOK
-  rcases blockOK with (past | ⟨free,ok⟩) | ⟨⟨f,hf,a1,a2⟩,bad⟩
+  rcases blockOK with (earlier | ⟨free,ok⟩) | ⟨⟨f,hf,a1,a2⟩,bad⟩
   · omega
   · refine iff_of_true (test_sound pos hm lo inRange ok) ?_
     intro f hf
@@ -145,6 +129,34 @@ theorem sound (s : a.Solver w T wait p M plan) (hm : 0 < m)
     omega
   rw [test_sound pos hm lo inRange bad]
   exact iff_of_false (by decide) (fun h => by have := h _ hf; omega)
+
+theorem sound (s : a.Solver w T wait p M plan) (hm : 0 < m)
+    (inRange : b.Includes m) (proof : b.check a M plan p wait K = true) (i : Nat) :
+    Good w (T+i) (p*m) (scale a.d m) ↔ b.Free i := by
+  have origin := proof
+  simp only [check,Bool.and_eq_true,List.all_eq_true,List.any_eq_true,
+    List.mem_range,decide_eq_true_eq] at proof
+  obtain ⟨⟨⟨lo,⟨e,mem,zero,late⟩⟩,bound⟩,blocks⟩ := proof
+  by_cases early : i < wait
+  · refine iff_of_false ?_ (fun h => ?_)
+    · intro yes
+      have := s.early _ ⟨_,_,yes⟩
+      omega
+    · have := h _ mem
+      omega
+  have hp := s.phase.positive
+  let k := i/p
+  let r := i%p
+  obtain ⟨g,inPlan,left,right⟩ := s.cover _ (Nat.mod_lt i hp)
+  have div : r+p*k = i := Nat.mod_add_div _ _
+  have eq : T+r+p*k = T+i := by omega
+  have exactTest : Good w (T+i) (p*m) (scale a.d m) ↔ a.passes M g.box k m = true := by
+    rw [← eq]
+    exact s.tail.passes_iff s.boundary (by omega) hm (s.hulls g inPlan _ left right)
+  rw [exactTest]
+  have lt : i < k*p+g.stop := by rw [Nat.mul_comm k]; omega
+  have le : k*p+g.lo ≤ i := by rw [Nat.mul_comm k]; omega
+  exact on_profile s.tail.pos hm inRange origin inPlan (by omega) le lt
 
 end Band
 

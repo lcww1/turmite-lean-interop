@@ -1,0 +1,7 @@
+first_multiplier,last_multiplier,failed_from,failed_until
+1,2,0,49
+3,3,0,49
+3,3,161,185
+4,4,0,185
+4,4,297,321
+5,,0,321

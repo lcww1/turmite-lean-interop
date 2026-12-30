@@ -72,6 +72,8 @@ def ledger():
         (3,'Frontier through 12396','Frontier12396Export.lean',[]),
         (3,'Frontier through 24504','Frontier24504Export.lean',[]),
         (3,'Frontier through 35252','Frontier35252Export.lean',[]),
+        (4,'Short 18','Short18Export.lean',[]),
+        (4,'Rigid 18','Rigid18Export.lean',[]),
         (4,'Short 16','Short16Export.lean',[]),
         (4,'Rigid 16','Rigid16Export.lean',[]),
         (4,'Short 30','Short30Export.lean',[]),
@@ -106,7 +108,7 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('Schedule80Export.lean')
+    schedule = lean_rows('Schedule88Export.lean')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
                if study == 'Short frontier' or study.startswith('Frontier through ')}
@@ -126,7 +128,7 @@ def ledger():
         prefix = prefixes.get(w, '')
         rows.append(dict(r,priority=priority,study=label,blank_status=status,
                          numerical_entry='matched' if label and priority==3 else '',
-                         segmented_clock=clock if label in ('Short 62','Short 38','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','LR powers','Segmented replay') else '',
+                         segmented_clock=clock if label in ('Short 62','Short 38','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','LR powers','Segmented replay') else '',
                          family_clock=clock if label=='Single right family' else '',
                          entrance_clock=clock if priority==3 else '',
                          checked_prefix=prefix,
@@ -135,15 +137,15 @@ def ledger():
         (2,'proved from blank','flexible'): 3171,
         (3,'conditional on entrance','flexible'): 867,
         (3,'conditional on entrance','rigid'): 19,
-        (4,'proved from blank','flexible'): 216,
-        (4,'proved from blank','rigid'): 6,
-        (4,'survey only','flexible'): 593,
-        (4,'survey only','rigid'): 8,
+        (4,'proved from blank','flexible'): 234,
+        (4,'proved from blank','rigid'): 7,
+        (4,'survey only','flexible'): 575,
+        (4,'survey only','rigid'): 7,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 112585263 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1675211619350):
+    if (sum(prefixes.values()) != 120973871 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1675203230742):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -153,7 +155,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
     parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 2 and previous batches')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Control80','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Control88','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')

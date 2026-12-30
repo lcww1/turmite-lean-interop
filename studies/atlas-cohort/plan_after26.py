@@ -13,7 +13,7 @@ def select(path):
         rows = list(csv.DictReader(f))
     # Restore the previous roster after the new blank proofs enter the ledger.
     for r in rows:
-        if r['study'] in ('Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16'):
+        if r['study'] in ('Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18'):
             r['blank_status'] = 'survey only'
     if (len({r['rule'] for r in rows})!=4880 or
             Counter(r['blank_status'] for r in rows)!={

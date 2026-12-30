@@ -196,6 +196,21 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### Opposite corners and site intervals
+
+Run these from `studies/atlas-cohort`. The first command replays the proofs, exports, altered examples and numerical reconstruction of all 762 surveyed gaps. The site theorem by itself requires only `lake build LastFailure.Intervals`.
+
+```sh
+python3 -B verify_opposite.py --fresh --numerical
+python3 -B opposite_view.py --output opposite.html --sites site-runs.html
+python3 -B verify_short18.py --pilot
+python3 -B verify_short18.py --combined
+python3 -B explore_opposite.py --output paths218.html
+python3 -B verify_gain_sixteen.py
+```
+
+See the [evidence and credit](../studies/atlas-cohort/REVIEW92274688.md) for the distinction between the two proofs from blank and the conditional switch. The gain-only prefix and the control each need an additional bridge.
+
 ### Three interruptions and remote marks
 
 From `studies/atlas-cohort`, the [column classification](../studies/atlas-cohort/GAP726.md) checks the blank path, including every translated copy and two duplicate-free counts. The [terminal fragment](../studies/atlas-cohort/RETURN92.md) checks the last 1,387 moves from a supplied state. Reaching that state from blank is still open.
@@ -250,6 +265,8 @@ python3 -B verify_mega72.py
 python3 -B verify_control72.py
 python3 -B verify_mega80.py
 python3 -B verify_control80.py
+python3 -B verify_mega88.py
+python3 -B verify_control88.py
 python3 -B progress.py /new/path/progress.csv --tracker /new/path/tracker
 python3 -B plan_short.py /new/path/progress.csv
 python3 -B plan_next.py /new/path/progress.csv | cmp - next-43.csv
@@ -258,9 +275,10 @@ python3 -B plan_after26.py /new/path/progress.csv | cmp - next-26.csv
 python3 -B plan_after25.py /new/path/progress.csv | cmp - next-31.csv
 python3 -B plan_after30.py /new/path/progress.csv | cmp - next-17.csv
 python3 -B plan_after16.py /new/path/progress.csv | cmp - next-19.csv
+python3 -B plan_after18.py /new/path/progress.csv | cmp - next-20.csv
 ```
 
-Open `Atlas-progress-83886080.html`, `paths200.html` or `gap726.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
+Open `Atlas-progress-92274688.html`, `paths218.html`, `opposite.html` or `site-runs.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
 
 ## Independent statement comparison
 

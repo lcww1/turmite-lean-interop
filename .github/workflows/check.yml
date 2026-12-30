@@ -49,6 +49,58 @@ jobs:
         working-directory: studies/primitive-highways
         run: python3 -B verify.py
 
+  opposite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check opposite corners, the single-site theorem and 762 numerical gaps
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_opposite.py --fresh --numerical
+          python3 -B opposite_view.py --output "$RUNNER_TEMP/opposite.html" --sites "$RUNNER_TEMP/site-runs.html"
+      - name: Verify nine pilots, all 218 paths and the rigid control
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short18.py --pilot
+          python3 -B verify_short18.py --combined
+          python3 -B explore_opposite.py --output "$RUNNER_TEMP/paths218.html"
+
+  gain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the one-cell condition, both seeds and the 16777216-move prefix
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_sixteen.py
+
   columns:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -384,6 +436,11 @@ jobs:
         run: |
           python3 -B verify_mega80.py
           python3 -B verify_control80.py
+      - name: Verify the 92274688-move control, terminal window and schedule
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega88.py
+          python3 -B verify_control88.py
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
@@ -394,3 +451,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after25.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-31.csv
           python3 -B studies/atlas-cohort/plan_after30.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-17.csv
           python3 -B studies/atlas-cohort/plan_after16.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-19.csv
+          python3 -B studies/atlas-cohort/plan_after18.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-20.csv

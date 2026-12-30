@@ -11,6 +11,8 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Opposite corners**](studies/atlas-cohort/RESULTS-92274688.md) · [Why sites return](studies/atlas-cohort/OPPOSITE.md) · [Reusable site theorem](studies/atlas-cohort/LastFailure/Intervals.lean) · [218 paths](studies/atlas-cohort/SHORT18.md) · [One-cell test](studies/atlas-cohort/GAIN-SIXTEEN.md) · [Proof and credit](studies/atlas-cohort/REVIEW92274688.md)
+
 [**Three gaps, one recovery phase**](studies/atlas-cohort/RESULTS-83886080.md) · [Exact columns](studies/atlas-cohort/GAP726.md) · [Reusable copy lemma](studies/atlas-cohort/GapTypes/Blocker.lean) · [What readings hide](studies/atlas-cohort/SHORT16.md) · [Remote marks](studies/atlas-cohort/RETURN92.md) · [Evidence and credit](studies/atlas-cohort/REVIEW83886080.md)
 
 [**Two interruptions, one last mark**](studies/atlas-cohort/RESULTS-75497472.md) · [Marked corners](studies/atlas-cohort/MARKED196.md) · [General edge laws](studies/atlas-cohort/GapTypes/Slide.lean) · [Same future readings](studies/atlas-cohort/SHORT30.md) · [Conditional return after 92](studies/atlas-cohort/RETURN92.md) · [Checks and credit](studies/atlas-cohort/REVIEW75497472.md)
@@ -36,7 +38,7 @@ On blank `LLRL`, two intervals of **152 failures** interrupt the successful star
 
 Two primitive rules agree on their first 124 turns. One waits **21 moves** from full observation agreement to a successful rectangle. The other waits **zero**. [Lag reduction](studies/atlas-cohort/Corner/Reduction.lean) rules out an earlier success by taking a multiple. In [LLR](studies/atlas-cohort/FinalR/LLR.lean), rectangles actually stop working at 52 and resume at 56. [Every translating observation tail from blank](studies/atlas-cohort/Corner/Permanent.lean) eventually admits rectangles for all multiples simultaneously.
 
-Of 4,880 Atlas spellings, [**3,393 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). All [886 frontier paths through lag 35,252](studies/atlas-cohort/FRONTIER35252.md) have conditional proofs and matching numerical entrances. For the remaining 601 the visit classifications are survey predictions. The [long control](studies/atlas-cohort/MEGA80.md) now covers 83,886,080 moves. The separately checked entrance still needs a connecting proof. The library’s [ReplayCut](TurmiteInterop/ReplayCut.lean) can stop a verified segment at any intervening clock.
+Of 4,880 Atlas spellings, [**3,412 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). All [886 frontier paths through lag 35,252](studies/atlas-cohort/FRONTIER35252.md) have conditional proofs and matching numerical entrances. For the remaining 582 the visit classifications are survey predictions. The [long control](studies/atlas-cohort/MEGA88.md) now covers 92,274,688 moves. The separately checked entrance still needs a connecting proof. The library’s [ReplayCut](TurmiteInterop/ReplayCut.lean) can stop a verified segment at any intervening clock.
 
 [**One right turn, every length from four**](studies/atlas-cohort/SINGLE-RIGHT.md) · [Lean statements](studies/atlas-cohort/SingleRight.lean) · [Interactive comparison](studies/atlas-cohort/single-right.html) · [Atlas through lag 6,668](studies/atlas-cohort/FRONTIER6668.md) · [Review](studies/atlas-cohort/REVIEW6668.md)
 

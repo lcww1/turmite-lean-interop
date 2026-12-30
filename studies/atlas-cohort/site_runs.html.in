@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where a mark returns · TurmiteLean</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ef;color:#163436;font:16px/1.5 system-ui,sans-serif;--teal:#05695b;--line:#b5cac3;--rust:#a34518}
+main{max-width:1020px;padding:28px 26px 48px;margin:auto}header,footer,.flex,.choices,.legend{display:flex;align-items:center;justify-content:space-between;gap:9px 14px;flex-wrap:wrap}
+header,footer{font-size:14px}header{border-bottom:2px solid;padding-bottom:12px}footer{border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--teal);text-underline-offset:3px}h1,h2{font:normal 44px/1.12 Georgia,serif;margin:20px 0 9px;letter-spacing:-.02em}h2{font-size:27px;margin:0}
+p{max-width:83ch;margin:9px 0 17px}small,.label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:750}
+.choices{justify-content:flex-start;gap:7px}button,select{border:1px solid #96aea8;font:600 14px system-ui;color:inherit;border-radius:6px;background:#fff;padding:10px 12px;cursor:pointer}
+select{width:100%;margin-top:5px;font:15px ui-monospace,monospace;min-height:42px}button[aria-pressed=true]{background:var(--teal);color:white}
+:focus-visible{outline:3px solid #ca701e;outline-offset:3px}
+.pick{display:grid;grid-template-columns:1.14fr 1fr 1.62fr;gap:14px;margin:18px 0}
+article{padding:19px 23px;border:1px solid var(--line);border-radius:10px;background:#fffefa;font-variant-numeric:tabular-nums}
+#where{font-size:16px;font-weight:600}.legend{justify-content:flex-start;font-size:13px;margin:17px 0 9px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;background:#b9dfd4;margin-right:4px;vertical-align:-1px}.legend i.ink{background:var(--rust)}
+.chart{border-bottom:1px solid var(--line);padding:6px 0 14px}
+.line{display:grid;grid-template-columns:86px 1fr 92px;gap:10px;align-items:center;font-size:14px;text-align:center}
+.line+ .line{margin-top:10px}.track{height:27px;position:relative;background:#edf0eb;border-radius:4px;overflow:hidden}
+.track span{position:absolute;height:100%;background:#b9dfd4;top:0}.track .hit{height:13px;top:7px;background:var(--rust);border-radius:3px;min-width:2px}
+.labelled{font-weight:650;color:var(--rust)}#result{margin:17px 0 9px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;border-bottom:1px solid #d8e0db;padding:7px 6px}
+td:first-child,th:first-child{text-align:left}
+.table{overflow-x:auto}#scope{font-size:14px;padding:11px 15px;background:#ecf2eb;border-left:3px solid var(--teal);margin:16px 0}
+.guide{font-size:15px;margin:19px 0}
+@media(max-width:700px){main{padding:19px 15px}h1{font-size:34px}.pick{grid-template-columns:1fr 1fr;gap:7px}.pick label:last-child{grid-column:1/-1}select{padding:7px;font-size:13px}
+.pick label:first-child{grid-column:1/-1}.pick label:nth-child(2){grid-column:1/-1}article{padding:14px 12px}.line{grid-template-columns:56px 1fr 58px;font-size:12px;gap:6px}th,td{font-size:12px;white-space:nowrap;padding:6px 3px}}
+</style></head>
+<body><main>
+<header><span class="label">TurmiteLean &nbsp; / &nbsp; Site intervals</span><a href="opposite.html">Compare opposite corners ↗</a></header>
+<h1>One site, one interval per cycle</h1>
+<p>Start at a passing rectangle. If a cell later disagrees, the same two digits recur at the same offsets, one lag apart. The copy number decreases by one each time, ending at zero.</p>
+<div class="choices" id="examples" aria-label="Featured sites"></div>
+<div class="pick">
+<label><span class="label">Rule</span><select id="word"></select></label>
+<label><span class="label">Lag in moves</span><select id="lag"></select></label>
+<label><span class="label">Cell · digits · cycles</span><select id="site"></select></label>
+</div>
+<article><div class="flex"><h2 id="who"></h2><div id="where"></div></div>
+<p id="from"></p>
+<div class="legend"><div><i></i>Any cell disagrees</div><div><i class="ink"></i>Selected cell disagrees</div></div>
+<div class="chart" id="chart"></div>
+<p id="result" aria-live="polite"></p>
+<div class="table"><table><thead><tr><th>Cycle</th><th>First start</th><th>Last start</th><th>Copy</th></tr></thead><tbody id="windows"></tbody></table></div>
+<div id="scope"></div>
+</article>
+<p class="guide">All 29,262 records are numerical survey data, counted separately by rule and lag. Lean proves the interval law for any passing start. Each bar represents one lag of starts. The original tight box is copy zero. Start times include both endpoints.</p>
+<footer><a href="opposite-runs.csv">Download site records</a><a href="opposite-scan.csv">Download 762 gaps</a><a href="gap-scan.csv">Read clock and period data</a></footer>
+</main>
+<script>
+const groups=@@GROUPS@@;
+const $=id=>document.getElementById(id),num=x=>x.toLocaleString('en-GB').replace('-','−'),point=(x,y)=>'('+num(x)+', '+num(y)+')';
+const words=[...new Set(groups.map(g=>g.w))].sort();
+let current;
+const demos=[['Two cycles · LLRL','LLRL',1,-33,54],['Blank facing ink','LLRL',1,-37,50],['Seven cycles','LLLLRLLRRLLL',1,-60,485],['Missed by corners','LLRL',2,-26,58],['Two marked cells','LRLRRLRRLRRLRLL',6,-70,44],['Northeast','LLLLLRRRLLL',3,-30,14],['Southwest','LLRLRRLLLLLLRL',15,-42,66]];
+function options(id,values){
+ $(id).replaceChildren(...values.map((s,i)=>new Option(s,i)));
+}
+function rule(w,m,x,y){
+ $('word').value=words.indexOf(w);
+ const choices=groups.filter(g=>g.w===w);
+ options('lag',choices.map(g=>g.m+' × '+(g.q/g.m)+' = '+num(g.q)));
+ lag(choices.find(g=>g.m===m)||choices[0],x,y);
+}
+function lag(g,x,y){
+ current=g;
+ $('lag').value=groups.filter(c=>c.w===g.w).indexOf(g);
+ options('site',g.sites.map(([a,b,l,r,i,u,j])=>point(a,b)+' · '+l+' → '+r+' · '+(j+1)));
+ show(Math.max(0,g.sites.findIndex(s=>s[0]===x&&s[1]===y)));
+}
+function show(index){
+ $('site').value=index;
+ const g=current,[x,y,l,r,lo,stop,j]=g.sites[index],A=g.t+g.first;
+ [...$('examples').children].forEach((btn,i)=>{const [,w,m,a,b]=demos[i];btn.setAttribute('aria-pressed',g.w===w&&g.m===m&&x===a&&y===b)});
+ $('who').textContent='Digit '+l+' → '+r;
+ $('where').textContent=point(x,y)+' → '+point(x+g.dx,y+g.dy);
+ $('from').textContent='First pass '+num(A)+' · lag '+num(g.q)+' moves · '+num(g.sites.length)+' disagreeing '+(g.sites.length===1?'site':'sites')+' across the gaps';
+ $('chart').replaceChildren();$('windows').replaceChildren();
+ for(let n=0;n<=Math.max(j,Math.floor((g.gaps.at(-1)[1]-g.first-1)/g.q));n++){
+  const row=document.createElement('div');row.className='line';
+  let start=g.first+n*g.q;
+  const bar=(a,b,kind)=>b>a?'<span class="'+kind+'" style="left:'+100*a/g.q+'%;width:'+100*(b-a)/g.q+'%"></span>':'';
+  let tracks=g.gaps.map(([a,b])=>bar(Math.max(0,a-start),Math.min(g.q,b-start),'gap')).join('');
+  if(n<=j){
+   tracks+=bar(lo,stop,'hit');
+   const tr=$('windows').insertRow();
+   for(const v of [n,g.t+start+lo,g.t+start+stop-1,j-n])tr.insertCell().textContent=num(v);
+  }
+  row.innerHTML='<div>Cycle '+n+'</div><div class="track">'+tracks+'</div><div class="labelled">'+(n<=j?'Copy '+(j-n):'Clear')+'</div>';
+  $('chart').append(row);
+ }
+ $('result').textContent='Offsets '+num(lo)+'–'+num(stop-1)+' inclusive. '+num(stop-lo)+' starts × '+(j+1)+(j?' cycles':' cycle')+' = '+num((stop-lo)*(j+1))+' comparisons.';
+ const label=g.w==='LLRL'&&g.m===1||['LLLLLRRRLLL','LLRLRRLLLLLLRL'].includes(g.w)?'Lean verifies these comparisons from blank.':g.w==='LLRL'&&g.m===2?'At 257,040 the east edge disagrees but no corner does. Lean verifies the gap and its corner visibility. The site intervals here are numerical.':g.w==='LLLRLLRRLLLLRRR'?'The Lean comparison requires the proposed entrance at 62,357,192.':'This interval comes from the numerical survey. The general theorem requires a genuine passing start.';
+ $('scope').textContent=label;
+}
+for(const [title,...args] of demos){
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>rule(...args);$('examples').append(b);
+}
+$('word').onchange=e=>rule(words[+e.target.value]);
+$('lag').onchange=e=>lag(groups.filter(g=>g.w===current.w)[+e.target.value]);
+$('site').onchange=e=>show(+e.target.value);
+options('word',words);
+$('examples').firstElementChild.click();
+</script></body></html>

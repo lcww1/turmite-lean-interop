@@ -1,0 +1,6 @@
+first_multiplier,last_multiplier,failed_from,failed_until
+1,14,0,256
+15,15,0,256
+15,15,470,516
+16,16,0,516
+17,,0,518
