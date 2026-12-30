@@ -93,6 +93,9 @@ def audit(pilot,fresh,atlas,checkout,combined):
             raise ValueError('Regeneration differs at '+str(f))
     module = 'Short16' if combined else 'Short16.Flexible'
     modules = ['Short16.Pilot'] if pilot else [module,'Short16.Rigid']
+    if combined:
+        # WrapCasesExport and Return60Export import this earlier emitter.
+        modules.append('Short62.Emit')
     run(HERE,'lake','build',*modules,'Short16.Emit')
     rows = export('Short16PilotExport' if pilot else 'Short16Export','short16-verified.csv',
                   7 if pilot else None)
