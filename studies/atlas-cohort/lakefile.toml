@@ -278,3 +278,24 @@ name = "Control88"
 
 [[lean_lib]]
 name = "Opposite"
+
+[[lean_lib]]
+name = "Mega100"
+
+[[lean_lib]]
+name = "Control100"
+
+[[lean_lib]]
+name = "GainTwentyFour"
+
+[[lean_lib]]
+name = "Short19"
+
+[[lean_lib]]
+name = "SwitchGuard"
+
+[[lean_lib]]
+name = "Split168"
+
+[[lean_lib]]
+name = "Clear100"

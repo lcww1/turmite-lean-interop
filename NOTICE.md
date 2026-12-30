@@ -115,3 +115,7 @@ The [26 flexible](studies/atlas-cohort/short26-verified.csv), [rigid](studies/at
 ## Opposite corners and returning comparisons
 
 The [new paths](studies/atlas-cohort/SHORT18.md) retain the Turmite Highway Atlas and Langton’s Ant Project credits. The [site theorem and opposite-corner examples](studies/atlas-cohort/OPPOSITE.md) concern Tim McNamara’s translated-cycler rectangle test. The [review](studies/atlas-cohort/REVIEW92274688.md) distinguishes earlier trajectory reports and numerical schedules from the new proofs. McNamara’s archived checker is used separately and is not bundled here.
+
+## Checkpoint histories, drift lines and the first completed frontier replay
+
+The [237-path census](studies/atlas-cohort/SHORT19.md) and [long control](studies/atlas-cohort/MEGA100.md) use the same pinned Atlas and the historical attributions in its rows. The [switch](studies/atlas-cohort/SWITCH-GUARD.md) and [interruption schedules](studies/atlas-cohort/LINES.md) analyse Tim McNamara’s translated-cycler test. The visit arguments use the chronological visit method of Atharva Jillhewar and McNamara’s multicolour extension. The [scope and checks](studies/atlas-cohort/REVIEW102375435.md) distinguish those sources from the proofs and numerical replays here.

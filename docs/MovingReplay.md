@@ -1,6 +1,6 @@
 # Moving-window replay in Lean
 
-[Relative checkpoints](PatchReplay.md) · [Library source](../TurmiteInterop/MovingReplay.lean) · [Tiled replay](SparseReplay.md) · [Atlas use and timings](../studies/atlas-cohort/MOVING.md)
+[Departure guards and partial tapes](GuardedReplay.md) · [Relative checkpoints](PatchReplay.md) · [Library source](../TurmiteInterop/MovingReplay.lean) · [Tiled replay](SparseReplay.md) · [Atlas use and timings](../studies/atlas-cohort/MOVING.md)
 
 A walker often spends several moves inside a small region. The verifier keeps one aligned 16 × 16 tile active and updates its packed phase digits directly. When the next departure needs another tile, it saves the old tile and loads the requested one. The rest of the tape stays in a sparse tree. Each successful segment also saves the active tile before comparing the full checkpoint.
 

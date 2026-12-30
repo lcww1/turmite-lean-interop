@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What survives a full turn cycle? · TurmiteLean</title>
+<style>
+:root{--ink:#182e35;--sea:#09665d;--muted:#486069;--edge:#cbd7d5;--rust:#a44816;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f7f8f3;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:24px clamp(14px,4vw,46px) 60px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:2px solid var(--ink)}footer{margin-top:28px;border-top:1px solid var(--edge);padding-top:16px}
+a{color:var(--sea);text-underline-offset:3px;font-weight:600}header,footer{font-size:14px}
+.small{font-size:12px;letter-spacing:.115em;font-weight:700;text-transform:uppercase;color:var(--sea)}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(34px,5.4vw,55px)/1.12 Georgia,serif;letter-spacing:-.034em;margin:24px 0 10px}
+h2{font-size:21px;line-height:1.28;letter-spacing:-.02em}h3{font-size:16px;letter-spacing:-.01em}#intro{max-width:805px;font-size:17px;color:#324a50}
+nav{display:flex;gap:7px;flex-wrap:wrap}button,select{font:inherit;background:white;color:inherit;border:1px solid #acbfbb;border-radius:6px;padding:8px 12px;cursor:pointer;max-width:100%}
+button{font-size:14px;font-weight:600}button:hover{border-color:var(--sea);color:var(--sea)}button[aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}:focus-visible{outline:3px solid #1875b4;outline-offset:3px}
+#controls{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:14px;margin:22px 0 15px}select{display:block;width:100%;margin-top:4px;min-height:40px;font-size:15px}
+label{display:block;font-size:13px;font-weight:600;min-width:0}
+#card{padding:clamp(12px,2.4vw,23px);background:white;border:1px solid var(--edge);border-radius:10px}
+code{font:.95em var(--mono);overflow-wrap:anywhere}
+#message{margin-top:10px;min-height:3em;font-size:15px;color:#324a50}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;border-block:1px solid var(--edge);padding:12px 0;margin:15px 0}
+#stats b{display:block;font-size:23px}#stats span{color:var(--muted);font-size:14px}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:16px 0 11px}
+.plot{min-width:0}.plot p{font-size:14px;color:var(--muted);margin:3px 0}
+svg{display:block;width:100%;margin:auto;max-width:422px}svg text{font:12px var(--mono);fill:#354e52}
+#readout{font:14px/1.4 var(--mono);min-height:42px;overflow-wrap:anywhere}
+#detail{cursor:crosshair;touch-action:pan-y}#legend{font-size:13px;display:flex;flex-wrap:wrap;gap:5px 14px;color:var(--muted)}
+#legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+#alert{background:#fff5e9;border-left:3px solid var(--rust);padding:9px 13px;color:#693009;font-size:14px;margin-top:12px}
+#keys button{padding:5px 10px;font-size:13px}.note{font-size:14px;color:var(--muted);margin:12px 0}
+article{max-width:810px;margin-top:24px}article p{margin-top:9px}
+@media(max-width:760px){#controls,.plots{grid-template-columns:1fr}.plots{gap:14px}#intro{font-size:16px}
+#stats b{font-size:18px}#stats span{font-size:12px;display:block}#stats{gap:7px}h2{font-size:19px}button{padding:8px;font-size:13px}select{font-size:14px}
+#controls{gap:10px}svg{max-width:360px}#keys button{padding:5px 8px}.plot p{font-size:13px}}
+@media(max-width:360px){#stats b{font-size:15px}#stats span{font-size:11px}button{font-size:12px}select{font-size:13px}}
+</style></head><body><main>
+<header><span class="small">TurmiteLean &nbsp; / &nbsp; Path history</span><a href="drift-lines.html">Two interruptions ↗</a></header>
+<h1>What can a blank corner tell us?</h1>
+<p id="intro">A cell can return to zero after a full turn cycle. Yet for a rule using both turns, the surviving marks and the two endpoints recover the extreme sites reached so far on a walk from blank, in all four directions.</p>
+<div id="controls">
+<nav id="walks" aria-label="Long walk"><button>Corner switch</button><button>Long control</button></nav>
+<label>Physical time<select id="time"></select></label>
+</div>
+<section id="card">
+<div class="row"><h2 id="name"></h2><code id="rule"></code></div>
+<p id="message" aria-live="polite"></p>
+<div id="stats"><div><b id="visited"></b><span>Sites departed</span></div><div><b id="marked"></b><span>Nonzero sites</span></div><div><b id="erased"></b><span>Visited, now zero</span></div></div>
+<div class="row"><h3>Compare extreme sites</h3><nav id="keys" aria-label="Choose a corner"><button>SW</button><button>NW</button><button>SE</button><button>NE</button></nav></div>
+<div class="plots">
+<div class="plot"><svg id="extent" viewBox="0 0 420 352" role="img" aria-label="Column extents of the full walk and the selected Pareto frontier"></svg>
+<h3 id="same"></h3><p>Columns span the lowest to highest positions at each x and may contain holes. Green uses the snapshot plus endpoints. Purple adds history. Orange dots mark extreme sites.</p></div>
+<div class="plot"><svg id="detail" viewBox="0 0 420 352" tabindex="0" role="group" aria-label="19 by 19 lattice. Select a cell by clicking or using the arrow keys."></svg>
+<h3>Inspect a cell</h3><p id="readout" aria-live="polite"></p></div>
+</div>
+<div id="legend"><span><i style="background:#167868"></i>Nonzero phase</span><span><i style="background:#b994cb"></i>Erased phase</span><span><i style="background:#ffe3b9"></i>Untouched in test region</span><span><i style="background:#142c37"></i>Head</span></div>
+<p id="alert"></p>
+</section>
+<article>
+<h2>Two marks, four moves apart</h2>
+<p>On the proposed switch trajectory, the head visits (542, 302) and then (543, 302) twice each. Neither site will be visited again. Starting eight moves after the proposed entrance, the western mark obstructs the northeast corner for 30 starts. The eastern mark takes over at the corner for another 84 starts, while the western mark still disagrees. That gives 198 unequal comparisons in 114 starts. Later, at larger lags, the obstruction switches to the southwest.</p>
+<p class="note">Lean proves this history given a successful replay in the narrow frame across the missing middle. For the eastern site alone, a weaker condition on the tape at the handoff suffices.</p>
+<h2 style="margin-top:20px">How the test works</h2>
+<p>Choose a region closed towards one corner. If the head starts and finishes outside, every phase there is zero exactly when the head made no departure there. At the most extreme visited site only two neighbouring cells could have been used. The incoming axis is fixed by parity, so each visit requires the same turn. A full cycle containing both turns is impossible at that site.</p>
+<p>Including both endpoints lets us recover all sites that are extreme in a chosen direction. For example, a southeast extreme has no other reached site both at least as far east and at least as far south. Interior sites can disappear from the tape.</p>
+<p class="note">Lean proves the general equivalence. The displayed snapshots are separate numerical replays. Counts include every departure before the selected time. The head is shown before the next turn. Cells in the detail view display phases, with a dot for an erased phase.</p>
+</article>
+<footer><a href="corner-history.json" download>Snapshot data ↓</a><a href="opposite.html">Compare rectangle corners ↗</a><a href="paths237.html">237 paths ↗</a></footer>
+</main>
+<script>
+'use strict';
+const dataset=@@HISTORY@@;
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('en-US'), words=Object.keys(dataset);
+const point=(x,y)=>'('+x+', '+y+')';
+const labels=[
+ ['Frame change','End of the verified prefix','Conditional handoff','Last 72 moves','Western cell · first visit','Eastern cell · first visit','First departure in the sector','Western cell · second visit','Eastern cell · second visit','Two permanent marks','Proposed entrance'],
+ ['Start of the terminal replay','Observation onset','After the first block','Last shared site','First clear cut']
+];
+const messages=[
+ ['A narrower frame now suffices. Everything from x = 543 eastwards is blank.',
+  'The checked path from blank ends here. The head still lies west of x = 543.',
+  'The late proof needs the pose, a sample of the board and a blank southeast sector.',
+  'The southeast sector is still untouched. In nine moves the head will land at (543, 302).',
+  'The head has reached (542, 302). It will depart to the east, then repeat this pair of departures four moves later.',
+  'A new extreme has just appeared. The head itself supplies the evidence. The phase is still zero.',
+  'The head has left (543, 302) for the first time. Its phase is now one.',
+  'One four-move circuit brings the head back to the western site. This departure will raise its phase to two.',
+  'The last visit to (543, 302) finds phase one. From the next move both marks will persist.',
+  'The two marks are permanent. They will take turns at the northeast corner of a moving rectangle.',
+  'The head is back outside the sector. The marks retain evidence of the earlier crossing.'],
+ ['Only 8,203 moves remain to the first repeating readings.',
+  'The southwest quadrant anchored at (−305, −191) is still untouched. The head will later visit that cell 16 times.',
+  'The highlighted region excludes a two by five notch. The site (−305, −191) in that notch will be shared with the later path.',
+  'The head is on the last site shared with the past. It has already left this cell 15 times. The next departure erases the mark.',
+  'The head has left (−305, −191) for the sixteenth and final time. From here on the path avoids every site reached through move 102,375,643.']
+];
+const headings=['north','east','south','west'];
+let run=0,corner=2,cell=[9,9],f;
+function press(id,idx){
+ Array.from($(id).children).forEach((button,i)=>button.setAttribute('aria-pressed',i===idx));
+}
+function overview(){
+ press('keys',corner);
+ const a=f.bounds, left=a[0][0], right=a.at(-1)[0];
+ const bottom=Math.min(...a.map(r=>r[1])), top=Math.max(...a.map(r=>r[2]));
+ const scale=Math.min(338/(right-left+1),285/(top-bottom+1));
+ const x=i=>220+(i-(left+right)/2)*scale, y=j=>165-(j-(top+bottom)/2)*scale;
+ const dot=(i,j,r,fill,stroke='#fff')=>'<circle cx="'+x(i)+'" cy="'+y(j)+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const shape=arr=>arr.map(([i,l,u])=>'M'+x(i)+' '+(y(u)-scale/2)+'V'+(y(l)+scale/2)).join('');
+ let html='<path d="'+shape(a)+'" stroke="#b994cb" stroke-width="'+(scale+.25)+'"/>';
+ html+='<path d="'+shape(f.support)+'" stroke="#96d7c8" stroke-width="'+(scale+.25)+'"/>';
+ html+='<path d="M'+x(left)+' '+y(0)+'H'+x(right)+' M'+x(0)+' '+y(top)+'V'+y(bottom)+'" stroke="#3a6b66" stroke-dasharray="3,3" fill="none"/>';
+ html+=dot(0,0,3,'white','#315b5b');
+ for(const [i,j] of f.front[corner]) html+=dot(i,j,3.4,'#c75810');
+ html+=dot(f.pose[0],f.pose[1],5.2,'#142c37');
+ for(const [val,xx,yy] of [[left,x(left),y(bottom)+21],[right,x(right),y(bottom)+21],[top,x(left)-21,y(top)+5],[bottom,x(left)-21,y(bottom)+1]]){
+   html+='<text x="'+xx+'" y="'+yy+'" text-anchor="middle">'+val+'</text>';
+ }
+ $('extent').innerHTML=html;
+ $('same').textContent=f.front[corner].length+' extreme '+(f.front[corner].length===1?'site':'sites')+' · both records agree';
+}
+function region(x,y){return run===0 ? x>=543&&y<=302 :
+ f.t===102375435 ? x<=-305&&y<=-191 : x<=-304&&y<=-187&&(x<=-306||y<=-192)}
+function detail(){
+ const [u,v]=f.centre, [hx,hy]=f.pose;
+ let html='';
+ for(let i=0;i<19;i++)for(let j=0;j<19;j++){
+   const x=u+j-9,y=v+9-i,n=f.tile[i][j],p=n%words[run].length;
+   const col=p?'#167868':n?'#b994cb':region(x,y)?'#ffe3b9':'#e7eeed';
+   const a=49+17*j,b=7+17*i;
+   html+='<rect x="'+a+'" y="'+b+'" width="16" height="16" rx="1.5" fill="'+col+'"/>';
+   if(n)html+='<text x="'+(a+8)+'" y="'+(b+12)+'" text-anchor="middle" style="fill:'+(p?'white':'#422053')+';font-size:10px">'+(p||'•')+'</text>';
+   if(x===hx&&y===hy)html+='<circle cx="'+(a+8)+'" cy="'+(b+8)+'" r="7" stroke="#142c37" stroke-width="3" fill="none"/>';
+   if(!j&&i%3===0)html+='<text x="43" y="'+(b+12)+'" text-anchor="end">'+y+'</text>';
+   if(!i&&j%3===0)html+='<text x="'+(a+8)+'" y="346" text-anchor="middle">'+x+'</text>';
+ }
+ const [i,j]=cell,n=f.tile[i][j],x=u+j-9,y=v+9-i;
+ html+='<rect x="'+(48+17*j)+'" y="'+(6+17*i)+'" width="18" height="18" stroke="#bb4400" stroke-width="2" fill="none"/>';
+ $('detail').innerHTML=html;
+ $('readout').textContent=point(x,y)+' · '+fmt(n)+(n===1?' departure':' departures')+' · phase '+(n%words[run].length)+(x===hx&&y===hy?' · head':'')+(region(x,y)?' · in region':'');
+}
+function draw(){
+ const idx=$('time').selectedIndex;
+ f=dataset[words[run]][idx];
+ $('name').textContent=labels[run][idx];
+ $('rule').textContent=words[run];
+ $('message').textContent=messages[run][idx];
+ $('visited').textContent=fmt(f.departures);
+ $('marked').textContent=fmt(f.nonzero);
+ $('erased').textContent=fmt(f.departures-f.nonzero);
+ $('alert').textContent='Head at '+point(...f.pose)+' facing '+headings[f.pose[2]]+'. '+(run?
+ 'The long control starts from blank. The local counts shown here come from an independent replay.':
+ 'The switch remains conditional. There are 53,198,848 unchecked moves between the opening and the late proof.');
+ if(!run && cell[0]===9 && (cell[1]===9 || cell[1]===8)) cell[1]=[4,7].includes(idx)?8:9;
+ overview();detail();
+}
+function choose(r){
+ run=r;corner=r?0:2;cell=[9,9];press('walks',run);
+ $('time').replaceChildren(...dataset[words[r]].map((item,i)=>new Option(fmt(item.t)+' · '+labels[r][i],i)));
+ $('time').selectedIndex=3;draw();
+}
+$('time').onchange=draw;
+Array.from($('walks').children).forEach((button,i)=>button.onclick=()=>choose(i));
+Array.from($('keys').children).forEach((button,i)=>button.onclick=()=>{corner=i;overview()});
+$('detail').onclick=e=>{
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('detail').getScreenCTM().inverse());
+ const i=Math.floor((p.y-7)/17),j=Math.floor((p.x-49)/17);
+ if(i>=0&&i<19&&j>=0&&j<19){cell=[i,j];detail()}
+};
+$('detail').onkeydown=e=>{
+ const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+ if(!d)return;
+ e.preventDefault();cell=cell.map((c,i)=>Math.max(0,Math.min(18,c+d[i])));detail();
+};
+choose(0);
+</script></body></html>

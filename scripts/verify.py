@@ -76,7 +76,12 @@ def proofs(fresh):
     run(ROOT, 'lake', 'build')
     extra = ['one_step', 'same_period', 'period_sets', 'decode_encode', 'encode_decode',
              'painted_decode', 'highway_decode_iff', 'valid_seed', 'painted_seed',
-             'Tests.classic_run', 'Tests.circle_no_highway']
+             'Tests.classic_run', 'Tests.circle_no_highway',
+             'GuardedReplay.Guarded.transfer', 'GuardedReplay.Guarded.untouched',
+             'GuardedReplay.of_frame', 'GuardedReplay.certify',
+             'Itinerary.Corner.Closed.untouched', 'Itinerary.Corner.Closed.hit_iff',
+             'Itinerary.Corner.visible_reached', 'Itinerary.Corner.Closed.history_iff',
+             'Itinerary.Corner.extreme_iff']
     check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])
     if fresh:
         run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', '--fresh', 'Tests')

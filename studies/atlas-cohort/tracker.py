@@ -657,7 +657,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3412,'conditional on entrance':886,'survey only':582} or
+            totals != {'proved from blank':3433,'conditional on entrance':885,'survey only':562} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -671,14 +671,19 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(r['all_different_blocks'] for r in batch) != 9 or
             sum(r['reused_moves'] for r in batch) != 2368 or
             sum(bool(r['checked_prefix']) for r in viewer) != 866 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 120973871 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 131074618 or
             sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 199 or
             sum(bool(r['line_minimum']) for r in viewer) != 328 or
             sum(r['line_accepts']=='false' for r in viewer) != 60 or
-            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675203230742 or
-            [r['rule'] for r in viewer if r['checked_prefix']=='92274688']!=['LLRRRRLRRLRLRLRR'] or
+            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675193129995 or
+            [r['rule'] for r in viewer if r['checked_prefix']=='102375435']!=['LLRRRRLRRLRLRLRR'] or
             sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=0 or
             sum(r['study']=='Short 62' for r in viewer)!=62 or
+            [r['rule'] for r in viewer if r['remaining_moves']=='0']!=['LLRRRRLRRLRLRLRR'] or
+            [r['rule'] for r in viewer if r['priority']=='3' and r['blank_status']=='proved from blank']
+                !=['LLRRRRLRRLRLRLRR'] or
+            sum(r['study']=='Short 19' for r in viewer)!=19 or
+            [r['rule'] for r in viewer if r['study']=='Rigid 19']!=['LLRRLRRLRLRLR'] or
             sum(r['study']=='Short 18' for r in viewer)!=18 or
             [r['rule'] for r in viewer if r['study']=='Rigid 18']!=['LLRRLRRLRLR'] or
             sum(r['study']=='Short 16' for r in viewer)!=16 or
@@ -721,8 +726,14 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     for name in ('contacts','geometry','north','south','scan','runs'):
         file = 'opposite-'+name+'.csv'
         (dest/file).write_bytes((HERE/file).read_bytes())
-    from explore_opposite import build as sample
-    (dest/'paths218.html').write_text(sample(), encoding='utf-8')
+    from corner_history import build as corners
+    (dest/"corner-history.html").write_text(corners(), encoding="utf-8")
+    (dest/"corner-history.json").write_bytes((HERE/"corner-history.json").read_bytes())
+    from drift_lines import build as lines
+    (dest/'drift-lines.html').write_text(lines(), encoding='utf-8')
+    (dest/'drift-lines.csv').write_bytes((HERE/'drift-lines.csv').read_bytes())
+    from explore_lines import build as sample
+    (dest/'paths237.html').write_text(sample(), encoding='utf-8')
     from gap726_view import build as columns
     (dest/'gap726.html').write_text(columns(), encoding='utf-8')
     for name in ('gap726-bands.csv','gap726-contacts.csv','gap726-cells.csv','gap726-geometry.csv'):
@@ -758,4 +769,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-92274688.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-102375435.html').write_text(template, encoding='utf-8')

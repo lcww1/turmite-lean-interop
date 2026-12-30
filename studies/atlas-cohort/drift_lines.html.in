@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When a disagreement moves · TurmiteLean</title>
+<style>
+:root{--ink:#172e35;--sea:#09665d;--muted:#496269;--edge:#cdd9d6;--rust:#ae511c;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f7f8f3;font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1090px;margin:auto;padding:26px clamp(14px,4vw,48px) 60px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+header{padding-bottom:16px;border-bottom:2px solid var(--ink)}footer{margin-top:28px;border-top:1px solid var(--edge);padding-top:16px}
+a{color:var(--sea);text-underline-offset:3px;font-weight:600}header,footer{font-size:14px}
+.small{font-size:12px;letter-spacing:.115em;font-weight:700;text-transform:uppercase;color:var(--sea)}
+h1,h2,p{margin:0}h1{font:normal clamp(35px,5.4vw,57px)/1.1 Georgia,serif;letter-spacing:-.034em;margin:29px 0 12px}
+h2{font-size:21px;line-height:1.3;letter-spacing:-.02em}#intro{max-width:780px;font-size:18px;color:#324a50}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}button,select{font:inherit;background:white;color:inherit;border:1px solid #acbfbb;border-radius:6px;padding:8px 12px;cursor:pointer}
+button{font-size:14px;font-weight:600}button:hover{border-color:var(--sea);color:var(--sea)}button[aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+:focus-visible{outline:3px solid #1875b4;outline-offset:3px}
+.selectors{display:grid;grid-template-columns:1.2fr .65fr 1.35fr;gap:14px;background:#e9eee7;padding:16px;border-radius:9px}
+[hidden]{display:none!important}label{display:block;font-size:13px;font-weight:600;min-width:0}select{display:block;width:100%;font:15px var(--mono);margin-top:4px;min-height:40px}
+#card{margin:14px 0 22px;padding:clamp(12px,3vw,26px);background:white;border:1px solid var(--edge);border-radius:10px}
+#caption{font-size:15px;color:var(--muted);margin:6px 0 14px}#copy{accent-color:var(--sea);width:17px;height:17px;vertical-align:middle}
+#plot{--stub:145px;--end:170px}.stripe,.axis{display:grid;grid-template-columns:var(--stub) minmax(40px,1fr) var(--end);gap:12px;align-items:center;font-size:14px}
+.axis{color:var(--muted);font-size:12px;margin-top:14px}.axis b{font-weight:500}.ticks{display:flex;justify-content:space-between;color:var(--muted)}
+.stripe{padding:9px 0;border-bottom:1px solid #e4ebe8}.stripe:last-child{border-bottom:none}
+.where,.time{font-family:var(--mono);font-size:14px;line-height:1.45}.where small,.time small{font:13px system-ui,sans-serif;color:var(--muted);display:block}
+.time{text-align:right}.rail{position:relative;height:17px;background-color:#eff3ef;border-radius:2px}
+.bar{height:100%;position:absolute;border-radius:2px;background:var(--sea);min-width:2px}.extra .bar{background:repeating-linear-gradient(-45deg,#b65a23,#b65a23 4px,#e8ad7d 4px,#e8ad7d 7px)}
+.key{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.key i{width:13px;height:10px;background:var(--sea);border-radius:1px}.key i+span{margin-right:8px}.key .c{background:var(--rust)}
+.note{margin-top:14px;border-left:3px solid var(--rust);padding:8px 14px;background:#fff7ee;font-size:15px}
+#totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;border-block:1px solid var(--edge);padding:18px 0;margin-top:20px}
+#totals b{display:block;font-size:24px}#totals span{color:var(--muted);font-size:14px}#evidence{font-size:14px;color:var(--muted);margin-top:14px}
+article{max-width:815px}article p{margin-top:9px}code{font-family:var(--mono);font-size:.94em;overflow-wrap:anywhere}
+#how{padding:18px 0 0}details{margin:14px 0}summary{color:var(--sea);font-weight:600;cursor:pointer}
+@media(max-width:680px){.selectors{grid-template-columns:minmax(0,1fr) 87px;gap:9px;padding:10px}.selectors label:last-child{grid-column:1/-1}select{padding:7px 5px;font-size:14px}
+#intro{font-size:16px}#plot{--stub:86px;--end:105px}.where,.time{font-size:11px}.where small,.time small{font-size:11px}
+.axis,.stripe{column-gap:5px}.axis{font-size:11px}.axis b:first-child{font-size:0}.ticks{font-size:10px;gap:3px;flex-wrap:wrap}.axis b:last-child{text-align:right}
+#totals b{font-size:21px}#totals span{font-size:13px;display:block}#totals{gap:8px}h2{font-size:19px}nav{gap:5px}button{padding:7px 9px;font-size:13px}.note{padding:8px 10px}}
+@media(max-width:360px){#plot{--stub:76px;--end:90px}.time,.where{font-size:10px}#totals b{font-size:19px}}
+</style></head><body><main>
+<header><span class="small">TurmiteLean &nbsp; / &nbsp; Drift lines</span><a href="opposite.html">Compare the corners ↗</a></header>
+<h1>When a disagreement moves</h1>
+<p id="intro">After a rectangle first passes, a later start can still fail. Two sites one drift step apart can cause failures of exactly the same duration, one period apart. The digits can change along the way.</p>
+<nav id="examples" aria-label="Worked examples"></nav>
+<div class="selectors">
+<label>Rule<select id="word"></select></label>
+<label>Multiplier<select id="mult"></select></label>
+<label>Line by first site<select id="line"></select></label>
+</div>
+<section id="card" aria-label="Comparison timeline">
+<div class="row"><h2 id="summary"></h2><label><input type="checkbox" id="copy" checked> Include later copies</label></div>
+<p id="caption"></p>
+<div class="key"><i></i><span>Original rectangle</span><i class="c"></i><span>Later copy</span></div>
+<div id="plot"></div>
+<div class="note" id="explain" aria-live="polite"></div>
+<p id="evidence"></p>
+</section>
+<article>
+<h2>Why the intervals line up</h2>
+<p>The tight rectangle encloses the departure sites of the next <em>q</em> moves. Copy zero is that rectangle. Each later copy is displaced by a full test drift. The digits shown are at a physical site and at its partner one full test drift ahead, measured one lag later.</p>
+<p>Sliding a start by a positional period <em>p</em> shifts the whole rectangle by one drift step. After a pass, unequal digits stay fixed. If two sites on that line both disagree, the rectangle meets the second for precisely as long as the first.</p>
+<details><summary>How to read a line and its missing sites</summary>
+<p>Measure time from the first pass <em>A</em> at the selected lag <em>q = mp</em>. Suppose the first listed site disagrees in the original rectangle during <code>[a,b)</code>. This includes <em>a</em> and excludes <em>b</em>. For a site <em>n</em> drifts ahead, unequal digits at the two reference times suffice. In copy <em>j</em> the interval then shifts by <code>np − jq</code>. A site with equal digits has no bar.</p>
+<p>Every start <code>A + kq</code> passes. A shift that would cover one of those starts forces equality at the shifted site at every subsequent comparison. The number of available residue classes is an upper bound. The actual digits decide which classes are occupied.</p>
+<p id="capacity"></p>
+</details>
+</article>
+<div id="totals"><div><b>5,933</b><span>lines in the archive</span></div><div><b>29,262</b><span>physical site records</span></div><div><b>3,210</b><span>lines with changing digit pairs</span></div></div>
+<article id="how"><h2>What was checked</h2><p>Lean proves the timing law for translating positions after a successful test. It also proves the two examples at lags 840 and 384 from blank. The 460 rule and multiplier combinations here come from a finite numerical survey of 102 spellings. The line records reproduce every original site record, including copy depths.</p></article>
+<footer><a href="corner-history.html">Corner history ↗</a><a href="drift-lines.csv" download>Line records ↓</a><a href="site-runs.html">All site intervals ↗</a><a href="paths237.html">237 verified paths ↗</a></footer>
+</main>
+<script>
+'use strict';
+const lines=@@LINES@@;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),point=(x,y)=>'('+x+', '+y+')';
+const byWord=new Map();
+lines.forEach(([w,m],i)=>{
+ if(!byWord.has(w))byWord.set(w,new Map());
+ const g=byWord.get(w);if(!g.has(m))g.set(m,[]);g.get(m).push(i)
+});
+const presets=[
+ ['Two gaps · 168',lines.findIndex(r=>r[0]==='LRLLRRL'&&r[11]===2)],
+ ['Two copies · 384',lines.findIndex(r=>r[0]==='LLRL'&&r[1]===1)],
+ ['One absent class',lines.findIndex(r=>r[0]==='LLRLRRLRLRRRR'&&r[1]===14&&r[11]===13)],
+ ['31 sites',lines.findIndex(r=>r[11]===31)]
+];
+function options(id,items,value){
+ $(id).replaceChildren(...items.map(([v,name])=>new Option(name,v)));
+ if(value!==undefined)$(id).value=String(value)
+}
+options('word',[...byWord.keys()].sort().map(w=>[w,w]));
+function group(i){
+ const w=i===undefined?$('word').value:lines[i][0];$('word').value=w;
+ options('mult',[...byWord.get(w).keys()].sort((a,b)=>a-b).map(m=>[m,'× '+m]),i===undefined?undefined:lines[i][1]);
+ list(i)
+}
+function list(i){
+ const ids=byWord.get($('word').value).get(+$('mult').value).slice().sort((a,b)=>lines[b][11]-lines[a][11]);
+ options('line',ids.map(v=>{const r=lines[v];return [v,point(r[7],r[8])+' · '+r[11]+(r[11]===1?' site':' sites')]}),i);
+ draw()
+}
+function intervals(r,copies){
+ const [,m,t,p,dx,dy,first,x,y,a,b,count,digits]=r,q=p*m,result=[];
+ for(const [n,l,u] of digits){
+   const depth=Math.floor((a+n*p)/q);
+   for(let j=0;j<=(copies?depth:0);j++){
+     const lo=t+first+a+p*n-q*j;
+     result.push({n,j,l,u,x:x+n*dx,y:y+n*dy,lo,stop:lo+b-a})
+   }
+ }
+ return result
+}
+function draw(){
+ const i=+$('line').value,r=lines[i],[w,m,t,p,dx,dy,f,x,y,a,b,count,digits]=r,q=m*p;
+ [...$('examples').children].forEach((button,j)=>button.setAttribute('aria-pressed',String(presets[j][1]===i)));
+ const rows=intervals(r,$('copy').checked),origin=t+f,end=Math.max(...rows.map(g=>g.stop)),depth=Math.max(...digits.map(d=>Math.floor((a+p*d[0])/q)));
+ $('copy').parentElement.hidden=depth===0;
+ $('summary').textContent=fmt(b-a)+' starts per interval';
+ $('caption').textContent='Period '+fmt(p)+'  ·  drift '+point(dx,dy)+'  ·  lag '+fmt(q)+'  ·  first pass at '+fmt(origin);
+ const plot=$('plot');
+ plot.innerHTML='<div class="axis"><b>Site and digit pair</b><div class="ticks"><span>'+fmt(origin)+'</span><span>'+fmt(end)+'</span></div><b style="text-align:right">Failed starts</b></div>';
+ for(const g of rows){
+    const bar=document.createElement('div');bar.className='stripe'+(g.j?' extra':'');
+    const left=(g.lo-origin)*100/(end-origin),width=(g.stop-g.lo)*100/(end-origin);
+    bar.innerHTML='<div class="where">'+point(g.x,g.y)+'<small>'+g.l+' vs '+g.u+' · copy '+g.j+'</small></div><div class="rail"><div class="bar" style="left:'+left+'%;width:'+width+'%"></div></div><div class="time">['+g.lo+', '+g.stop+')<small>n = '+g.n+'</small></div>';
+    plot.append(bar)
+ }
+ const cap=m-Math.floor(((a-1)%p+(b-a))/p),used=new Set(digits.map(d=>d[0]%m)).size;
+ $('capacity').textContent='For this line, '+used+' of '+m+' classes occur. The upper bound is '+cap+'.';
+ const texts=[
+  'The first gap lasts 56 starts. The mark at (45, −27) accounts for its central 44. The mark at (47, −29) accounts for all 44 starts of the second gap. No physical left site occurs in both.',
+  'A lag is exactly one period here. The comparison at (−33, 54) appears in copy one at the same starts as the comparison at (−37, 50) in copy zero. It returns in copy zero 384 moves later.',
+  'This interval lasts at least one period. The next shift would cover a known success. Thirteen of fourteen classes occur in this numerical example, attaining the bound.',
+  'Thirty-one distinct sites have the same interval length. Each step advances both endpoints by 184 moves. Only the site and its digit pair need to be recorded again.'
+ ];
+ const j=presets.findIndex(a=>a[1]===i);
+ $('explain').textContent=j<0?('The '+count+(count===1?' site occupies ':' sites occupy ')+used+' of '+m+' possible residue classes. Timing allows at most '+cap+'. The greatest copy index is '+depth+'.'):texts[j];
+ $('evidence').textContent=(j===0||j===1?'Lean proof from blank':'Numerical archive')+'  ·  Each row shows one disagreement. The start at the right endpoint is excluded. Other lines may fail at the same time.';
+}
+for(const [title,i] of presets){
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>{$('copy').checked=true;group(i)};$('examples').append(b)
+}
+$('word').onchange=()=>group();$('mult').onchange=()=>list();$('line').onchange=draw;$('copy').onchange=draw;group(presets[0][1])
+</script></body></html>

@@ -42,7 +42,7 @@ footer{border-top:1px solid var(--line);padding-top:14px;justify-content:flex-st
 @media(max-width:810px){main{padding:19px 16px 32px}.visual{grid-template-columns:1fr;gap:12px}nav{grid-template-columns:1fr;gap:6px}nav button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px}nav span{margin:0;text-align:right;font-size:12px}nav code{font-size:14px}.card{padding:15px 13px}#summary{font-size:14px}#state{font-size:25px}h1{margin-top:16px}.lead{margin-bottom:15px}.visual article{grid-row:1}svg{max-height:280px}.moves button{padding:8px;font-size:13px}#evidence{min-height:0}#proof{padding-bottom:10px}}
 </style></head>
 <body><main>
-<header><span class="small">TurmiteLean &nbsp; / &nbsp; Highway Atlas</span><a href="paths218.html">Explore 218 paths ↗</a></header>
+<header><span class="small">TurmiteLean &nbsp; / &nbsp; Highway Atlas</span><a href="paths237.html">Explore 237 paths ↗</a></header>
 <h1>Which corner breaks the match?</h1>
 <p class="lead">Two ants drift two cells west and two north per reading period. One loses the match at the northeast corner, the other at the southwest. A third rule can do both, given a specified entrance.</p>
 <nav id="words" aria-label="Choose rule"></nav>

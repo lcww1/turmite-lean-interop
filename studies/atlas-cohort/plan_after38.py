@@ -1,5 +1,6 @@
 """Numerical priorities after the first 100 primitive short proofs."""
 import argparse
+from prior_cut import before_control
 from collections import Counter
 import csv
 from pathlib import Path
@@ -11,6 +12,7 @@ from verify_wrap import GAINS, HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    before_control(rows)
     with (HERE/'gap-scan.csv').open() as f:
         scan = {r['rule']:r for r in csv.DictReader(f)}
     # Reconstruct the earlier roster even after these proofs enter the ledger.

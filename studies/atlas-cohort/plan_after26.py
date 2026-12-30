@@ -1,5 +1,6 @@
 """Select the next 25 short candidates and the shortest remaining rigid case."""
 import argparse
+from prior_cut import before_control
 from collections import Counter
 import csv
 from pathlib import Path
@@ -11,6 +12,7 @@ from verify_frontier import HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    before_control(rows)
     # Restore the previous roster after the new blank proofs enter the ledger.
     for r in rows:
         if r['study'] in ('Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18'):

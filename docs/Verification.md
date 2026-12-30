@@ -196,6 +196,33 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### Control from blank, the conditional switch and snapshot histories
+
+From `studies/atlas-cohort`, start with the small independent proofs. The two conditional checks assume the terminal control checkpoint. The switch entry point below still assumes a middle trajectory.
+
+```sh
+python3 -B verify_short19.py --pilot
+python3 -B verify_short19.py --combined
+python3 -B verify_split168.py --fresh
+python3 -B verify_clear100.py --conditional
+python3 -B verify_erasure.py --conditional
+python3 -B corner_history.py --check
+python3 -B verify_switch_guard.py --numerical
+python3 -B verify_gain_twenty_four.py
+```
+
+The [corner library](Corner.md) and [guarded replay](GuardedReplay.md) have no dependency on the cohort. The [switch study](../studies/atlas-cohort/SWITCH-GUARD.md) checks the proposed projection, counterexamples to weaker tests and the two ends of the path. The [gain-only study](../studies/atlas-cohort/GAIN-TWENTY-FOUR.md) gives the separate command for the 729 finite representatives. The [drift-line proof](../studies/atlas-cohort/LINES.md) uses one of the ten pilots.
+
+To inspect a smaller piece of the [control bridge](../studies/atlas-cohort/MEGA100.md), choose one of these commands. They do not need the preceding 92 million moves. Each batch imports the shared endpoint data, checks the exact interval and guard in the type of each block theorem, audits axioms and replays the block modules against imports.
+
+```sh
+python3 -B verify_bridge_blocks.py --plan
+python3 -B verify_bridge_blocks.py --pilot
+python3 -B verify_bridge_blocks.py --quarter 1
+```
+
+The plan checks only the partition and source headers. The pilot selects both ends and both halves at each frame exit. The four quarters numbered 1 through 4 each cover 2,523,136 moves. The first two contain 155 modules each, the last two 154 each. Their union checks all segments from their supplied inputs. For the unconditional result build `Mega100`, `Control100`, `Clear100` and `LastFailure.Vanishing` using the full commands below. Allow substantial time and storage for the earlier proofs. A single hosted job has already exceeded its time limit on the earlier cumulative checks. The independent jobs do not substitute for the join. See the [review](../studies/atlas-cohort/REVIEW102375435.md) for exactly what was replayed.
+
 ### Opposite corners and site intervals
 
 Run these from `studies/atlas-cohort`. The first command replays the proofs, exports, altered examples and numerical reconstruction of all 762 surveyed gaps. The site theorem by itself requires only `lake build LastFailure.Intervals`.
@@ -209,7 +236,7 @@ python3 -B explore_opposite.py --output paths218.html
 python3 -B verify_gain_sixteen.py
 ```
 
-See the [evidence and credit](../studies/atlas-cohort/REVIEW92274688.md) for the distinction between the two proofs from blank and the conditional switch. The gain-only prefix and the control each need an additional bridge.
+See the [evidence and credit](../studies/atlas-cohort/REVIEW92274688.md) for the distinction between the two proofs from blank and the conditional switch. That revision left the control open. The new control bridge is complete. The gain-only prefix is still open.
 
 ### Three interruptions and remote marks
 
@@ -267,6 +294,10 @@ python3 -B verify_mega80.py
 python3 -B verify_control80.py
 python3 -B verify_mega88.py
 python3 -B verify_control88.py
+python3 -B verify_mega100.py
+python3 -B verify_control100.py
+python3 -B verify_clear100.py
+python3 -B verify_erasure.py
 python3 -B progress.py /new/path/progress.csv --tracker /new/path/tracker
 python3 -B plan_short.py /new/path/progress.csv
 python3 -B plan_next.py /new/path/progress.csv | cmp - next-43.csv
@@ -276,9 +307,10 @@ python3 -B plan_after25.py /new/path/progress.csv | cmp - next-31.csv
 python3 -B plan_after30.py /new/path/progress.csv | cmp - next-17.csv
 python3 -B plan_after16.py /new/path/progress.csv | cmp - next-19.csv
 python3 -B plan_after18.py /new/path/progress.csv | cmp - next-20.csv
+python3 -B plan_after19.py /new/path/progress.csv | cmp - next-27.csv
 ```
 
-Open `Atlas-progress-92274688.html`, `paths218.html`, `opposite.html` or `site-runs.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
+Open `Atlas-progress-102375435.html`, `corner-history.html`, `drift-lines.html` or `paths237.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
 
 ## Independent statement comparison
 

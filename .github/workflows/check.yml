@@ -49,6 +49,112 @@ jobs:
         working-directory: studies/primitive-highways
         run: python3 -B verify.py
 
+  lines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check drift lines and all site records
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_split168.py --fresh
+          python3 -B drift_lines.py --html "$RUNNER_TEMP/drift-lines.html"
+      - name: Check ten pilots, the 237-path census and the rigid control
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short19.py --pilot
+          python3 -B verify_short19.py --combined
+          python3 -B explore_lines.py --output "$RUNNER_TEMP/paths237.html"
+
+  bridge-blocks:
+    strategy:
+      fail-fast: false
+      matrix:
+        quarter: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify 154 whole blocks including any split at a frame exit
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_bridge_blocks.py --quarter ${{ matrix.quarter }}
+
+  switch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check the sharp clearance theorem with its explicit checkpoint premise
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_clear100.py --conditional
+          python3 -B verify_erasure.py --conditional
+          python3 -B corner_history.py --check
+      - name: Rebuild the guarded opening, unguarded continuation and terminal approach
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_switch_guard.py --numerical
+
+  gain24:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the 37-cell criterion, 729 representatives and 25165824-move prefix
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_twenty_four.py --forecast
+
   opposite:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -441,6 +547,13 @@ jobs:
         run: |
           python3 -B verify_mega88.py
           python3 -B verify_control88.py
+      - name: Join the last 616 blocks and certify the visit minimum from blank
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega100.py
+          python3 -B verify_control100.py
+          python3 -B verify_clear100.py
+          python3 -B verify_erasure.py
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
@@ -452,3 +565,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after30.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-17.csv
           python3 -B studies/atlas-cohort/plan_after16.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-19.csv
           python3 -B studies/atlas-cohort/plan_after18.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-20.csv
+          python3 -B studies/atlas-cohort/plan_after19.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-27.csv

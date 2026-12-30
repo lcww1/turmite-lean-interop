@@ -3,6 +3,8 @@ module
 public import TurmiteInterop
 public import Tests.LocalReplay
 public import Tests.IntervalReplay
+public import Tests.Guarded
+public import Tests.Corner
 public import Tests.SeedTransfer
 @[expose] public section
 

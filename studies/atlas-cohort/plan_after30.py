@@ -1,5 +1,6 @@
 """Rank the next short flexible predictions and the shortest rigid control."""
 import argparse
+from prior_cut import before_control
 from collections import Counter
 import csv
 from pathlib import Path
@@ -11,6 +12,7 @@ from verify_frontier import HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    before_control(rows)
     # Reconstruct the ledger at Short30.
     for r in rows:
         if r['study'] in ('Short 16','Rigid 16','Short 18','Rigid 18'):

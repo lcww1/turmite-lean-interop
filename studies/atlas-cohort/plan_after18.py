@@ -1,5 +1,6 @@
 """Rank the next short flexible predictions and the shortest rigid control."""
 import argparse
+from prior_cut import before_control
 from collections import Counter
 import csv
 from pathlib import Path
@@ -11,6 +12,7 @@ from verify_frontier import HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    before_control(rows)
     if (len({r['rule'] for r in rows}) != 4880 or
             Counter(r['blank_status'] for r in rows) != {
                 'survey only':582, 'conditional on entrance':886, 'proved from blank':3412}):

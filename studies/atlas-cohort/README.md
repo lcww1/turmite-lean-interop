@@ -1,5 +1,7 @@
 # Atlas classifications and onset times in Lean
 
+[**Two permanent marks and one that disappears**](RESULTS-102375435.md) · [Control from blank](MEGA100.md) · [Switch](SWITCH-GUARD.md) · [Two interruptions](LINES.md) · [237 paths](SHORT19.md) · [37 readings](GAIN-TWENTY-FOUR.md) · [Evidence](REVIEW102375435.md)
+
 [**Opposite corners**](RESULTS-92274688.md) · [Why sites return](OPPOSITE.md) · [Reusable site theorem](LastFailure/Intervals.lean) · [218 paths](SHORT18.md) · [One-cell test](GAIN-SIXTEEN.md) · [Proof and credit](REVIEW92274688.md)
 
 [**Three gaps, one recovery phase**](RESULTS-83886080.md) · [Exact columns](GAP726.md) · [Reusable copy lemma](GapTypes/Blocker.lean) · [What readings hide](SHORT16.md) · [Remote marks](RETURN92.md) · [Evidence and credit](REVIEW83886080.md)
@@ -10,7 +12,7 @@
 
 [**A highway rectangle can fail again**](RESULTS-58720256.md) · [First 14](Short26/Pilot.lean) · [26 and a rigid case](SHORT26.md) · [Two joint wraps](WRAP-CASES.md) · [128-case theorem](Sample128.lean) · [Exact gap schedule](GAP-BLANK.md) · [Checks and credit](REVIEW58720256.md)
 
-Start with `python3 -B verify_opposite.py --numerical` for the corner proofs or `python3 -B verify_short18.py --pilot` for the first nine short paths. The [92,274,688-move control](MEGA88.md) and the [tracker](PROGRESS.md) have separate reproduction instructions.
+Start with `python3 -B verify_split168.py --fresh` for the two interruptions or `python3 -B verify_short19.py --pilot` for the first ten short paths. The [snapshot theorem](../../docs/Corner.md) and [guarded replay](../../docs/GuardedReplay.md) are available as library imports. For the viewer run `python3 -B corner_history.py --html /new/path/corners.html`. See the [verification guide](../../docs/Verification.md) for the full set of linked examples.
 
 [**When do two edges move together?**](RESULTS-50331648.md) · [Short study](SHORT38.md) · [First 22](Short38/Pilot.lean) · [Combined 100](Short38.lean) · [Powers of LR](LR-POWERS.md) · [Late gap returns](GAP-RETURN.md) · [50,331,648 moves](MEGA48.md)
 
@@ -34,9 +36,9 @@ Two primitive rules differing by one final R have rectangle delays of **21 and z
 
 For the primitive family **LᵏR**, k ≥ 3, the blank path begins translating at 24k + 6, full readings follow at 24k + 7 and a full rectangle works at 24k + 8. [Lean](SingleRight.lean) proves the classification for every lag, for both orientations, and establishes the [visit histogram](SingleRight/Visits.lean) and [flexibility](SingleRight/Flexibility.lean) of LᵏR.
 
-The [ledger](PROGRESS.md) counts **3,412 classifications from blank**, comprising the census of 3,171 and 241 of the 823 separate cases (234 flexible and seven rigid). All [886 frontier paths](Frontier35252.lean) have prepared-panel proofs (867 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other 582 separate cases have survey classifications only.
+The [ledger](PROGRESS.md) counts **3,433 classifications from blank**. These comprise the 3,171-path census, one of the [886 prepared paths](Frontier35252.lean) and 261 of the 823 separate cases (253 flexible and eight rigid). The remaining 885 prepared paths have matching numerical entrances and conditional proofs. The other 562 separate cases have survey predictions only.
 
-The [schedule through lag 35,252](Control88.lean) covers 866 spellings and 120,973,871 moves. The final two prefixes reach 524,288 each. The [long control](MEGA88.md) reaches 92,274,688. The [previous spacing benchmark](EXIT-SPACING.md) and [adaptive comparison](benchmark_mega48.py) test checkpoint choices.
+The [schedule through lag 35,252](Control100.lean) covers 866 spellings and 131,074,618 moves. The [long control](MEGA100.md) reaches its 102,375,435-move entrance from blank. The [previous spacing benchmark](EXIT-SPACING.md) and [adaptive comparison](benchmark_mega48.py) test checkpoint choices.
 
 [Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
 
