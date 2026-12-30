@@ -2,7 +2,7 @@
 
 [Lean classification](Return92.lean) · [Local proof](Return92/Local.lean) · [Solver](Return92/Solver.lean) · [All 14 bands](return92-bands.csv) · [Audit](verify_return92.py)
 
-For the primitive word `LLLRLLRLRRRLRRLL`, the proposed observation entrance is *T* = 32,941,419. One period takes 668 moves and translates by (−4, −2). Lean verifies the following **under two entrance hypotheses**.
+For the primitive word `LLLRLLRLRRRLRRLL`, the proposed observation entrance is *T* = 32,941,419. One period takes 668 moves and translates by (−4, −2). The [terminal certificate](Return92/Terminal.lean) leaves **one open condition**. The blank walk must reach the proposed state at move 32,940,032. Lean proves that the next 1,387 moves establish both hypotheses used in the classification.
 
 * `Arrival T` gives the proposed head and field on the whole forward sweep of the local panel. Agreement on the starting panel alone would be insufficient.
 * `Extra` gives the nine unread marks, domination of all relevant exterior marks and the blank complement outside the sweep in the active part of the quadrant.
@@ -33,4 +33,18 @@ For another rule choose a positive common step, and set `extraX` and `extraY` to
 python3 -B verify_return92.py --fresh --numerical
 ```
 
-The numerical option simulates the entrance and separately compares the actual lag fields for multipliers 1 through 200. The [generator](generate_return92.py) proposes the local data. A blank proof would still have to connect the physical prefix to both hypotheses, including sites far from the narrow moving panel. This work does not start that long Lean replay.
+The numerical option simulates the entrance and separately compares the actual lag fields for multipliers 1 through 200. The [generator](generate_return92.py) proposes the local data.
+
+## One remaining checkpoint
+
+The [terminal certificate](Return92/Terminal.lean) reduces the two hypotheses to the single equality `ReachedCut`. The true blank walk must reach a [proposed state](Return92/Tape.lean) at move **32,940,032**. The next **1,387 moves** are proved in a 576 × 752 sparse frame. The [theorem `masked`](Return92/Mask.lean) instead accepts an equality to *any* complete sparse tape in that frame with the prescribed pose and digit comparisons at 32,941,419. Under `ReachedCut`, `from_cut_return92` gives gaps at multipliers 90 and 183 and no gaps at 91 through 182. The terminal segment is detached. No Lean replay of the earlier 32,940,032 moves is claimed.
+
+An entrance test on the 19 × 18 window alone cannot certify remote marks. The farthest mark in the list is at (−316, −229), 12 columns west of the local window and 385 rows below it. The [layout](Return92/Layout.lean) uses the nine extremal points as steps of a boundary. For each column from −316 to −288 it checks every digit strictly above the highest dominating point through row 173. At or below that point a nonzero digit is already dominated. Under the endpoint equality, the complete decoded frame forces every cell west of −316 to be zero. Two extra columns at the east finish the narrow window. Lean proves the forward sweep lies in these tested regions or outside the frame. Inside the relevant quadrant it also proves that a nonzero digit either lies in the local active region or has an actual dominating witness.
+
+The masks compare **6,068 upper digits** and the **nine remote digits** in **38 tiles**, together with the terminal pose. Reusing [the gain-only comparison lemma](GainOnly/Mask.lean) avoids a second implementation of masked tile reads. The proposed tape fixes the exact nonzero phases of the nine witnesses. That is sufficient, even though the geometric argument needs only their presence. The [audit](verify_return92_mask.py) tests a wrong local phase, a changed or deleted far mark, a spurious mark above the boundary, a harmless change below it and missing comparisons.
+
+```sh
+python3 -B verify_return92_mask.py --fresh --numerical
+```
+
+The numerical option [regenerates](generate_return92_mask.py) the earlier and later tapes, cross-checks the entrance against the period-668 data and reproduces the masks. It leaves the blank reachability condition open.

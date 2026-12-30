@@ -49,6 +49,40 @@ jobs:
         working-directory: studies/primitive-highways
         run: python3 -B verify.py
 
+  columns:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the three interruptions, copy indices and remote marks
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_gap726.py --fresh --numerical
+          python3 -B gap726_view.py --output "$RUNNER_TEMP/gap726.html"
+          python3 -B verify_return92_mask.py --fresh --numerical
+      - name: Verify the seven pilots, all 200 paths and the separate rigid case
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short16.py --pilot
+          python3 -B verify_short16.py --combined
+          python3 -B explore_columns.py --output "$RUNNER_TEMP/paths200.html"
+      - name: Verify the gain-only prefix through 8388608 moves
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_eight.py
+
   corners:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -345,6 +379,11 @@ jobs:
         run: |
           python3 -B verify_mega72.py
           python3 -B verify_control72.py
+      - name: Verify the 83886080-move control, bridge and schedule
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega80.py
+          python3 -B verify_control80.py
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
@@ -354,3 +393,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after26.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-26.csv
           python3 -B studies/atlas-cohort/plan_after25.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-31.csv
           python3 -B studies/atlas-cohort/plan_after30.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-17.csv
+          python3 -B studies/atlas-cohort/plan_after16.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-19.csv

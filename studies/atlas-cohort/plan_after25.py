@@ -11,9 +11,9 @@ from verify_frontier import HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
-    # Reconstruct the ledger before the 30 flexible and one rigid proofs.
+    # Reconstruct the ledger at Short25, before the two later batches.
     for r in rows:
-        if r['study'] in ('Short 30','Rigid 30'):
+        if r['study'] in ('Short 30','Rigid 30','Short 16','Rigid 16'):
             r['blank_status'] = 'survey only'
     if (len({r['rule'] for r in rows}) != 4880 or
             Counter(r['blank_status'] for r in rows) != {
