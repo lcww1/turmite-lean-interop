@@ -11,7 +11,7 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
-[**Two ways to lose a rectangle change**](studies/atlas-cohort/SHORT38.md) · [100 primitive paths](studies/atlas-cohort/Short38.lean) · [Every power of LR](studies/atlas-cohort/LR-POWERS.md) · [How late can gaps return?](studies/atlas-cohort/GAP-RETURN.md) · [Scope and reproduction](studies/atlas-cohort/REVIEW50331648.md)
+[**When do two edges move together?**](studies/atlas-cohort/RESULTS-50331648.md) · [Short study](studies/atlas-cohort/SHORT38.md) · [100 primitive paths](studies/atlas-cohort/Short38.lean) · [Every power of LR](studies/atlas-cohort/LR-POWERS.md) · [How late can gaps return?](studies/atlas-cohort/GAP-RETURN.md) · [Scope and reproduction](studies/atlas-cohort/REVIEW50331648.md)
 
 [**Four clocks for a highway**](studies/atlas-cohort/RESULTS-35252.md) · A short account of the 62 blank proofs, the completed prepared frontier and how to verify the pilot.
 

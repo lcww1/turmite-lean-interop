@@ -1,6 +1,6 @@
 # Atlas classifications and onset times in Lean
 
-[**Two ways to lose a rectangle change**](SHORT38.md) · [First 22](Short38/Pilot.lean) · [Combined 100](Short38.lean) · [Powers of LR](LR-POWERS.md) · [Late gap returns](GAP-RETURN.md) · [50,331,648 moves](MEGA48.md)
+[**When do two edges move together?**](RESULTS-50331648.md) · [Short study](SHORT38.md) · [First 22](Short38/Pilot.lean) · [Combined 100](Short38.lean) · [Powers of LR](LR-POWERS.md) · [Late gap returns](GAP-RETURN.md) · [50,331,648 moves](MEGA48.md)
 
 Run `python3 -B verify_short38.py --pilot` for the first 22. [Reproduction and scope](REVIEW50331648.md) covers all 38 new blank proofs, the interactive 100-case explorer and a wider numerical test.
 
