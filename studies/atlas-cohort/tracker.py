@@ -657,7 +657,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3246,'conditional on entrance':886,'survey only':748} or
+            totals != {'proved from blank':3289,'conditional on entrance':886,'survey only':705} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -671,14 +671,16 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(r['all_different_blocks'] for r in batch) != 9 or
             sum(r['reused_moves'] for r in batch) != 2368 or
             sum(bool(r['checked_prefix']) for r in viewer) != 866 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 70642223 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 79030831 or
             sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 199 or
             sum(bool(r['line_minimum']) for r in viewer) != 328 or
             sum(r['line_accepts']=='false' for r in viewer) != 60 or
-            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675253562390 or
-            [r['rule'] for r in viewer if r['checked_prefix']=='41943040']!=['LLRRRRLRRLRLRLRR'] or
+            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675245173782 or
+            [r['rule'] for r in viewer if r['checked_prefix']=='50331648']!=['LLRRRRLRRLRLRLRR'] or
             sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=0 or
-            sum(r['study']=='Short 62' for r in viewer)!=62):
+            sum(r['study']=='Short 62' for r in viewer)!=62 or
+            sum(r['study']=='Short 38' for r in viewer)!=38 or
+            sum(r['study']=='LR powers' for r in viewer)!=5):
         raise ValueError('The tracker template needs a new census')
     template = (HERE/'tracker.html.in').read_text().replace('TIMINGROWS',timing_rows())
     template = template.replace('SPACINGROWS',spacing_rows())
@@ -697,6 +699,8 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
         encoded = json.dumps(data, separators=(',',':')).replace('<',r'\u003c')
         template = template.replace(token, encoded)
     dest.mkdir(parents=True,exist_ok=False)
+    from explore_hundred import build
+    (dest/'hundred.html').write_text(build(), encoding='utf-8')
     (dest/'short62.html').write_bytes((HERE/'short62.html').read_bytes())
     (dest/'last-failure.html').write_bytes((HERE/'last-failure.html').read_bytes())
     write_csv(dest/'Atlas-2-35252.csv', cited35252)
@@ -710,4 +714,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-35252.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-50331648.html').write_text(template, encoding='utf-8')

@@ -72,6 +72,8 @@ def ledger():
         (3,'Frontier through 12396','Frontier12396Export.lean',[]),
         (3,'Frontier through 24504','Frontier24504Export.lean',[]),
         (3,'Frontier through 35252','Frontier35252Export.lean',[]),
+        (4,'Short 38','Short38Export.lean',[]),
+        (4,'LR powers','LRPowersExport.lean',[]),
         (4,'Short 62','Short62Export.lean',[]),
         (4,'Segmented replay','FinalRExport.lean',[]),
         (4,'Segmented replay','LastFailureExport.lean',[]),
@@ -94,7 +96,7 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('Schedule35252Export.lean')
+    schedule = lean_rows('Schedule48Export.lean')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
                if study == 'Short frontier' or study.startswith('Frontier through ')}
@@ -114,7 +116,7 @@ def ledger():
         prefix = prefixes.get(w, '')
         rows.append(dict(r,priority=priority,study=label,blank_status=status,
                          numerical_entry='matched' if label and priority==3 else '',
-                         segmented_clock=clock if label in ('Short 62','Segmented replay') else '',
+                         segmented_clock=clock if label in ('Short 62','Short 38','LR powers','Segmented replay') else '',
                          family_clock=clock if label=='Single right family' else '',
                          entrance_clock=clock if priority==3 else '',
                          checked_prefix=prefix,
@@ -123,15 +125,15 @@ def ledger():
         (2,'proved from blank','flexible'): 3171,
         (3,'conditional on entrance','flexible'): 867,
         (3,'conditional on entrance','rigid'): 19,
-        (4,'proved from blank','flexible'): 73,
+        (4,'proved from blank','flexible'): 116,
         (4,'proved from blank','rigid'): 2,
-        (4,'survey only','flexible'): 736,
+        (4,'survey only','flexible'): 693,
         (4,'survey only','rigid'): 12,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 70642223 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1675253562390):
+    if (sum(prefixes.values()) != 79030831 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1675245173782):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -141,7 +143,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
     parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files for the new 2 and previous batches')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Frontier35252.Verified','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Control48','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')

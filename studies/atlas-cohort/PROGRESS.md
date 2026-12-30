@@ -1,15 +1,15 @@
 # Atlas verification programme
 
-30 December 2026 · [62 proofs from blank](SHORT62.md) · [Explorer](short62.html) · [Complete frontier](FRONTIER35252.md) · [Gap comparison](GAP-TYPES.md) · [Control](MEGA40.md) · [Review](REVIEW35252.md)
+30 December 2026 · [Short proofs](SHORT38.md) · [Checks and credit](REVIEW50331648.md) · [Previous report](RESULTS-35252.md)
 
 ## This round
 
 | Revised priority | Result |
 | --- | --- |
-| 1. Verify the short spellings from blank | **13 of 13 in the pilot, 62 of 62 in total.** [Lean](Short62.lean) proves all four clocks, exact start sets and flexible classifications. The 136,354 moves yield 31 examples with four distinct times. [The previous departure](Short62/Predecessor.lean) explains 33 initial failures. Thirteen require another conflicting cell. |
-| 2. Finish the prepared frontier | **886 of 886.** The [final two](FRONTIER35252.md) supply 68,388 departures and two more 524,288-move prefixes. All 886 numerical entrances match, still conditional in Lean. Grouping by line loses ten offsets at lag 33,136. [Two pairs](Frontier35252/Cyclic.lean) change classification under rotation of the literal spelling. |
-| 3. Compare the gap mechanisms | **Three conditional comparisons complete.** [Unequal, Four and Seven](GAP-TYPES.md) distinguish two threshold rises from one rise generating many gaps. With extra tape information the exact schedules cover every multiple, including gaps returning at 40 and 41 after 32 gapless multipliers. [Seven](GapTypes.lean) now has 16,384 blank moves proved separately. |
-| 4. Advance the nearest scheduled entrance | **41,943,040 moves.** [Four frame exits](MEGA40.md), 135,589 nonzero cells, 60,432,395 moves still to prove. [ReplayCut](../../TurmiteInterop/ReplayCut.lean) allows cuts within a checkpoint interval. Matched split trials compare adaptive intervals with 512 and 1,024. |
+| 1. Verify the 38 primitive candidates | **22 of 22 first, then all 38.** The [combined 100](Short38.lean) have 49 four-clock cases. Lean explains all 50 missing rectangle runs, including two different deficits of two. |
+| 2. Classify powers of LR | **Every positive exponent.** The [family theorem](LR-POWERS.md) proves the gap at lag 104 and the exact schedule at every larger multiple. Five new flexible entries. |
+| 3. Isolate the exterior cells and test late returns | **Exact criterion under Four’s local entrance.** [Five cells](GAP-RETURN.md) explain three interruptions with the indicated local success checks. A seeded primitive LLR family proves arbitrarily late returns. The analogue from blank remains open. |
+| 4. Reach 50,331,648 moves | **Four exact exits and a working entrance handoff.** The [control](MEGA48.md) has 154,640 nonzero cells. The [LR demonstration](Mega48Handoff.lean) reaches an actual entrance inside a saved block. |
 
 ## Programme priorities
 
@@ -30,13 +30,13 @@ Earlier studies · [Four onset times](TWELVE.md) · [Any lag and drift](TWELVE-A
 | 1. Formalise the visit-count theorem | **Complete** | [Exact visit counts](../../TurmiteInterop/VisitCount.lean) and [grouped minimum check](../../TurmiteInterop/GroupedVisits.lean). Two paths with minimum two exhibit opposite outcomes. |
 | 2. Verify the prefix cohort and totals | **3,171 of 3,171 from blank** | [86 openings](Cohort/History/Atlas.lean) and [13 power projections](Cohort/Projections.lean) yield [3,148 primitive spellings and 23 proper powers](Cohort/Totals.lean), all flexible. [99 trace keys](Cohort/Traces.lean) occur, 98 among primitive words. |
 | 3. Verify conditional propagation | **886 of 886 conditional** | The [first 20](Frontier.lean), [126](ShortFrontier.lean), [171](Frontier256.lean), [135](Frontier320.lean), [106](Frontier420.lean), [77](Frontier576.lean), [55](Frontier726.lean), [45](Frontier876.lean), [35](Frontier1124.lean), [31](Frontier1296.lean), [24](Frontier1662.lean), [19](Frontier2060.lean), [14](Frontier3048.lean), [11](Frontier3884.lean), [7](Frontier6668.lean), [6](Frontier12396.lean), [2](Frontier24504.lean) and [2](Frontier35252.lean) cases give 867 flexible and 19 rigid results. This covers the frontier through lag 35,252. All numerical entrances matched. |
-| 4. Extend proofs from blank | **75 of 823 from blank** | The [rigid control](Cohort/Control.lean), [LR](Segmented/LR.lean), [LLLLLLRRLRL](Segmented/LLLLLLRRLRL.lean), [LLLLLLLLRRR](ELEVEN.md) and [LLLLLRRLLRLL](TWELVE.md) are proved. For the last rule, [no lag or drift](TWELVE-ALL.md) can improve on 162 for position, 163 for pose or turns, 187 for observations and 223 for a full rectangle. The [two additional rules](PAIR259.md) both first pass at 259. Lean proves their [least shared rectangle](PAIR-ALL.md) for any later interval. For [LLLLLLRRRRLRL](Thirteen.lean), the four times are **210, 211, 233 and 291**. A 35-cell rectangle first works at 320. For [L¹⁰R and L¹¹R](SINGLE-RIGHT.md), the full reading starts at 247 and 271 and the first rectangle follows one move later. [Two more](FINAL-R.md) have rectangle delays of 21 and zero. [LLRL](LAST-FAILURE.md) has two 152-start gaps and a visit minimum of one. The [62 short proofs](SHORT62.md) add 62 flexible paths. The 748 others remain open. |
+| 4. Extend proofs from blank | **118 of 823 from blank** | The [rigid control](Cohort/Control.lean), [LR](Segmented/LR.lean), [LLLLLLRRLRL](Segmented/LLLLLLRRLRL.lean), [LLLLLLLLRRR](ELEVEN.md) and [LLLLLRRLLRLL](TWELVE.md) are proved. For the last rule, [no lag or drift](TWELVE-ALL.md) can improve on 162 for position, 163 for pose or turns, 187 for observations and 223 for a full rectangle. The [two additional rules](PAIR259.md) both first pass at 259. Lean proves their [least shared rectangle](PAIR-ALL.md) for any later interval. For [LLLLLLRRRRLRL](Thirteen.lean), the four times are **210, 211, 233 and 291**. A 35-cell rectangle first works at 320. For [L¹⁰R and L¹¹R](SINGLE-RIGHT.md), the full reading starts at 247 and 271 and the first rectangle follows one move later. [Two more](FINAL-R.md) have rectangle delays of 21 and zero. [LLRL](LAST-FAILURE.md) has two 152-start gaps and a visit minimum of one. The [62 short proofs](SHORT62.md) add 62 flexible paths. The [next 38](SHORT38.md) and [five powers](LR-POWERS.md) add 43 more. The other 705 remain open. |
 
-Priority 4 covers the 823 spellings outside both the 3,171-row prefix cohort and the 886-row frontier. Its 748 open cases and all 886 frontier cases together give the 1,634 spellings still awaiting an unconditional proof.
+Priority 4 covers the 823 spellings outside both the 3,171-row prefix cohort and the 886-row frontier. Its 705 open cases and all 886 frontier cases together give the 1,591 spellings still awaiting an unconditional proof.
 
 ## Verified progress toward frontier entrances
 
-The [Lean schedule](Frontier35252/Schedule.lean) keeps the longest proved blank prefix for each of 866 spellings.
+The [Lean schedule](Control48.lean) keeps the longest proved blank prefix for each of 866 spellings.
 
 | Moves per prefix | Rules | Moves proved |
 | ---: | ---: | ---: |
@@ -54,32 +54,32 @@ The [Lean schedule](Frontier35252/Schedule.lean) keeps the longest proved blank 
 | 262,144 | 14 | 3,670,016 |
 | 524,288 | 21 | 11,010,048 |
 | 1,048,576 | 7 | 7,340,032 |
-| [41,943,040](Mega40.lean) | 1 | 41,943,040 |
-| **Total** | **866** | **70,642,223** |
+| [50,331,648](Mega48.lean) | 1 | 50,331,648 |
+| **Total** | **866** | **79,030,831** |
 
-The scheduled walks require **1,675,253,562,390 more moves** to reach their proposed clocks. The [partition](Frontier35252/Coverage.lean) identifies 20 other proved frontier records outside the schedule. The increase of **9,437,184 proved moves** consists of 1,048,576 for the new pair and another 8,388,608 for the control. The benchmark replays concern earlier moves. The separate 16,384 moves for Seven and the 62 complete paths lie outside the frontier schedule.
+The scheduled walks require **1,675,245,173,782 more moves** to reach their proposed clocks. The [partition](Frontier35252/Coverage.lean) identifies 20 other proved frontier records outside the schedule. The increase of **8,388,608 proved moves** extends just the long control. A further 52,043,787 moves and an entrance comparison remain on that spelling. The schedule excludes the separate Seven experiment and the complete short paths.
 
 ## Accounting by literal spelling
 
 | Status on the blank path | Flexible | Rigid | Total |
 | --- | ---: | ---: | ---: |
-| Unconditional Lean proof | 3,244 | 2 | 3,246 |
+| Unconditional Lean proof | 3,287 | 2 | 3,289 |
 | Lean proof conditional on entrance, numerical entrance matched | 867 | 19 | 886 |
-| Survey prediction only in this project | 736 | 12 | 748 |
+| Survey prediction only in this project | 693 | 12 | 705 |
 | **Illustrated survey** | **4,847** | **33** | **4,880** |
 
-The categories are disjoint. Of the 1,634 spellings still lacking unconditional blank proofs, 1,620 are primitive. The survey predicts 1,589 flexible and 31 rigid among those primitive spellings. [Survey membership](../primitive-highways/survey/) and sums across the separate studies are checked computationally. The study-specific Lean censuses have their own explicit lists.
+The categories are disjoint. Of the 1,591 spellings still lacking unconditional blank proofs, 1,582 are primitive. The survey predicts 1,551 flexible and 31 rigid among those primitive spellings. [Survey membership](../primitive-highways/survey/) and sums across the separate studies are checked computationally. The study-specific Lean censuses have their own explicit lists.
 
-Run `python3 -B studies/atlas-cohort/progress.py /new/path/progress.csv --tracker /new/path/viewer` from the repository root. Use new paths. The [offline tracker](tracker.py) opens on the short proofs and the two new conditional records. It includes both phase comparisons, the control exits and the checkpoint trial. Keep `short62.html` and `last-failure.html` beside the tracker to open the interactive examples. Omit `--tracker` for just the ledger.
+Run `python3 -B studies/atlas-cohort/progress.py /new/path/progress.csv --tracker /new/path/viewer` from the repository root. Use new paths. The [offline tracker](tracker.py) opens on the short proofs and the last two prepared records. It includes both phase comparisons, the control exits and the checkpoint trial. Keep `hundred.html` and `last-failure.html` beside the tracker to open the interactive examples. Omit `--tracker` for just the ledger.
 
 
 ## Review and revised priorities
 
-The frontier target is complete for prepared entrances. The new sample proves 62 blank classifications for much less replay than the nearest remaining frontier entrance. It is selected by cost and has no interruptions, so it cannot estimate the prevalence of gaps. The three multiple-gap studies supply new timing theorems but do not establish their visit classifications from blank. The ledger therefore keeps their survey status.
+The 43 new classifications justify continuing short replays. The [wider boundary test](REVIEW50331648.md) also changes the order of work. Pair a modest extension of the census with a deliberate attempt to disprove generalizations. The [next roster](next-30.csv) comes from [screening the remaining survey entries](plan_after38.py). These are planning data.
 
-1. **Continue the short proofs in two stages.** [Numerical screening](plan_next.py) finds another 22 primitive flexible candidates through *T + p ≤ 10,000* requiring 151,584 moves. Then take the 16 further primitive cases through 15,000. Check the exterior bound and seek the first example with more than one unit of slack against the general bound.
-2. **Study repeated LR as one family.** The remaining five through 15,000 are powers two through six of LR. All five predict observation onset 10,077 and the same 28 failures at 10,153–10,180. Reuse the existing LR path and power transfer. Check read phases and rectangle conflicts separately, since a shared turn sequence cannot settle either.
-3. **Reduce the extra hypothesis for large lags.** Seek an exact criterion for which off-path marks must be supplied in addition to the local entrance. Start with the cell at (81, −323) for Four. Determine whether a late return of gaps can be arbitrarily delayed. The primitive blank unbounded-gap question is still open.
-4. **Continue one long control to 50,331,648 moves.** Keep the 1,024-move default with measured exceptions and test a direct handoff to a real entrance on a shorter example. This leaves 52,043,787 moves on the control. Keep the 75,954,500-move remainder for Seven separate until its proof cost is justified.
+1. **Verify 26 primitive candidates through 25,000 moves.** Start with 14 through 20,000, costing 244,359 moves in total. The next 12 add 268,231. Plan for lag 6,828 and test smaller batches of profile comparisons. Then test the predicted rigid case `LLLLRLRLLLRRR` at 47,898 moves with a rigidity proof.
+2. **Test the boundary exceptions.** Start with the proposed paired boundary in `LLRRLLLRLRR` at lag 62, costing 547,595 moves. Next try `LRRRRLRRRLLRRR`. For `LLRRLLR` first check the proposed gain alone on a prepared panel, preserving an explicit entrance hypothesis. The full route requires 80,669,279 moves.
+3. **Separate seeded from blank late returns.** Use the exact exterior criterion to search for later interruptions in primitive blank candidates. Prioritize proving the small local hypotheses for Four and identifying what a positive or negative search can establish. Keep the 75,954,500-move remainder for Seven separate.
+4. **Extend the control to 58,720,256.** Keep 1,024 moves as the default with the measured refinements. Rehearse the terminal comparison on the actual query set before investing in the final suffix. That milestone would leave 43,655,179 moves.
 
 The original east-frontier certificates and the comparison with Boersma’s separate classical proof remain open interoperability work.

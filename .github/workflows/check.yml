@@ -204,8 +204,26 @@ jobs:
           python3 -B verify_mega40.py
           python3 -B benchmark_mega40.py
           python3 -B verify_35252.py --replay --fresh
+      - name: Check the next 38, the LR family and delayed gap returns
+        working-directory: studies/atlas-cohort
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          python3 -B verify_short38.py --pilot
+          python3 -B verify_short38.py
+          python3 -B verify_lr_powers.py --fresh
+          python3 -B verify_gap_return.py --numerical --fresh
+          python3 -B verify_wrap.py --scan
+      - name: Check the 50331648-move control and the LR entrance handoff
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_mega48.py --handoff-only --fresh
+          python3 -B verify_mega48.py
+          python3 -B benchmark_mega48.py
+          python3 -B verify_control48.py
       - name: Check the combined Atlas ledger
         run: |
           python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
           python3 -B studies/atlas-cohort/plan_short.py "$RUNNER_TEMP/atlas-progress.csv"
-          python3 -B studies/atlas-cohort/plan_next.py "$RUNNER_TEMP/atlas-progress.csv"
+          python3 -B studies/atlas-cohort/plan_next.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-43.csv
+          python3 -B studies/atlas-cohort/plan_after38.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-30.csv

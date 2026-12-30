@@ -21,6 +21,7 @@ from tempfile import TemporaryDirectory
 from benchmark_exit_spacing import batch
 from benchmark_frequent import ENV
 from benchmark_long_spacing import digest
+import generate_mega40
 from generate_mega40 import MEGA40
 from generate_quad import HERE, WORD, append
 
@@ -33,9 +34,9 @@ INPUTS = HERE/'Mega40'
 ROWS = HERE/'mega40-spacing.csv'
 
 
-def trial(source,t,step):
+def trial(source,t,step,plan=MEGA40):
     """Retain only the snapshots and local tiles used by this interval."""
-    m = MEGA40
+    m = plan
     grid = 'grid'+str(bisect_left(m.exits,t+1)) if t<m.exits[-1] else 'grid'
     times = list(range(t,t+1025,step))
     if (times[-1]!=t+1024 or any(i not in m.times for i in times)
@@ -50,7 +51,7 @@ def trial(source,t,step):
     uses = Counter(re.findall(token,'\n'.join(states.values())))
     names = {k:v for k,v in local.items() if uses[k]>1}
     inline = {k:v for k,v in local.items() if uses[k]==1}
-    lines = ['import Mega40.Shared','namespace Control',
+    lines = [f'import {m.name}.Shared','namespace Control',
              'open AtlasFrontier TurmiteInterop TurmiteInterop.SparseReplay',
              f'open TurmiteLean.Highways.Frontier.{WORD} (band)',f'open {m.ns}',
              'set_option autoImplicit false','set_option maxRecDepth 65536',
@@ -70,24 +71,26 @@ def trial(source,t,step):
     return '\n'.join(lines)
 
 
-def jobs():
+def jobs(plan=MEGA40):
     """Counterbalance within each interval, repeating in exact reverse order."""
-    m = MEGA40
-    if len(m.split)!=25 or len(m.quarter)!=15 or m.step!=1024:
+    m = plan
+    expected = {'Mega40': (25,15), 'Mega48': (25,6)}
+    if (len(m.split),len(m.quarter))!=expected.get(m.name) or m.step!=1024:
         raise ValueError('Unexpected adaptive policy')
-    shared = digest((INPUTS/'Shared.lean').read_bytes())
-    cases = sorted(m.split+m.quarter,key=lambda t:digest(f'mega40-{t}'.encode()))
+    inputs = INPUTS if m.name=='Mega40' else HERE/m.name
+    shared = digest((inputs/'Shared.lean').read_bytes())
+    cases = sorted(m.split+m.quarter,key=lambda t:digest(f'{m.name.lower()}-{t}'.encode()))
     by_kind = Counter()
     queue = []
     for t in cases:
         block = m.ends[bisect_left(m.ends,t+1024)]
-        source = (INPUTS/f'Block{block}.lean').read_bytes()
+        source = (inputs/f'Block{block}.lean').read_bytes()
         chosen = 256 if t in m.quarter else 512
         steps = [256,512,1024] if chosen==256 else [512,1024]
         k = by_kind[chosen]%len(steps)
         by_kind[chosen]+=1
         for step in steps[k:]+steps[:k]:
-            text = trial(source.decode(),t,step)
+            text = trial(source.decode(),t,step,m)
             queue.append(((t,t+1024,chosen,step,block,len(text.encode()),
                           shared,digest(source),digest(text.encode())),text))
     for r,group in [(1,queue),(2,queue[::-1])]:
@@ -106,7 +109,7 @@ def measure(tools,text):
         return (*build[:3],*replay[:3],(folder/'Control.olean').stat().st_size)
 
 
-def benchmark():
+def benchmark(plan=MEGA40):
     if sys.platform not in ('darwin','linux') or 'LEAN_PATH' not in os.environ:
         raise RuntimeError('Use lake env on macOS or Linux')
     tools = Path(subprocess.check_output(['lean','--print-prefix'],text=True).strip())/'bin'
@@ -114,7 +117,7 @@ def benchmark():
     if not version.startswith('Lean (version 4.37.1,'):
         raise ValueError('Use the pinned Lean release')
     host = (platform.platform(),os.cpu_count(),version,platform.python_version(),1)
-    work = list(jobs())
+    work = list(jobs(plan))
     for step in (1024,512,256):
         print('Warm-up',step,file=sys.stderr,flush=True)
         measure(tools,next(text for spec,text in work if spec[5]==step))
@@ -129,18 +132,18 @@ def benchmark():
         sys.stdout.flush()
 
 
-def validate(path):
+def validate(path,plan=MEGA40):
     """Check schedule, Lean inputs, metric consistency and host identity."""
     with path.open(newline='') as src:
         reader = csv.DictReader(src,strict=True)
         if reader.fieldnames!=FIELDS:
             raise ValueError('Changed columns')
         rows = list(reader)
-    if len(rows)!=190:
+    if len(rows)!=2*(2*len(plan.split)+3*len(plan.quarter)):
         raise ValueError('Incomplete ledger')
     host,previous,duration = None,None,None
     sizes,values = {},{}
-    for (spec,_),row in zip(jobs(),rows,strict=True):
+    for (spec,_),row in zip(jobs(plan),rows,strict=True):
         if None in row or not all(row.values()) or tuple(row[k] for k in META)!=tuple(map(str,spec)):
             raise ValueError('Changed schedule, input block or generated Lean text')
         machine = tuple(row[k] for k in ENV)
@@ -165,10 +168,10 @@ def validate(path):
     return values
 
 
-def report(values):
+def report(values,plan=MEGA40):
     loads = [v[k] for v in values.values() for k in ('load1_start','load1_end')]
     print('One-minute load minimum/median/maximum',min(loads),median(loads),max(loads))
-    for cases,step in [(MEGA40.split,512),(MEGA40.quarter,512),(MEGA40.quarter,256)]:
+    for cases,step in [(plan.split,512),(plan.quarter,512),(plan.quarter,256)]:
         print(len(cases),'intervals in two rounds;',step,'compared with 1024')
         print('metric                     baseline  candidate    paired median  smaller')
         for k in next(iter(values.values())):
@@ -181,23 +184,23 @@ def report(values):
                   f' {median(ratios):+12.2f}% {sum(x<0 for x in ratios):5}/{len(ratios)}')
 
 
-def sizes():
+def sizes(baseline=MEGA40,source=generate_mega40,compact=None):
     """Exact source byte counts for three schedules. Only the adaptive schedule is built in full."""
     from dataclasses import replace
-    from generate_mega40 import Checkpoints, checkpoints, literal, pack
+    from generate_mega8 import Checkpoints
     from generate_octa import proposals
 
-    origin = checkpoints().origin
+    origin = source.checkpoints().origin
     print('policy,intervals,shared_bytes,block_bytes,other_bytes,total_bytes')
-    for name,plan in [('adaptive',MEGA40),
-                      *[(str(n),replace(MEGA40,step=n,split=(),quarter=())) for n in (512,1024)]]:
+    for name,plan in [('adaptive',baseline),
+                      *[(str(n),replace(baseline,step=n,split=(),quarter=())) for n in (512,1024)]]:
         sizes = Counter()
-        stream = proposals(plan,Checkpoints(origin,plan),pack=pack,literal=literal)
+        stream = proposals(plan,Checkpoints(origin,plan),pack=source.pack,literal=source.literal)
         for path,text in stream:
-            # Compaction is an identity on every schedule at this endpoint.
+            # Mega40 stores an identity repack. Other schedules may shift tiles.
             if path.name=='Compact.lean':
-                text = path.read_text()
-            if plan==MEGA40 and text.encode()!=path.read_bytes():
+                text = path.read_text() if compact is None else compact(text,plan)
+            if plan==baseline and text.encode()!=path.read_bytes():
                 raise ValueError('Unexpected production source '+str(path))
             key = 'blocks' if path.stem.startswith('Block') else ('shared' if path.stem=='Shared' else 'other')
             sizes[key]+=len(text.encode())
@@ -205,16 +208,20 @@ def sizes():
               sum(sizes.values()),sep=',',flush=True)
 
 
-if __name__=='__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(plan=MEGA40,source=generate_mega40,compact=None,rows=ROWS,description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--run',action='store_true',help='time new proofs, using lake env')
     modes.add_argument('--sizes',action='store_true',help='regenerate full schedule sizes')
-    modes.add_argument('--csv',type=Path,default=ROWS)
+    modes.add_argument('--csv',type=Path,default=rows)
     args = parser.parse_args()
     if args.run:
-        benchmark()
+        benchmark(plan)
     elif args.sizes:
-        sizes()
+        sizes(plan,source,compact)
     else:
-        report(validate(args.csv))
+        report(validate(args.csv,plan),plan)
+
+
+if __name__=='__main__':
+    main()

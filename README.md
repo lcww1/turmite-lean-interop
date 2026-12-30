@@ -11,11 +11,13 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Two ways to lose a rectangle change**](studies/atlas-cohort/SHORT38.md) · [100 primitive paths](studies/atlas-cohort/Short38.lean) · [Every power of LR](studies/atlas-cohort/LR-POWERS.md) · [How late can gaps return?](studies/atlas-cohort/GAP-RETURN.md) · [Scope and reproduction](studies/atlas-cohort/REVIEW50331648.md)
+
 [**Four clocks for a highway**](studies/atlas-cohort/RESULTS-35252.md) · A short account of the 62 blank proofs, the completed prepared frontier and how to verify the pilot.
 
 [**The departure just before a highway begins**](studies/atlas-cohort/SHORT62.md) · [Explore 62 proofs](studies/atlas-cohort/short62.html) · [Lean census](studies/atlas-cohort/Short62.lean) · [Checks and attribution](studies/atlas-cohort/REVIEW35252.md)
 
-For **62 primitive rules from blank**, Lean proves the exact starts for positions, poses, observations and rectangles. In 31 cases all four clocks differ. The cell just left forces 33 rectangle delays. A further 13 need a different conflicting cell. In [three longer examples](studies/atlas-cohort/GAP-TYPES.md), conditional on specified tape data, increasing the lag can bring gaps back after 32 gapless multiples.
+For **100 primitive rules from blank**, Lean proves the exact starts for positions, poses, observations and rectangles. In 49 cases all four clocks differ. The cell just left forces 59 rectangle delays. A further 20 need a different conflicting cell. In [three longer examples](studies/atlas-cohort/GAP-TYPES.md), conditional on specified tape data, increasing the lag can bring gaps back after 32 gapless multiples.
 
 
 [**When does a highway rectangle stop failing?**](studies/atlas-cohort/LAST-FAILURE.md) · [Interactive examples](studies/atlas-cohort/last-failure.html) · [Lean](studies/atlas-cohort/LastFailure.lean) · [Review](studies/atlas-cohort/REVIEW24504.md)
@@ -26,7 +28,7 @@ On blank `LLRL`, two intervals of **152 failures** interrupt the successful star
 
 Two primitive rules agree on their first 124 turns. One waits **21 moves** from full observation agreement to a successful rectangle. The other waits **zero**. [Lag reduction](studies/atlas-cohort/Corner/Reduction.lean) rules out an earlier success by taking a multiple. In [LLR](studies/atlas-cohort/FinalR/LLR.lean), rectangles actually stop working at 52 and resume at 56. [Every translating observation tail from blank](studies/atlas-cohort/Corner/Permanent.lean) eventually admits rectangles for all multiples simultaneously.
 
-Of 4,880 Atlas spellings, [**3,246 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). All [886 frontier paths through lag 35,252](studies/atlas-cohort/FRONTIER35252.md) have conditional proofs and matching numerical entrances. For the remaining 748 the visit classifications are survey predictions. The [long control](studies/atlas-cohort/MEGA40.md) now covers 41,943,040 moves. The library’s [ReplayCut](TurmiteInterop/ReplayCut.lean) can stop a verified segment at any intervening clock.
+Of 4,880 Atlas spellings, [**3,289 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). All [886 frontier paths through lag 35,252](studies/atlas-cohort/FRONTIER35252.md) have conditional proofs and matching numerical entrances. For the remaining 705 the visit classifications are survey predictions. The [long control](studies/atlas-cohort/MEGA48.md) now covers 50,331,648 moves. The library’s [ReplayCut](TurmiteInterop/ReplayCut.lean) can stop a verified segment at any intervening clock.
 
 [**One right turn, every length from four**](studies/atlas-cohort/SINGLE-RIGHT.md) · [Lean statements](studies/atlas-cohort/SingleRight.lean) · [Interactive comparison](studies/atlas-cohort/single-right.html) · [Atlas through lag 6,668](studies/atlas-cohort/FRONTIER6668.md) · [Review](studies/atlas-cohort/REVIEW6668.md)
 

@@ -11,7 +11,7 @@ from verify_frontier import HERE, SURVEY, check_axioms, run
 from verify_gaps import ATLAS, decider
 
 
-def validate(rows, pilot=False, atlas=None):
+def validate(rows, pilot=False, atlas=None, roster=None):
     with SURVEY.open() as f:
         survey = {r['rule']:r for r in csv.DictReader(f)}
     catalog = {}
@@ -20,14 +20,15 @@ def validate(rows, pilot=False, atlas=None):
             raise ValueError('Expected Atlas 538579e data/highways.csv')
         with atlas.open() as f:
             catalog = {r['rule']:r for r in csv.DictReader(f)}
-    plan = gen.inputs()[:13 if pilot else 62]
-    if (len(rows)!=(13 if pilot else 62) or
+    expected = (13 if pilot else 62) if roster is None else len(roster)
+    plan = gen.inputs()[:expected] if roster is None else roster
+    if (len(rows)!=expected or
             [r['rule'] for r in rows]!=[r['rule'] for r in plan] or
             len(set(r['rule'] for r in rows))!=len(rows)):
         raise ValueError('Incorrect sample')
     for r,s in zip(rows,plan):
         w = r['rule']
-        if (any(r[k]!=v for k,v in survey[w].items()) or any(r[k]!=s[v] for k,v in
+        if (any(r[k]!=v for k,v in survey[w].items()) or any(r[k]!=str(s[v]) for k,v in
                 zip('clock period dx dy min_visits delay box_runs run_bound'.split(),
                     'T p dx dy minimum permanent_delay box_runs run_bound'.split()))):
             raise ValueError('Mismatched row '+w)
@@ -99,6 +100,12 @@ example : ¬ ∃ q v, Good LLLLRLRRLLR.band.word 309 q v :=
                  ['AtlasFrontier.LastFailure.'+n for n in generic],examples)
     if fresh:
         run(HERE,'lake','env','leanchecker','--fresh','--verbose',module)
+    compare(rows,checkout)
+    print(len(rows),'blank proofs,',sum(int(r['delay']) for r in rows),'failed starts from onset')
+    return raw
+
+
+def compare(rows,checkout):
     if checkout:
         # Run the original code in isolation, without loading the rest of the checkout.
         tests = [(r['rule'],*(int(r[k]) for k in ('period','dx','dy','clock','rectangle')))
@@ -108,8 +115,6 @@ for w,p,x,y,t,s in {tests!r}:
     times = [*range(t-1,s+2),s+p]
     test(w,p,(x,y),[(i,s<=i) for i in times],(1,-1))
 """)
-    print(len(rows),'blank proofs,',sum(int(r['delay']) for r in rows),'failed starts from onset')
-    return raw
 
 
 if __name__=='__main__':

@@ -167,3 +167,21 @@ name = "GapTypes"
 
 [[lean_lib]]
 name = "Short62"
+
+[[lean_lib]]
+name = "Mega48"
+
+[[lean_lib]]
+name = "LRPowers"
+
+[[lean_lib]]
+name = "Short38"
+
+[[lean_lib]]
+name = "GapReturn"
+
+[[lean_lib]]
+name = "Mega48Handoff"
+
+[[lean_lib]]
+name = "Control48"

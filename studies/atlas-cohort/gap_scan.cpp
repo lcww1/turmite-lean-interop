@@ -37,7 +37,11 @@ struct Board {
             f(k.first+i%128,k.second+i/128);
     }
 };
-int main(){
+int main(int argc, char **argv){
+    // Also usable as a diagnostic on its own. At the proposed onset,
+    // distinguish losing the predecessor from adding a new extreme point.
+    bool wrap = argc==2 && string(argv[1])=="--wrap";
+    if(argc!=1 && !wrap) return 2;
     string w;
     I T,p,dx,dy;
     while(cin>>w>>T>>p>>dx>>dy){
@@ -48,9 +52,11 @@ int main(){
         I x=0,y=0;
         // Reflect each decreasing axis to simplify the interval arithmetic.
         I sx=dx<0?-1:1,sy=dy<0?-1:1,u=dx*sx,v=dy*sy;
+        Point predecessor{};
         vector<Point> path; path.reserve(p);
         for(I t=0;t<T+p;t++){
-            if(t==T){start.tiles=end.tiles;h0=h;}
+            if(t==T-1) predecessor={x*sx,y*sy};
+            if(t==T){if(!wrap) start.tiles=end.tiles;h0=h;}
             if(t>=T) path.push_back({x*sx,y*sy});
             auto &z=end.at(x,y);
             h=(h+(w[z]=='R'?1:3))&3;
@@ -60,6 +66,17 @@ int main(){
         if(h!=h0||x*sx!=path[0].x+u||y*sy!=path[0].y+v) return 3;
         Box full{path[0].x,path[0].x,path[0].y,path[0].y};
         for(auto z:path) full.add(z);
+        if(wrap){
+            if(!T || path.back().x!=predecessor.x+u || path.back().y!=predecessor.y+v) return 4;
+            Box before{predecessor.x,predecessor.x,predecessor.y,predecessor.y};
+            for(I i=0;i<p-1;i++) before.add(path[i]);
+            auto outside=[](Box b,Point z){
+                return z.x<b.a || z.x>b.b || z.y<b.c || z.y>b.e;
+            };
+            cout<<w<<','<<outside(full,predecessor)<<','<<outside(before,path.back())
+                <<','<<!before.same(full)<<'\n';
+            continue;
+        }
         set<pair<I,I>> conflict;
         auto test=[&](I a,I b){
             if(a*sx>=full.a && b*sy>=full.c && (u||a*sx<=full.b) && (v||b*sy<=full.e)

@@ -162,9 +162,33 @@ The [41,943,040-move control](../studies/atlas-cohort/MEGA40.md) and [886 prepar
 python3 -B verify_mega40.py
 python3 -B benchmark_mega40.py
 python3 -B verify_35252.py --replay --fresh
+```
+
+### The next 38 blank proofs and the 50,331,648-move control
+
+In `studies/atlas-cohort`, the [first 22](../studies/atlas-cohort/Short38/Pilot.lean) and the [combined sample](../studies/atlas-cohort/SHORT38.md) build independently of the long control. For the 100-case explorer choose a writable destination. The optional wider scan repeats about 10.6 billion moves.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -B verify_short38.py --pilot
+python3 -B verify_short38.py --fresh
+python3 -B explore_hundred.py --output /new/path/hundred.html
+python3 -B verify_lr_powers.py --fresh
+python3 -B verify_gap_return.py --numerical --fresh
+python3 -B verify_wrap.py --scan
+python3 -B verify_mega48.py --handoff-only --fresh
+```
+
+The cumulative ledger needs the complete control and all previous frontier batches. Reserve substantial disk space and time for a clean build. Use a new output filename and a new tracker directory. The aggregate is a checked crosswalk of the Lean exports with the survey.
+
+```sh
+python3 -B verify_mega48.py
+python3 -B benchmark_mega48.py
+python3 -B verify_control48.py
 python3 -B progress.py /new/path/progress.csv --tracker /new/path/tracker
 python3 -B plan_short.py /new/path/progress.csv
-python3 -B plan_next.py /new/path/progress.csv
+python3 -B plan_next.py /new/path/progress.csv | cmp - next-43.csv
+python3 -B plan_after38.py /new/path/progress.csv | cmp - next-30.csv
 ```
 
 ## Independent statement comparison
