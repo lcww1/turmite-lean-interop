@@ -126,14 +126,26 @@ For [the final-R pair and LLR](../studies/atlas-cohort/FINAL-R.md), the [six cas
 ```sh
 python3 -B verify_final_r.py --fresh
 python3 -B verify_mega24.py
-python3 -B verify_12396.py --replay --fresh
+python3 -B verify_12396.py --replay
 python3 -B verify_long_spacing.py
 lake env leanchecker --verbose LongSpacing
 python3 -B benchmark_long_spacing.py
-python3 -B progress.py /new/path/ledger.csv --tracker /new/path/view
 ```
 
 The pair can be checked separately from the large prefix builds. For an optional comparison of 2,946 fresh inputs on the original decider, add `--mcnamara CHECKOUT` to the first command. The pinned revision is the same as for the earlier comparisons. The 12,396 verifier's `--fresh` covers the cumulative schedule, including the 25,165,824-move control. The [frontier note](../studies/atlas-cohort/FRONTIER12396.md) distinguishes the default replay sample from a rerun of all six numerical entrances. Use new output paths for the ledger and tracker.
+
+### Last failures and the frontier through 24,504
+
+The [gap study](../studies/atlas-cohort/LAST-FAILURE.md) can run independently of the large frontier builds. In `studies/atlas-cohort`, check it with the first command. Omit `--scan` to skip the full numerical scan while keeping the 21 direct cross-checks. Optional inputs are documented in the [review](../studies/atlas-cohort/REVIEW24504.md). The remaining commands check the [long control](../studies/atlas-cohort/MEGA32.md), [two panels](../studies/atlas-cohort/FRONTIER24504.md), [checkpoint pilot](../studies/atlas-cohort/EXIT-SPACING.md) and ledger. The cumulative fresh replay is expensive and includes the earlier frontier batches.
+
+```sh
+python3 -B verify_gaps.py --fresh --scan
+python3 -B verify_mega32.py
+python3 -B verify_24504.py --replay --fresh
+python3 -B verify_exit_spacing.py
+python3 -B benchmark_exit_spacing.py
+python3 -B progress.py /new/path/ledger.csv --tracker /new/path/view
+```
 
 ## Independent statement comparison
 

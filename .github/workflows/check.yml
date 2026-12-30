@@ -73,7 +73,7 @@ jobs:
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
       - name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
-      # Frontier12396.Verified includes all earlier prefix batches and Mega24.
+      # Frontier24504.Verified includes all earlier prefix batches and Mega32.
       - name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
       - name: Verify both sparse blank walks and compare with dense checkpoints
@@ -155,13 +155,24 @@ jobs:
       - name: Verify 25165824 moves and six further frame exits
         run: python3 -B studies/atlas-cohort/verify_mega24.py
       - name: Verify six panels through lag 12396 and the combined 862 prefixes
-        run: python3 -B studies/atlas-cohort/verify_12396.py --replay --fresh
+        run: python3 -B studies/atlas-cohort/verify_12396.py --replay
       - name: Verify the three checkpoint spacings on the same blank walk
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_long_spacing.py
           lake env leanchecker --verbose LongSpacing
           python3 -B benchmark_long_spacing.py
+      - name: Verify last failures, seeded and blank gaps, and the numerical scan
+        run: python3 -B studies/atlas-cohort/verify_gaps.py --fresh --scan
+      - name: Verify 33554432 moves and four further frame exits
+        run: python3 -B studies/atlas-cohort/verify_mega32.py
+      - name: Verify two panels through lag 24504 and all 864 scheduled prefixes
+        run: python3 -B studies/atlas-cohort/verify_24504.py --replay --fresh
+      - name: Compare checkpoint intervals across a frame exit
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_exit_spacing.py
+          python3 -B benchmark_exit_spacing.py
       - name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py
@@ -181,4 +192,6 @@ jobs:
           python3 -B studies/atlas-cohort/benchmark_incremental.py
           python3 -B studies/atlas-cohort/verify_incremental.py
       - name: Check the combined Atlas ledger
-        run: python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
+        run: |
+          python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
+          python3 -B studies/atlas-cohort/plan_short.py "$RUNNER_TEMP/atlas-progress.csv"

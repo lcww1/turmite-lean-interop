@@ -143,3 +143,15 @@ name = "LongSpacing"
 
 [[lean_lib]]
 name = "FinalR"
+
+[[lean_lib]]
+name = "Mega32"
+
+[[lean_lib]]
+name = "Frontier24504"
+
+[[lean_lib]]
+name = "ExitSpacing"
+
+[[lean_lib]]
+name = "LastFailure"

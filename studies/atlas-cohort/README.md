@@ -1,5 +1,9 @@
 # A Lean census of 3,171 Atlas spellings
 
+[Last failure and multiple gaps](LAST-FAILURE.md) · [Explorer](last-failure.html) · [Lean solver](LastFailure/Automatic.lean) · [Frontier through 24,504](FRONTIER24504.md) · [Review](REVIEW24504.md)
+
+On blank `LLRL`, the first successful start is **256,284** and permanent success starts at **256,854**. [Two gaps](LastFailure/Classification.lean) persist even allowing arbitrary positive lags. One untouched mark gives [arbitrarily many gaps on seeded LLR](LastFailure/Many.lean) at lag 18.
+
 [One more R](FINAL-R.md) · [Lean statements](FinalR.lean) · [Interactive comparison](final-r.html) · [Through lag 12,396](FRONTIER12396.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW12396.md)
 
 Two primitive rules differing by one final R have rectangle delays of **21 and zero** from blank. For [LLR](FinalR/LLR.lean), a rectangle succeeds at 39, fails at 52 and succeeds permanently from 56. See [lag reduction](Corner/Reduction.lean) for the obstruction and [permanent success](Corner/Permanent.lean) for a uniform upper bound on every translating observation tail.
@@ -8,9 +12,9 @@ Two primitive rules differing by one final R have rectangle delays of **21 and z
 
 For the primitive family **LᵏR**, k ≥ 3, the blank path begins translating at 24k + 6, full readings follow at 24k + 7 and a full rectangle works at 24k + 8. [Lean](SingleRight.lean) proves the classification for every lag, for both orientations, and establishes the [visit histogram](SingleRight/Visits.lean) and [flexibility](SingleRight/Flexibility.lean) of LᵏR.
 
-The [ledger](PROGRESS.md) counts **3,183 classifications from blank**, comprising this census of 3,171 and 12 of the 823 separate cases (10 flexible and 2 rigid). On the frontier, [882 of 886](Frontier12396.lean) have proofs on prepared panels (863 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other four frontier cases and 811 separate cases have survey predictions only.
+The [ledger](PROGRESS.md) counts **3,184 classifications from blank**, comprising this census of 3,171 and 13 of the 823 separate cases (11 flexible and 2 rigid). On the frontier, [884 of 886](Frontier24504.lean) have proofs on prepared panels (865 flexible and 19 rigid). Their numerical entrances matched and remain Lean hypotheses. The other two frontier cases and 810 separate cases have survey predictions only.
 
-The [schedule through lag 12,396](Frontier12396/Schedule.lean) covers 862 spellings. The six new prefixes reach 524,288 moves each. The [long control](MEGA24.md) reaches 25,165,824 moves. The [spacing benchmark](LONG-SPACING.md) compares three spacings on an identical earlier block.
+The [schedule through lag 24,504](Frontier24504/Schedule.lean) covers 864 spellings. The two new prefixes reach 524,288 moves each. The [long control](MEGA32.md) reaches 33,554,432 moves. The [spacing benchmark](EXIT-SPACING.md) compares 512 and 1,024 moves across a frame exit.
 
 [Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
 

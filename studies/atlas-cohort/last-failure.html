@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does a highway rectangle work? · TurmiteLean</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#172e3f;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1010px;padding:32px 26px 48px;margin:auto}header,nav,.line,.key{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;border-bottom:1px solid #c6d0d1;padding-bottom:14px}small,header{color:#466572;font-size:12px;letter-spacing:.09em;font-weight:650;text-transform:uppercase}
+header b{color:#096e60}h1,h2,p{margin:0 0 14px}h1{font:normal clamp(34px,5vw,55px)/1.1 Georgia,serif;letter-spacing:-.035em;margin-top:26px}
+h2{font-size:23px;line-height:1.25}p{max-width:82ch}button,select{font:inherit;border:1px solid #bcc9cb;border-radius:7px;background:white;padding:6px 12px;color:#17364d;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:enabled:hover{background:#e3f1ec}button[aria-pressed=true],button[aria-pressed=true]:hover{background:#15384d;color:white;border-color:#15384d}
+input{accent-color:#0b7163}nav{margin:24px 0 14px}article{border:1px solid #c9d4d4;padding:22px;border-radius:14px;background:white}
+.line{justify-content:space-between}#now{font:bold 27px/1.35 ui-monospace,monospace;letter-spacing:-.04em;margin:0}.flag{padding:.26em .7em;border-radius:6px;font-weight:600}
+.ok{background:#d5eee6;color:#075c54}.no{background:#f8e2d3;color:#923b1c}.bar{margin:16px 7px 0;height:21px;display:flex;border-radius:4px;overflow:hidden}
+.bar button{border:none;border-radius:0;padding:0;min-width:0}.bar .ok,.key .ok{background:#158370}.bar .no,.key .no{background:repeating-linear-gradient(120deg,#c36035 0 4px,#aa4925 4px 6px)}
+.bar button:hover,.bar button:focus-visible{background:#193950}#time{width:100%;display:block;margin:1px 0 0}.ends{font-size:13px;color:#435a66;margin-bottom:12px}
+.key{gap:14px;color:#355463;font-size:14px}.key i{display:inline-block;vertical-align:middle;width:14px;height:11px;border-radius:2px;margin-right:5px}
+figure{margin:0}#grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:27px;margin-top:16px;border-top:1px solid #dce4e5;padding-top:12px}
+svg{width:100%;display:block;font:11px ui-monospace,monospace;fill:#4a6473}#story{padding:14px 0}.switches{display:flex;gap:6px;flex-wrap:wrap}
+.line div button{padding:3px 10px}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}th,td{text-align:left;padding:6px;border-bottom:1px solid #d6e0df}
+td button{padding:1px 5px;border:0;color:#135d73;text-decoration:underline;text-underline-offset:2px}tr.current{background:#f0f4f3}
+footer,figcaption{margin-top:15px;font-size:14px;color:#496371}summary{cursor:pointer}details{margin:18px 0 0}code{font-size:.94em}
+@media(max-width:735px){main{padding:18px 13px}article{padding:14px}#grid{grid-template-columns:1fr;gap:0}#story{padding:4px 0}#now{font-size:21px}button{font-size:14px}td,th{padding:5px 3px}header{font-size:10px}.flag{font-size:14px}nav{margin-top:10px}.key{gap:8px;font-size:13px}}
+</style></head><body><main>
+<header><b>TurmiteLean &nbsp; / &nbsp; Highway rectangles</b><span>Atlas study · 30 Dec 2026</span></header>
+<h1>When does a rectangle work?</h1>
+<p>A highway can repeat perfectly while its rectangle test fails, recovers and fails again. Select a coloured interval to jump to its first start. Move one step at a time to see which corner changes.</p>
+<nav aria-label="Experiment"><button id="blank" aria-pressed="true">LLRL · Blank</button><button id="seed" aria-pressed="false">LLR · One extra mark</button>
+<button id="seven" aria-pressed="false">Seven gaps · Conditional</button>
+<label id="extra" hidden>Distance <i>n</i> <select id="distance" aria-label="Mark distance"></select></label></nav>
+<article>
+<div class="line"><small id="context"></small><span id="flag" aria-live="polite" class="flag"></span></div>
+<div class="line"><div id="now"></div><div class="switches"><button id="prev" aria-label="Previous move">−1</button><button id="next" aria-label="Next move">+1</button><button id="jump">+384</button></div></div>
+<div id="band" class="bar"></div>
+<input type="range" min="0" id="time" aria-label="Starting move">
+<div class="line ends"><span id="first"></span><span id="end"></span></div>
+<div class="key"><span><i class="ok"></i>Success</span><span><i class="no"></i>Failure</span><span id="tally"></span></div>
+<div id="grid">
+<figure><svg viewBox="0 0 438 369" id="plot" role="img" aria-label="Departure path and rectangles in physical coordinates"></svg>
+<figcaption>Blue shows departures. The solid outline is their tight box. A dashed outline shows a later translated box. Crosses are phase conflicts. Dark crosses block this start.</figcaption></figure>
+<section id="story"><small id="tag"></small><h2 id="title"></h2><p id="why"></p><div id="numbers"></div></section>
+</div></article>
+<details><summary>What is checked?</summary>
+<p>The current cell is read before the write. The block covers exactly one lag of departures and excludes the final arrival. For a blank start, compare each site with its translated partner one lag later. A disagreement anywhere in the forward sweep of the tight rectangle blocks every rectangle at this lag. The display keeps only conflicts that can reach the broad two-period box or a later copy.</p>
+<p>Lean proves both gaps on blank LLRL even allowing arbitrary lags. The one-mark theorem is for lag 18 from move 39. It holds for every positive integer <i>n</i>. The selector gives small examples. Every observation is identical to blank LLR. A shifted copy of a rectangle can reach the mark long before the original box does.</p>
+<p>The seven-gap tab assumes the head at (−36, 472) facing north and the complete entrance field on the forward sweep of [−46, −36] × [471, 483] by (−2, 2). It uses the 60 nonzero phases of <code>Seven.start</code>. The other swept cells must all be blank. The 75,970,884 preceding moves have only been checked numerically.</p></details>
+<footer>Numerical illustration of <code>LLRL.any_lag</code>, <code>Seed.gaps</code> and <code>Seven.seven</code> in <code>AtlasFrontier.LastFailure</code>. The proofs use Tim McNamara’s translated-cycler criterion. East and north are positive. All interval endpoints in the table are inclusive.</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-US'), coord=([x,y])=>'('+x+', '+y+')';
+let seeded=false,seven=false,T,p,d,dy,n,points,sites,spans;
+const move=(z,k)=>[z[0]+d*k,z[1]+dy*k];
+const point=i=>move(points[i%p],Math.floor(i/p));
+function box(q){const x=q.map(z=>z[0]),y=q.map(z=>z[1]);return [Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)]}
+function inside(b,[x,y]){return b[0]<=x&&x<=b[1]&&b[2]<=y&&y<=b[3]}
+function contacts(b,z){
+ const r=Math.floor(Math.min((z[0]-b[d>0?0:1])/d,(z[1]-b[dy>0?2:3])/dy));
+ return r>=0&&inside(b,move(z,-r))?r:-1
+}
+function jump(i){el('time').value=i;render()}
+function setup(mode,conditional=false){
+ seven=conditional;
+ seeded=mode;n=+el('distance').value;
+ const w=seven?'LLLLRLLRRLLL':seeded?'LLR':'LLRL';
+ T=seven?75970884:seeded?39:256241;p=seven?404:seeded?18:384;d=seven?-2:seeded?-1:4;dy=seven?2:d;
+ el('seven').setAttribute('aria-pressed',seven);
+ el('blank').setAttribute('aria-pressed',!mode&&!seven);el('seed').setAttribute('aria-pressed',mode);el('extra').hidden=!mode;
+ let tape=new Map(),a,x=0,y=0,h=0;points=[];
+ if(seeded)tape.set([-1-n,-1-n].join(),1);
+ if(seven){
+   // Little-endian phase bytes of Seven.start. Only the forward sweep matters.
+   let packed=0x30000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003030303030300000000000000000000000000000000000003070909090803000000000000000000000000000000000000080204010b080300000000000000000000000000000000000003080803060303000000000000000000000000000000000000090504020500000000000000000000000000000000000000000b04080706010000000000000000000000000000000000000002080b0304060400000000000000000000000000000000000006040306070a0400000000000000000000000000000000000005080a0a0b0600000000000000000000000000000000000000n;
+   for(let j=0;j<400;j++){
+     let v=Number(packed & 255n);packed>>=8n;
+     if(v)tape.set([-60+j%25,471+Math.floor(j/25)].join(),v)
+   }
+   x=-36;y=472;
+ }
+ for(let t=seven?T:0;t<T+p;t++){
+   if(t===T)a=new Map(tape);
+   if(t>=T)points.push([x,y]);
+   const key=x+','+y,v=tape.get(key)||0;
+   h=(h+(w[v]==='R'?1:3))%4;
+   tape.set(key,(v+1)%w.length);
+   x+=[0,1,0,-1][h];y+=[1,0,-1,0][h]
+ }
+ let b=new Map();for(let [key,v] of tape)b.set(move(key.split(',').map(Number),-1).join(),v);
+ const outer=box([...points,...points.map(z=>move(z,1))]);
+ sites=[...new Set([...a.keys(),...b.keys()])].filter(k=>(a.get(k)||0)!==(b.get(k)||0)).map(k=>k.split(',').map(Number)).filter(z=>contacts(outer,z)>=0);
+ const end=seven?9*404-1:seeded?18*(n+2)-1:767;
+ el('time').max=end;el('first').textContent=fmt(T);el('end').textContent=fmt(T+end);
+ el('jump').textContent='+'+p;
+ el('context').textContent=w+'  ·  Lag '+p+'  ·  Drift '+coord([d,dy])+(seven?' · Assumed entrance':'');
+ spans=[];
+ for(let i=0;i<=end;i++){
+   const bad=seven?(i<402||i%404>=104&&i%404<402&&i<8*404):mode?i%18>=13&&i%18<17&&i<18*(n+1):i<43||i>=77&&i<229||i>=461&&i<613;
+   if(!i||spans.at(-1).bad!==bad)spans.push({i,bad,end:i});else spans.at(-1).end=i;
+ }
+ el('band').replaceChildren();
+ spans.forEach(s=>{
+   const btn=document.createElement('button');btn.className=s.bad?'no':'ok';btn.style.flex=(s.end-s.i+1)+' 0 0px';
+   btn.title=(s.bad?'Fails ':'Passes ')+fmt(T+s.i)+'–'+fmt(T+s.end);btn.setAttribute('aria-label',btn.title);btn.onclick=()=>jump(s.i);el('band').append(btn)
+ });
+ el('tally').textContent=(seven?7:mode?n+1:2)+' interior gaps · Permanent from '+fmt(T+spans.at(-1).i);
+ jump(seven?508:mode?13:77)
+}
+function render(){
+ const i=+el('time').value,s=spans.find(z=>z.i<=i&&i<=z.end),q=Array.from({length:p},(_,j)=>point(i+j)),u=box(q);
+ const hits=sites.map(z=>[z,contacts(u,z)]).filter(pair=>pair[1]>=0);
+ if(!!hits.length!==s.bad)throw Error('Geometry disagrees at '+(T+i));
+ el('now').textContent='Move '+fmt(T+i);el('flag').textContent=s.bad?'Blocked':'Works';el('flag').className='flag '+(s.bad?'no':'ok');
+ el('prev').disabled=!i;el('next').disabled=i===+el('time').max;el('jump').disabled=i+p>+el('time').max;
+ const j=Math.max(1,...hits.map(pair=>pair[1])),sigma=seven?35:seeded?Math.max(10,n+7):24;
+ const px=318/sigma,west=seven?-67:seeded?4-sigma:-49,south=seven?470:seeded?1-sigma:47;
+ const X=x=>54+(x-west+.5)*px,Y=y=>335-(y-south+.5)*px;
+ let parts=[];
+ const rect=(k,stroke,fill,dashed)=>'<rect x="'+(X(u[0]+k*d)-px/2)+'" y="'+(Y(u[3]+k*dy)-px/2)+'" width="'+(u[1]-u[0]+1)*px+'" height="'+(u[3]-u[2]+1)*px+'" stroke="'+stroke+'" stroke-width="2" fill="'+fill+'" '+(dashed?'stroke-dasharray="5 4"':'')+'/>';
+ for(let k=0;k<sigma;k++){
+   if(k%Math.ceil(sigma/10)===0)parts.push('<text x="43" text-anchor="end" y="'+(Y(south+k)+4)+'">'+(south+k)+'</text><text y="353" text-anchor="middle" x="'+X(west+k)+'">'+(west+k)+'</text>');
+   for(let a=0;a<sigma;a++)parts.push('<circle r="1.25" fill="#cbd7da" cx="'+X(west+k)+'" cy="'+Y(south+a)+'"/>')
+ }
+ const colour=s.bad?'#af5027':'#067265';
+ parts.push(rect(j,'#7e92a0','none',true),rect(0,colour,s.bad?'#cc632510':'#03867412',false));
+ parts.push('<polyline fill="none" stroke="#33698d" stroke-width="1.7" points="'+q.map(z=>[X(z[0]),Y(z[1])].join(',')).join(' ')+'"/>');
+ for(const z of sites){
+   const [x,y]=z,active=contacts(u,z)>=0;
+   if(x<west||x>=west+sigma||y<south||y>=south+sigma)continue;
+   parts.push('<path d="M-4 -4L4 4M-4 4L4 -4" transform="translate('+X(x)+' '+Y(y)+')" stroke="'+(active?'#9f3217':'#a49989')+'" stroke-width="'+(active?3.3:1.7)+'"><title>'+coord(z)+'</title></path>')
+ }
+ parts.push('<circle cx="'+X(q[0][0])+'" cy="'+Y(q[0][1])+'" r="4" fill="#142f47" stroke="white"/><text x="53" y="12">North ↑</text><text x="386" y="335">East →</text>');
+ el('plot').innerHTML=parts.join('');
+ el('tag').textContent='Residue '+(i%p)+' · Cycle '+Math.floor(i/p)+' · Dashed copy +'+j;
+ el('title').textContent=s===spans.at(-1)?'Every later start works':s.bad?(s.i?'A gap in the successful starts':'The initial wait'):'A temporary success';
+ el('why').textContent=seven?'Lean assumes the entrance at 75,970,884. '+(s.bad?(s.i?'The left edge reaches column −60 in cycle seven. Its two conflicts explain why this run of failures recurs.':'This wait ends when the south edge reaches row 473.'):'No translated copy meets a conflict at lag 404.'):seeded?'The extra mark at '+coord([-1-n,-1-n])+' is never read. '+(s.bad?'The departure box touches the diagonal. '+(j>1?'Copy '+j+' reaches the extra mark.':'The sweep reaches the extra mark.'):'No mark blocks this sweep.'):
+ (s.bad?(s.i?'The lower-right corner is '+coord([u[1],u[2]])+'. Raising the bottom edge by one clears the obstruction.':'Old ink blocks the start until the bottom edge rises to row 50.'):'No translated copy of the box meets a phase conflict.');
+ let shown=seeded||seven?spans.filter(a=>a.bad):spans;
+ el('numbers').innerHTML='<table><thead><tr><th>'+(seeded||seven?'Failed starts':'Starts')+'</th><th>'+(seeded||seven?'Cycle':'Result')+'</th></tr></thead><tbody>'+shown.map(a=>'<tr class="'+(s===a?'current':'')+'"><td><button data-i="'+a.i+'">'+fmt(T+a.i)+(a===spans.at(-1)?' onward':'–'+fmt(T+a.end))+'</button></td><td>'+(seven&&!a.i?'Wait':seeded||seven?Math.floor(a.i/p):a.bad?'Fails':'Works')+'</td></tr>').join('')+'</tbody></table>';
+ el('numbers').querySelectorAll('button').forEach(b=>b.onclick=()=>jump(+b.dataset.i))
+}
+for(let i=1;i<=12;i++)el('distance').add(new Option(i,i));
+el('distance').value=6;el('distance').onchange=()=>setup(true);el('blank').onclick=()=>setup(false);el('seed').onclick=()=>setup(true);
+el('seven').onclick=()=>setup(false,true);
+el('next').onclick=()=>jump(+el('time').value+1);el('prev').onclick=()=>jump(+el('time').value-1);
+el('jump').onclick=()=>jump(+el('time').value+p);el('time').oninput=render;setup(false)
+</script></body></html>

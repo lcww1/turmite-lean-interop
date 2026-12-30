@@ -166,6 +166,7 @@ def direct_details(rows, details, lag=1296):
         2060: (1662,131072,19,(148,71,15)),
         3048: (2060,262144,14,(119,55,10)),
         3884: (3048,524288,11,(70,30,7)),
+        24504: (12396,524288,2,(16,7,1)),
         12396: (6668,524288,6,(53,25,4)),
         6668: (3884,1048576,7,(62,28,5)),
     }[lag]
@@ -198,7 +199,7 @@ def direct_details(rows, details, lag=1296):
             unique.append((w,lo,hi,exact))
         if not offsets(w,lo+1):
             critical.append(w)
-        if lag in (1662,2060,3048,3884,6668,12396):
+        if lag in (1662,2060,3048,3884,6668,12396,24504):
             limits = [next(n for n in range(len(w)) if w[n]!=w[(n+j)%len(w)])
                       for j in range(1,len(w))]
             if entry['phase_limits']!='|'.join(map(str,limits)):
@@ -208,7 +209,7 @@ def direct_details(rows, details, lag=1296):
         total_line += len(line)
         entry.update(exact_offsets='|'.join(map(str,exact)),line_offsets='|'.join(map(str,line)),
                      offsets_lost=len(exact)-len(line))
-    if (total_exact,total_line,loss)!=counts or (lag in (1662,3048,3884,6668,12396) and (unique or critical)):
+    if (total_exact,total_line,loss)!=counts or (lag in (1662,3048,3884,6668,12396,24504) and (unique or critical)):
         raise ValueError('Unexpected counts at '+str(lag))
     if lag==1296 and (unique!=[('LLLLLLLLLRLLLLRR',8,9,[1])] or critical!=['LLLLLLLLLRLLLLRR']):
         raise ValueError('Unexpected offset totals')
@@ -503,7 +504,7 @@ def incremental_rows():
 
 def generate(dest, rows, old_details, details726, hits726, details876, hits876, traces876,
              details1124, hits1124, traces1124, details1296, details1662, details2060, details3048,
-             details3884, details6668, details12396):
+             details3884, details6668, details12396, details24504):
     """Keep the previous studies inspectable alongside the latest frontier."""
     sources = index('frontier1124-sources.csv', 'case', 35)
     receipts = index('frontier1124-replay.csv', 'rule', 35)
@@ -543,6 +544,12 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     if set(sources12396)!=set(batch12396) or set(receipts12396)!=set(batch12396):
         raise ValueError('Changed source or receipt roster through 12396')
     cited12396 = []
+    batch24504 = direct_details(rows, details24504, 24504)
+    sources24504 = index('frontier24504-sources.csv', 'case', 2)
+    receipts24504 = index('frontier24504-replay.csv', 'rule', 2)
+    if set(sources24504)!=set(batch24504) or set(receipts24504)!=set(batch24504):
+        raise ValueError('Changed source or receipt roster through 24504')
+    cited24504 = []
     tiles = {r['rule']:r for r in old_details}
     previous = {r['rule'] for r in rows if r['study']=='Frontier through 576'}
     earlier, blocks726 = check_reuse(rows, details726, hits726, 726, 4096, 55)
@@ -598,6 +605,10 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             summary.update(batch12396[w])
             summary['reused_moves'] = 0
             cited12396.append(cited(row,batch12396[w],sources12396,receipts12396))
+        elif w in batch24504:
+            summary.update(batch24504[w])
+            summary['reused_moves'] = 0
+            cited24504.append(cited(row,batch24504[w],sources24504,receipts24504))
         viewer.append({k:str(v) for k,v in (row | summary).items()})
     totals = Counter(r['blank_status'] for r in viewer)
     if (len(viewer) != 4880 or len(batch) != 35 or len(hits726) != 271 or
@@ -605,6 +616,10 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['entrance_clock']) for r in cited12396)!=10296553309 or
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in cited12396)!=4 or
             sum(r['line_accepts']=='false' for r in cited12396)!=1 or
+            len(cited24504)!=2 or sum(bool(r['seed_origin']) for r in cited24504)!=0 or
+            sum(int(r['entrance_clock']) for r in cited24504)!=3128626189 or
+            sum(int(r['line_minimum'])>int(r['min_visits']) for r in cited24504)!=1 or
+            sum(r['line_accepts']=='false' for r in cited24504)!=1 or
             len(cited6668)!=7 or any(r['seed_origin'] for r in cited6668) or
             sum(int(r['entrance_clock']) for r in cited6668)!=17404838004 or
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in cited6668)!=5 or
@@ -627,7 +642,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3183,'conditional on entrance':882,'survey only':815} or
+            totals != {'proved from blank':3184,'conditional on entrance':884,'survey only':812} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -640,15 +655,15 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(r['different_reads'] for r in batch) != 536 or
             sum(r['all_different_blocks'] for r in batch) != 9 or
             sum(r['reused_moves'] for r in batch) != 2368 or
-            sum(bool(r['checked_prefix']) for r in viewer) != 862 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 51767855 or
-            sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 197 or
-            sum(bool(r['line_minimum']) for r in viewer) != 324 or
-            sum(r['line_accepts']=='false' for r in viewer) != 58 or
-            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1669640457279 or
-            [r['rule'] for r in viewer if r['checked_prefix']=='25165824']!=['LLRRRRLRRLRLRLRR'] or
-            sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=4 or
-            sorted(int(r['period']) for r in viewer if r['priority']=='3' and not r['study'])!=[22096,24504,33136,35252]):
+            sum(bool(r['checked_prefix']) for r in viewer) != 864 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 61205039 or
+            sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 198 or
+            sum(bool(r['line_minimum']) for r in viewer) != 326 or
+            sum(r['line_accepts']=='false' for r in viewer) != 59 or
+            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1672759646284 or
+            [r['rule'] for r in viewer if r['checked_prefix']=='33554432']!=['LLRRRRLRRLRLRLRR'] or
+            sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=2 or
+            sorted(int(r['period']) for r in viewer if r['priority']=='3' and not r['study'])!=[33136,35252]):
         raise ValueError('The tracker template needs a new census')
     template = (HERE/'tracker.html.in').read_text().replace('TIMINGROWS',timing_rows())
     template = template.replace('SPACINGROWS',spacing_rows())
@@ -667,6 +682,8 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
         encoded = json.dumps(data, separators=(',',':')).replace('<',r'\u003c')
         template = template.replace(token, encoded)
     dest.mkdir(parents=True,exist_ok=False)
+    (dest/'last-failure.html').write_bytes((HERE/'last-failure.html').read_bytes())
+    write_csv(dest/'Atlas-2-verified.csv', cited24504)
     write_csv(dest/'Atlas-6-verified.csv', cited12396)
     write_csv(dest/'Atlas-7-verified.csv', cited6668)
     write_csv(dest/'Atlas-11-verified.csv', cited3884)
@@ -676,4 +693,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-12396.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-24504.html').write_text(template, encoding='utf-8')

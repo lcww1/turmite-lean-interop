@@ -1,0 +1,51 @@
+# Review of the last-failure study
+
+30 December 2026 · [Research note](LAST-FAILURE.md) · [Lean target](LastFailure.lean) · [Two panels](FRONTIER24504.md) · [Long replay](MEGA32.md) · [Spacing](EXIT-SPACING.md) · [Progress](PROGRESS.md)
+
+## What was known?
+
+The review covered the pinned Atlas, the earlier TurmiteLean results, Tim McNamara’s decider, his exact-footprint discussion, the archived result tables, and web searches for the two chiralities of LLRL, lag 384, the failure endpoints, translated-cycler timing and unread marks. We found no earlier complete start table for LLRL or theorem counting all interruptions in the seeded family in the material checked. This is a limited search. We make no priority claim for the highways, the underlying rectangle criterion, the possibility of unread ink obstructing it, or the coordinate interval calculation.
+
+* The [LLRL record](https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/rules/04/LLRL.md) credits the Langton’s Ant Project, rule 11, highway 6, dated 19 April 2019. We rely on the archived attribution. The Atlas already gives the period, motion, onsets and a propagation check. The earlier drawing under `LLRLLLRL` and McNamara’s ordered cycle are also credited there.
+* [McNamara’s translated-cycler experiment](https://timclicks.github.io/turmite-autoresearch/experiments/2026-10-highway-decider/) supplies the test. His [archived RRLR run](https://github.com/timClicks/turmite-autoresearch/blob/a9dfa4db41fd804621538207b652c955bd8db982/experiments/archive/2026-10-highway-decider/results/decide_all.csv#L26-L31) passes at 257,392 and at the other later snapshots tested. These observations lie beyond both gaps. Its successful starts establish persistence of motion. They do not assert that every subsequent start passes the test.
+* For the seven-gap candidate his [archived RRRRLRRLLRRR run](https://github.com/timClicks/turmite-autoresearch/blob/a9dfa4db41fd804621538207b652c955bd8db982/experiments/archive/2026-10-highway-decider/results/decide_all.csv#L3224-L3229) passes at 75,972,095. Our new comparison includes this start and a failure at 75,972,200. A later failed rectangle is consistent with his result. The rule was known, as recorded in [Atlas row 195](https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/data/highways.csv#L195).
+* [McNamara’s exact-read experiment](https://timclicks.github.io/turmite-autoresearch/experiments/2026-12-highway-exact-footprint/) explains the off-path mark issue and credits [Hao Ke’s work](https://www.kehao.me/papers/langtons-ant-four-cell-port/paper-v0.2.1-reading-20261101.pdf#page=3) and [Atharva Jillhewar’s chronological visits](https://github.com/Atharva12456/langtons-ant-highway/blob/899193c4bdbad1333905161a2e4124e5f6e1a637/paper/main.tex#L332-L383). The exact read footprint can omit unread corners. We use exact rays to establish the observation law and then ask specifically about the larger rectangular test.
+* [Gajardo, Lutfalla and Rao](https://arxiv.org/abs/2409.10124) and the [primitive highway study](../primitive-highways/Note.md) precede this analysis of LLR and alternative initial tapes. The [previous round](FINAL-R.md) already proved the single blank gap, lag reduction and eventual permanent success. The new seeded mark adds *n* more gaps to that original one.
+
+The contribution here is the **exact schedule of successful starts** on a translating blank tail, a one-period gap-count formula, a sharp bound on the number of box runs, the complete two-gap classification from blank, and the prescribed gap count at fixed lag with one additional mark. The numerical survey asks how often the same phenomenon occurs in a specified part of the Atlas.
+
+## Tests of the claims
+
+**Formal scope.** `solve_correct` requires positive lag, nonzero drift and a full observation law on a blank tail. In particular, a repeating picture or a finite repeating turn word is insufficient. `LLRL.any_lag` quantifies over all starts, lags, signed drifts and panels. `Seed.gaps` is about the actual seeded run from time zero and classifies starts from 39 at lag 18 with drift (−1, −1). Its [stream predicate](LastFailure/Seed.lean) has an equivalence proof on blank walks. The seeded example is no evidence that the number is unbounded across blank rules.
+
+**Conditional seven-gap proof.** [`Seven.seven`](LastFailure/Seven.lean) assumes `Seven.Arrival 75970884`. This is a statement about the pose and every cell of an infinite sweep. Agreement at the 60 nonzero sites alone is insufficient. The [Python extraction](generate_seven.py) reproduces the packed entrance numerically from the literal rule. Lean checks the lag-404 conclusion under the full hypothesis. The result does not certify the 75,970,884 earlier moves or assert the least lag. The rule retains survey-only status for the separate visit-count classification.
+
+**Replay.** The [checkpoint generator](generate_llrl.py) records the full two-bit board at each boundary. The proofs reject an out-of-frame departure. The 256,240 and 256,624 headings are north and south, ruling out every earlier start at the fixed lag. At 256,241 and 256,625, the heading is west in each case and displacement is (4, 4). The Lean inventory for the entire two-period bounding box and its forward sweep has 23 conflicts. The [numerical scan](gap_scan.cpp) first prunes by the two coordinate half-planes, a looser filter that retains 656. Both methods test the actual translated boxes. The 17 box runs reduce to four threshold runs.
+
+**Independent dynamics.** Golly 5.0 RuleLoader replayed literal LLRL from blank. After the bridge’s fixed north-positive conversion, every nonzero coordinate and phase and the full pose agreed with the local replay. No historical visited-set count was inferred from the Golly endpoints.
+
+| Physical moves | Position | Heading | Nonzero cells |
+| ---: | ---: | --- | ---: |
+| 256,241 | (−47, 48) | West | 6,210 |
+| 256,625 | (−43, 52) | West | 6,244 |
+| 256,853 | (−41, 54) | East | 6,264 |
+| 256,854 | (−41, 55) | North | 6,265 |
+
+**External checker.** On fresh inputs the pinned McNamara script agreed on **2,030** tests. For each of LLRL and RRLR it tested every start from 256,240 through 257,237. Each orientation accepted 650 and rejected 348. The first failing clause was pose once, overlap 9 times, leading cells 186 times and strip blankness 152 times. For RRRRLRRLLRRR, 17 of 34 selected starts passed. The latter sample covers both sides of all transitions and two previously published snapshots. All comparisons check the entire one-period endpoint against a separate simulation. We invert the vertical coordinate to match the archived storage convention. For the reflected rule only, we also negate the horizontal coordinate, exchange left and right and reflect the heading. No fitted transformations are used.
+
+**Numerical scope.** The [scan](gap-scan.csv) is derived from the [pinned data](https://github.com/lcww1/turmite-highway-atlas/blob/538579ebb13f1449365c057ee58bd7f2aa61fea6/data/highways.csv), © 2026 Liam Welsh, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sorted on *T+2p*, retained the first 3,931 by the stated 100-million cutoff and added counts and inclusive intervals. The cutoff fixes eligibility. The fast pass simulates *T+p* moves and assumes the indicated continuing translation. The scan counts gaps by summing rises in the thresholds and checks the result against the merged failure intervals on every row. On all five multiple-gap rows the verifier reconstructs the heights from these intervals and checks the locations and sizes of the rises. The [second implementation](gap_direct.cpp) replays both boards, checks pose and read agreement and tests overlap, leading cells and the complete exterior ray condition directly, without a conflict list. It rejects any write outside its storage frame. It checks all 21 positive rows from the listed clock through one full successful period after the reported last failure, 20,915 starts altogether. The other 3,910 rows were reproduced by the fast pass only. The 949 excluded spellings, multiples of the listed lag, and arbitrary seeds are outside this count.
+
+**Review.** Claude Code checked the residue argument, signed floor arithmetic, persistence between consecutive starts and the numerical claims in the note. Its second review prompted explicit scope for seeded gaps, the distinction between the original gap and the added ones, and clearer credit for the known trajectories. Gemini through Antigravity reviewed the C++ scan and recommended the direct two-board comparison. These are advisory model reviews. The gap-count formula and conditional seven-gap proof were added after them. Lean checks both, including a separate test with two gaps at the period boundary. The mathematical evidence comes from the Lean terms, and the numerical comparisons remain separately labelled.
+
+## Reproduction
+
+In `studies/atlas-cohort`, run the first command for a self-contained check with Lean and a C++17 compiler. The second adds comparisons with two external source checkouts.
+
+```sh
+python3 -B verify_gaps.py --fresh --scan
+python3 -B verify_gaps.py --atlas /path/to/atlas/data/highways.csv --decider /path/to/turmite-autoresearch
+```
+
+The verifier regenerates the LLRL checkpoints and the proposed profiles in memory, audits the axiom reports, exercises refusals of incomplete or false schedules, checks the survey export, and tests the two simple solvers on LLR. With `--scan` it also regenerates the seven-gap data and repeats the numerical scan. The optional Atlas comparison verifies a SHA-256 pin and the entire selection. The decider comparison requires the Git object for revision `a9dfa4db41fd804621538207b652c955bd8db982`. It verifies the script hash before running it in a temporary directory. No extra Python packages or Golly installation are required for the repository checks.
+
+The other work streams have separate protocols for [two more panels](FRONTIER24504.md), [the proof through 33,554,432 moves](MEGA32.md) and [checkpoint spacing](EXIT-SPACING.md). The [programme tracker](PROGRESS.md) separates formal blank proofs, conditional proofs and numerical findings.

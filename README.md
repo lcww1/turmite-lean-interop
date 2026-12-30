@@ -11,11 +11,15 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**When does a highway rectangle stop failing?**](studies/atlas-cohort/LAST-FAILURE.md) · [Interactive examples](studies/atlas-cohort/last-failure.html) · [Lean](studies/atlas-cohort/LastFailure.lean) · [Review](studies/atlas-cohort/REVIEW24504.md)
+
+On blank `LLRL`, two intervals of **152 failures** interrupt the successful starts. No lag fills either gap. Lean proves the last failure is 256,853. [Seven gaps on another path](studies/atlas-cohort/LastFailure/Seven.lean) are proved conditional on its entrance. A [general decision procedure](studies/atlas-cohort/LastFailure/Automatic.lean) computes the exact set of starts on a translating observation tail. With a single extra mark, [seeded LLR](studies/atlas-cohort/LastFailure/Many.lean) admits arbitrarily many gaps without changing a single observation.
+
 [**One more R changes the rectangle delay**](studies/atlas-cohort/FINAL-R.md) · [Lean statements](studies/atlas-cohort/FinalR.lean) · [Interactive replay](studies/atlas-cohort/final-r.html) · [Atlas through lag 12,396](studies/atlas-cohort/FRONTIER12396.md) · [Review](studies/atlas-cohort/REVIEW12396.md)
 
 Two primitive rules agree on their first 124 turns. One waits **21 moves** from full observation agreement to a successful rectangle. The other waits **zero**. [Lag reduction](studies/atlas-cohort/Corner/Reduction.lean) rules out an earlier success by taking a multiple. In [LLR](studies/atlas-cohort/FinalR/LLR.lean), rectangles actually stop working at 52 and resume at 56. [Every translating observation tail from blank](studies/atlas-cohort/Corner/Permanent.lean) eventually admits rectangles for all multiples simultaneously.
 
-Of 4,880 Atlas spellings, [**3,183 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). Another 882 have a conditional proof and a numerical entrance match. The remaining 815 have survey predictions only. The [25,165,824-move control](studies/atlas-cohort/MEGA24.md) and [checkpoint spacing trials](studies/atlas-cohort/LONG-SPACING.md) measure progress toward proof from blank.
+Of 4,880 Atlas spellings, [**3,184 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). Another [884 through lag 24,504](studies/atlas-cohort/FRONTIER24504.md) have a conditional proof and a numerical entrance match. The remaining 812 have survey predictions only. The [33,554,432-move control](studies/atlas-cohort/MEGA32.md) and [checkpoint spacing trials](studies/atlas-cohort/EXIT-SPACING.md) measure progress toward proof from blank.
 
 [**One right turn, every length from four**](studies/atlas-cohort/SINGLE-RIGHT.md) · [Lean statements](studies/atlas-cohort/SingleRight.lean) · [Interactive comparison](studies/atlas-cohort/single-right.html) · [Atlas through lag 6,668](studies/atlas-cohort/FRONTIER6668.md) · [Review](studies/atlas-cohort/REVIEW6668.md)
 
