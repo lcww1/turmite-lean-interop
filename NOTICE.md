@@ -119,3 +119,7 @@ The [new paths](studies/atlas-cohort/SHORT18.md) retain the Turmite Highway Atla
 ## Checkpoint histories, drift lines and the first completed frontier replay
 
 The [237-path census](studies/atlas-cohort/SHORT19.md) and [long control](studies/atlas-cohort/MEGA100.md) use the same pinned Atlas and the historical attributions in its rows. The [switch](studies/atlas-cohort/SWITCH-GUARD.md) and [interruption schedules](studies/atlas-cohort/LINES.md) analyse Tim McNamara’s translated-cycler test. The visit arguments use the chronological visit method of Atharva Jillhewar and McNamara’s multicolour extension. The [scope and checks](studies/atlas-cohort/REVIEW102375435.md) distinguish those sources from the proofs and numerical replays here.
+
+## Exact counts at extreme sites and the 264-path study
+
+The [new study](studies/atlas-cohort/RESULTS-SWITCH16.md) retains the same pinned Atlas, historical row credits and translated-cycler attribution. The [departure bound](docs/ExtremeVisits.md) and [turn-prefix criterion](docs/TurnPrefix.md) use the chronological visit ranks discussed above. [Review and evidence](studies/atlas-cohort/REVIEW-SWITCH16.md) distinguish the literal blank results from computations and from the conditional switch. The archived McNamara checker was run separately.

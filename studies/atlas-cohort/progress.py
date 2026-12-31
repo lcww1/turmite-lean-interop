@@ -72,6 +72,8 @@ def ledger():
         (3,'Frontier through 12396','Frontier12396Export.lean',[]),
         (3,'Frontier through 24504','Frontier24504Export.lean',[]),
         (3,'Frontier through 35252','Frontier35252Export.lean',[]),
+        (4,'Period 328','Gap328Export.lean',[]),
+        (4,'Through 350k','Short350Export.lean',[]),
         (4,'Short 19','Short19Export.lean',[]),
         (4,'Rigid 19','Rigid19Export.lean',[]),
         (4,'Short 18','Short18Export.lean',[]),
@@ -136,7 +138,7 @@ def ledger():
         prefix = prefixes.get(w, '')
         rows.append(dict(r,priority=priority,study=label,blank_status=status,
                          numerical_entry='matched' if label and priority==3 else '',
-                         segmented_clock=clock if label in ('Short 62','Short 38','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','LR powers','Segmented replay') else '',
+                         segmented_clock=clock if label in ('Short 62','Short 38','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Period 328','LR powers','Segmented replay') else '',
                          family_clock=clock if label=='Single right family' else '',
                          entrance_clock=clock if priority==3 else '',
                          checked_prefix=prefix,
@@ -146,9 +148,9 @@ def ledger():
         (3,'proved from blank','flexible'): 1,
         (3,'conditional on entrance','flexible'): 866,
         (3,'conditional on entrance','rigid'): 19,
-        (4,'proved from blank','flexible'): 253,
+        (4,'proved from blank','flexible'): 280,
         (4,'proved from blank','rigid'): 8,
-        (4,'survey only','flexible'): 556,
+        (4,'survey only','flexible'): 529,
         (4,'survey only','rigid'): 6,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
@@ -164,7 +166,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
     parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files including proof status and the path explorers')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Control100','Short19','Short19.Rigid','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','Control100','Sample264','Short350','Short19','Short19.Rigid','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')

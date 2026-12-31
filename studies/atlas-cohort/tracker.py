@@ -657,7 +657,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3433,'conditional on entrance':885,'survey only':562} or
+            totals != {'proved from blank':3460,'conditional on entrance':885,'survey only':535} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -682,6 +682,8 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             [r['rule'] for r in viewer if r['remaining_moves']=='0']!=['LLRRRRLRRLRLRLRR'] or
             [r['rule'] for r in viewer if r['priority']=='3' and r['blank_status']=='proved from blank']
                 !=['LLRRRRLRRLRLRLRR'] or
+            [r['rule'] for r in viewer if r['study']=='Period 328']!=['LLRRRLLLLRRLL'] or
+            sum(r['study']=='Through 350k' for r in viewer)!=26 or
             sum(r['study']=='Short 19' for r in viewer)!=19 or
             [r['rule'] for r in viewer if r['study']=='Rigid 19']!=['LLRRLRRLRLRLR'] or
             sum(r['study']=='Short 18' for r in viewer)!=18 or
@@ -732,6 +734,12 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     from drift_lines import build as lines
     (dest/'drift-lines.html').write_text(lines(), encoding='utf-8')
     (dest/'drift-lines.csv').write_bytes((HERE/'drift-lines.csv').read_bytes())
+    from extreme_visits import build as extremes
+    (dest/'extreme-visits.html').write_text(extremes(), encoding='utf-8')
+    from explore_350 import build as short350
+    (dest/'paths264.html').write_text(short350(), encoding='utf-8')
+    (dest/'gap328-verified.csv').write_bytes((HERE/'gap328-verified.csv').read_bytes())
+    (dest/'short350-verified.csv').write_bytes((HERE/'short350-verified.csv').read_bytes())
     from explore_lines import build as sample
     (dest/'paths237.html').write_text(sample(), encoding='utf-8')
     from gap726_view import build as columns
@@ -769,4 +777,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-102375435.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-Switch16.html').write_text(template, encoding='utf-8')

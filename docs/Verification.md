@@ -196,6 +196,25 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### A complete boundary at 16,777,216 and a return after 50 starts
+
+Use the root [library check](#library-and-consumer) for the [departure-count theorem](ExtremeVisits.md). In `studies/atlas-cohort`, the following commands check the new studies. The sample audit compares every field of the 264 proof-carrying entries with the reader. The switch simulation counts numerical recurrences separately.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -B verify_switch16.py --numerical
+python3 -B extreme_visits.py --output /new/path/extreme-visits.html
+python3 -B verify_short350.py --pilot
+python3 -B verify_short350.py --combined
+python3 -B verify_gap328.py
+python3 -B verify_sample264.py --output /new/path/paths264.html
+python3 -B verify_gain_thirty_two.py --forecast
+python3 -B verify_bridge172.py
+python3 -B verify_bridge_anchor.py
+```
+
+The [switch continuation](../studies/atlas-cohort/SWITCH16.md) and [one-tile approach](../studies/atlas-cohort/GAIN-THIRTY-TWO.md) remain partial. The [anchor comparison](../studies/atlas-cohort/BRIDGE-COST.md) also accepts `--historical`, which imports the earlier checkpoint. The [local subdivision benchmark](../studies/atlas-cohort/benchmark_switch16.py) assumes the switch block has already been built. Use the full tracker command below for navigation between pages.
+
 ### Control from blank, the conditional switch and snapshot histories
 
 From `studies/atlas-cohort`, start with the small independent proofs. The two conditional checks assume the terminal control checkpoint. The switch entry point below still assumes a middle trajectory.
@@ -308,9 +327,10 @@ python3 -B plan_after30.py /new/path/progress.csv | cmp - next-17.csv
 python3 -B plan_after16.py /new/path/progress.csv | cmp - next-19.csv
 python3 -B plan_after18.py /new/path/progress.csv | cmp - next-20.csv
 python3 -B plan_after19.py /new/path/progress.csv | cmp - next-27.csv
+python3 -B plan_after350.py /new/path/progress.csv | cmp - next-508349.csv
 ```
 
-Open `Atlas-progress-102375435.html`, `corner-history.html`, `drift-lines.html` or `paths237.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
+Open `Atlas-progress-Switch16.html`, `extreme-visits.html` or `paths264.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
 
 ## Independent statement comparison
 

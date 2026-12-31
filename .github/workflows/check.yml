@@ -79,6 +79,35 @@ jobs:
           python3 -B verify_short19.py --combined
           python3 -B explore_lines.py --output "$RUNNER_TEMP/paths237.html"
 
+  short350:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the 13 pilots and all 26 new blank replays
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short350.py --pilot
+          python3 -B verify_short350.py --combined
+      - name: Check the 50 passing starts, recovery and all 264 records
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_gap328.py
+          python3 -B verify_sample264.py --output "$RUNNER_TEMP/paths264.html"
+
   bridge-blocks:
     strategy:
       fail-fast: false
@@ -129,11 +158,21 @@ jobs:
           python3 -B verify_clear100.py --conditional
           python3 -B verify_erasure.py --conditional
           python3 -B corner_history.py --check
+      - name: Test the period-172 suffix and standalone historical bridge input
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_bridge172.py
+          python3 -B verify_bridge_anchor.py
       - name: Rebuild the guarded opening, unguarded continuation and terminal approach
         working-directory: studies/atlas-cohort
         run: python3 -B verify_switch_guard.py --numerical
+      - name: Check the 22 extremes, lifetime and conditional comparison
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_switch16.py --numerical
+          python3 -B extreme_visits.py --output "$RUNNER_TEMP/extreme-visits.html"
 
-  gain24:
+  gain32:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -154,6 +193,9 @@ jobs:
       - name: Verify the 37-cell criterion, 729 representatives and 25165824-move prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_twenty_four.py --forecast
+      - name: Check the 90-bit test and 33554432-move gain-only prefix
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_thirty_two.py --forecast
 
   opposite:
     runs-on: ubuntu-24.04
@@ -566,3 +608,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after16.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-19.csv
           python3 -B studies/atlas-cohort/plan_after18.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-20.csv
           python3 -B studies/atlas-cohort/plan_after19.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-27.csv
+          python3 -B studies/atlas-cohort/plan_after350.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-508349.csv

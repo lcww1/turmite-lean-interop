@@ -12,6 +12,8 @@
 
 At offsets 8 through 121 no lag passes the rectangle test. All positive multiples of 124 work simultaneously from offset 357. Under this entrance, neither the northeast nor the southwest corner of the original rectangle witnesses every gap onset.
 
+**Update.** The [next checkpoint and exact corner lifetime](SWITCH16.md) leave 44,311,437 moves open. The table below records the earlier stage.
+
 ## The missing part
 
 | Physical times | Moves | Evidence |

@@ -1,7 +1,14 @@
-"""Restore the proof labels used by pre-Short19 roster selectors."""
+"""Reconstruct earlier proof labels for historical candidate rosters."""
+
+
+def before_short350(rows):
+    for row in rows:
+        if row['study'] in ('Through 350k','Period 328'):
+            row.update(blank_status='survey only',study='',segmented_clock='')
 
 
 def before_control(rows):
+    before_short350(rows)
     for row in rows:
         if row['rule']=='LLRRRRLRRLRLRLRR':
             row['blank_status'] = 'conditional on entrance'

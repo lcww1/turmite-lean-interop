@@ -13,6 +13,11 @@
 | [`TurmiteInterop.Classification`](../TurmiteInterop/Classification.lean) | [Fixed-path API](Classification.md) including `Itinerary.classify`, `Plan.spectrum`, `Plan.dichotomy` and `Plan.single_edit` |
 | [`TurmiteInterop.RotationTest`](../TurmiteInterop/RotationTest.lean) | The classification plus `rotationTest` and `Plan.rotation_iff` |
 | [`TurmiteInterop.VisitCount`](../TurmiteInterop/VisitCount.lean) | [Whole-path counts from a block](VisitCount.md) with `Plan.visit_count`, `Plan.minimum_of_check` and `checkAt_sound` |
+| [`TurmiteInterop.CornerHistory`](../TurmiteInterop/CornerHistory.lean) | [Recover the path’s extremes from a snapshot](Corner.md) using `extreme_iff` for mixed words from blank |
+| [`TurmiteInterop.ExtremeVisits`](../TurmiteInterop/ExtremeVisits.lean) | [Exact departure counts at every extreme](ExtremeVisits.md) with `FirstChange.exact` and [sharpness](../TurmiteInterop/FirstSquare.lean) at four times the initial run length |
+| [`TurmiteInterop.CornerLifetime`](../TurmiteInterop/CornerLifetime.lean) | `Extreme.between` and `FirstChange.lost` describe permanent loss in a fixed direction |
+| [`TurmiteInterop.CornerCertificate`](../TurmiteInterop/CornerCertificate.lean) | `Marks.history` certifies a complete list of extreme sites and counts. See the [22-site example](../studies/atlas-cohort/SWITCH16.md). |
+| [`TurmiteInterop.TurnPrefix`](../TurmiteInterop/TurnPrefix.lean) | [Exact test for two blank-start paths](TurnPrefix.md) via `samePath_iff`, `SamePath.forces` and `TurnPrefix.suffices_for` |
 | [`TurmiteInterop.LeastTranslation`](../TurmiteInterop/LeastTranslation.lean) | [Least positional lag from one block](LeastTranslation.md) with `checkLeast_sound` |
 | [`TurmiteInterop.GroupedVisits`](../TurmiteInterop/GroupedVisits.lean) | [Sorted minimum check](LeastTranslation.md#using-the-same-block-for-visit-counts) with `Grouped.sound` |
 | [`TurmiteInterop.SegmentedReplay`](../TurmiteInterop/SegmentedReplay.lean) | [Exact replay and checkpoints](SegmentedReplay.md) with `Frame.certify`, `Frame.Segment.append` and `Frame.chain_sound` |

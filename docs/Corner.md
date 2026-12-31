@@ -1,5 +1,7 @@
 # When a blank-looking region has never been visited
 
+[Next, recover exact departure counts and check complete frontiers](ExtremeVisits.md).
+
 [Lean proof](../TurmiteInterop/Corner.lean) · [Counterexample and tests](../Tests/Corner.lean) · [Departure guards](GuardedReplay.md)
 
 A final digit of zero alone cannot count visits. The ant could have written a whole cycle of phases. But a whole region of zeros **can** certify absence of visits under the following hypotheses.

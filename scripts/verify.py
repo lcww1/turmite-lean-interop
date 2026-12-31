@@ -81,7 +81,13 @@ def proofs(fresh):
              'GuardedReplay.of_frame', 'GuardedReplay.certify',
              'Itinerary.Corner.Closed.untouched', 'Itinerary.Corner.Closed.hit_iff',
              'Itinerary.Corner.visible_reached', 'Itinerary.Corner.Closed.history_iff',
-             'Itinerary.Corner.extreme_iff']
+             'Itinerary.Corner.extreme_iff', 'Itinerary.Corner.FirstChange.local_count',
+             'Itinerary.Corner.FirstChange.exact', 'Itinerary.Corner.FirstChange.sharp',
+             'Itinerary.Corner.FirstChange.column', 'Itinerary.Corner.Marks.history',
+             'Itinerary.Corner.new_head', 'Itinerary.Corner.FirstChange.lost',
+             'Itinerary.Corner.Extreme.between', 'Itinerary.SamePath.heading',
+             'Itinerary.SamePath.rank_eq', 'Itinerary.SamePath.forces',
+             'Itinerary.TurnPrefix.suffices_for', 'Itinerary.samePath_iff']
     check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])
     if fresh:
         run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', '--fresh', 'Tests')
