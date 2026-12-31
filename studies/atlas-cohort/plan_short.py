@@ -63,7 +63,7 @@ def forecast(ledger):
         rows=list(csv.DictReader(f))
     finished={r['rule'] for r in rows if r['study']=='Short 62'}
     todo=[r for r in rows if r['priority']=='4' and
-          (r['blank_status']=='survey only' or r['rule'] in finished or r['study'] in ('Short 38','LR powers','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Period 328'))]
+          (r['blank_status']=='survey only' or r['rule'] in finished or r['study'] in ('Short 38','LR powers','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Through 508349','Period 328'))]
     if len(rows)!=4880 or len({r['rule'] for r in rows})!=4880 or len(todo)!=810:
         raise ValueError('Expected a 4,880-row ledger with the original 810 candidates recoverable')
     plan=[]

@@ -79,7 +79,7 @@ jobs:
           python3 -B verify_short19.py --combined
           python3 -B explore_lines.py --output "$RUNNER_TEMP/paths237.html"
 
-  short350:
+  short508:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -107,8 +107,41 @@ jobs:
         run: |
           python3 -B verify_gap328.py
           python3 -B verify_sample264.py --output "$RUNNER_TEMP/paths264.html"
+      - name: Check 25 further paths, both long waits and the complete 289-case reader
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_short508.py --pilot
+          python3 -B verify_short508.py --combined
+          python3 -B verify_sample289.py --output "$RUNNER_TEMP/paths289.html"
 
+  bridge-probes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check three bridge blocks and conditional composition
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_bridge_join.py
+      - name: Verify the period-172 pilot from blank
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_pilot172.py
+
+  # These duplicate the shared build on four runners. The aggregate remains in atlas.
   bridge-blocks:
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -171,8 +204,13 @@ jobs:
         run: |
           python3 -B verify_switch16.py --numerical
           python3 -B extreme_visits.py --output "$RUNNER_TEMP/extreme-visits.html"
+      - name: Verify the next frontier, the complete loss table and three return histories
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B verify_switch24.py --numerical
+          python3 -B corner_losses.py --output "$RUNNER_TEMP/corner-losses.html"
 
-  gain32:
+  gain40:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -196,6 +234,9 @@ jobs:
       - name: Check the 90-bit test and 33554432-move gain-only prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_thirty_two.py --forecast
+      - name: Check the western records and both exits through 42074112
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_forty.py --forecast
 
   opposite:
     runs-on: ubuntu-24.04
@@ -594,6 +635,7 @@ jobs:
         run: |
           python3 -B verify_mega100.py
           python3 -B verify_control100.py
+          python3 -B verify_schedule_pilot.py
           python3 -B verify_clear100.py
           python3 -B verify_erasure.py
       - name: Check the combined Atlas ledger
@@ -609,3 +651,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after18.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-20.csv
           python3 -B studies/atlas-cohort/plan_after19.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-27.csv
           python3 -B studies/atlas-cohort/plan_after350.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-508349.csv
+          python3 -B studies/atlas-cohort/plan_after508.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-700000.csv

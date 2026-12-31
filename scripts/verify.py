@@ -85,7 +85,14 @@ def proofs(fresh):
              'Itinerary.Corner.FirstChange.exact', 'Itinerary.Corner.FirstChange.sharp',
              'Itinerary.Corner.FirstChange.column', 'Itinerary.Corner.Marks.history',
              'Itinerary.Corner.new_head', 'Itinerary.Corner.FirstChange.lost',
-             'Itinerary.Corner.Extreme.between', 'Itinerary.SamePath.heading',
+             'Itinerary.Corner.Extreme.loss_iff', 'Itinerary.Corner.Extreme.away_iff',
+             'Itinerary.Corner.Extreme.here_iff', 'Itinerary.Corner.FirstChange.return_iff',
+             'Itinerary.Corner.Extreme.parity', 'Itinerary.Corner.Extreme.unique_remote',
+             'Itinerary.Corner.axis_clock', 'Itinerary.Corner.Extreme.replacement', 'Itinerary.Corner.Extreme.all_losses',
+             'Itinerary.Corner.Extreme.uncovered', 'Itinerary.Corner.Extreme.only_order',
+             'Itinerary.Corner.Extreme.unique_order', 'Itinerary.Corner.Extreme.only_entry',
+             'Itinerary.Corner.Extreme.old_or_new', 'Itinerary.Corner.Extreme.unchanged',
+             'Itinerary.Corner.two_losses', 'Itinerary.Corner.Extreme.between', 'Itinerary.SamePath.heading',
              'Itinerary.SamePath.rank_eq', 'Itinerary.SamePath.forces',
              'Itinerary.TurnPrefix.suffices_for', 'Itinerary.samePath_iff']
     check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])

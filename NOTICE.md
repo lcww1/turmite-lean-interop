@@ -123,3 +123,7 @@ The [237-path census](studies/atlas-cohort/SHORT19.md) and [long control](studie
 ## Exact counts at extreme sites and the 264-path study
 
 The [new study](studies/atlas-cohort/RESULTS-SWITCH16.md) retains the same pinned Atlas, historical row credits and translated-cycler attribution. The [departure bound](docs/ExtremeVisits.md) and [turn-prefix criterion](docs/TurnPrefix.md) use the chronological visit ranks discussed above. [Review and evidence](studies/atlas-cohort/REVIEW-SWITCH16.md) distinguish the literal blank results from computations and from the conditional switch. The archived McNamara checker was run separately.
+
+## Loss geometry and the 289-path study
+
+The [27-site study](studies/atlas-cohort/SWITCH24.md), [25 additions](studies/atlas-cohort/SHORT508.md), [gain control](studies/atlas-cohort/GAIN-FORTY.md) and [period-172 pilot](studies/atlas-cohort/BRIDGE-TRIAL.md) retain the survey sources and historical credits above. We use Tim McNamara’s translated-cycler test and the visit method of Atharva Jillhewar and McNamara. The [scope note](studies/atlas-cohort/REVIEW-SWITCH24.md) distinguishes the Atlas predictions, separate decider comparison, geometry of first loss and formal results on changing the initial tape.

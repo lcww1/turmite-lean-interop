@@ -16,6 +16,8 @@
 | [`TurmiteInterop.CornerHistory`](../TurmiteInterop/CornerHistory.lean) | [Recover the path’s extremes from a snapshot](Corner.md) using `extreme_iff` for mixed words from blank |
 | [`TurmiteInterop.ExtremeVisits`](../TurmiteInterop/ExtremeVisits.lean) | [Exact departure counts at every extreme](ExtremeVisits.md) with `FirstChange.exact` and [sharpness](../TurmiteInterop/FirstSquare.lean) at four times the initial run length |
 | [`TurmiteInterop.CornerLifetime`](../TurmiteInterop/CornerLifetime.lean) | `Extreme.between` and `FirstChange.lost` describe permanent loss in a fixed direction |
+| [`TurmiteInterop.CornerOrders`](../TurmiteInterop/CornerOrders.lean) | [Two losses across all four corners](CornerLoss.md#all-four-orders-together) with `Extreme.replacement`, `Extreme.all_losses`, `Extreme.unique_order` and `two_losses`. |
+| [`TurmiteInterop.CornerLoss`](../TurmiteInterop/CornerLoss.lean) | [When a step displaces a corner](CornerLoss.md) using `Extreme.away_iff`, `Extreme.parity` and `FirstChange.return_iff`. |
 | [`TurmiteInterop.CornerCertificate`](../TurmiteInterop/CornerCertificate.lean) | `Marks.history` certifies a complete list of extreme sites and counts. See the [22-site example](../studies/atlas-cohort/SWITCH16.md). |
 | [`TurmiteInterop.TurnPrefix`](../TurmiteInterop/TurnPrefix.lean) | [Exact test for two blank-start paths](TurnPrefix.md) via `samePath_iff`, `SamePath.forces` and `TurnPrefix.suffices_for` |
 | [`TurmiteInterop.LeastTranslation`](../TurmiteInterop/LeastTranslation.lean) | [Least positional lag from one block](LeastTranslation.md) with `checkLeast_sound` |

@@ -14,7 +14,7 @@ def select(path):
     with (HERE/'gap-scan.csv').open() as f:
         scan = {r['rule']:r for r in csv.DictReader(f)}
     open_rows = [r for r in ledger if r['priority']=='4' and
-                 (r['blank_status']=='survey only' or r['study'] in ('Short 38','LR powers','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Period 328'))]
+                 (r['blank_status']=='survey only' or r['study'] in ('Short 38','LR powers','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Through 508349','Period 328'))]
     if len(ledger)!=4880 or len({r['rule'] for r in ledger})!=4880 or len(open_rows)!=748:
         raise ValueError('Expected the 35,252, control-48 or control-56 ledger')
     records = []

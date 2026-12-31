@@ -47,3 +47,5 @@ The [26-move example](TurnPrefix.md) shows that even a site already at the bound
 Supply a list of pairs (cell, count), two orientations, a storage frame and a sparse snapshot. `Marks.verify` checks visibility and phases, pairwise non-domination, and coverage of the origin, head and nonzero cells. It can skip the interior of a tile when its outermost corner is already covered. `Marks.history` uses a proved walk endpoint and `FirstChange` to turn this check into an equivalence for **every** cell and count. To use the list length, also check distinctness, as in [the example](../studies/atlas-cohort/Switch16/Checkpoint.lean).
 
 The [tests](../Tests/Extreme.lean) cover a zero at the current landing, a missed extreme and an incorrect phase. Outside these hypotheses, zero alone still permits full cycles. Even a single-turn word can erase the initial square. The proof uses the chronological visit ranks of Atharva Jillhewar and Tim McNamara’s multicolour treatment, with [references and scope](../NOTICE.md).
+
+[Next, test for the first step that displaces a site](CornerLoss.md).

@@ -196,6 +196,35 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### The 27 first losses and 289 blank paths
+
+The [one-step geometry](CornerLoss.md) is part of the root library. In `studies/atlas-cohort`, choose the study you want. These targets can take hours, particularly from a cold build. The [scope note](../studies/atlas-cohort/REVIEW-SWITCH24.md) separates the studies and the remaining entrance obligations.
+
+```bash
+export LEAN_NUM_THREADS=2
+python3 -B verify_switch24.py --numerical
+python3 -B forecast_switch.py
+python3 -B corner_losses.py --output /new/path/corner-losses.html
+python3 -B verify_short508.py --pilot
+python3 -B verify_short508.py --combined
+python3 -B verify_sample289.py --output /new/path/paths289.html
+python3 -B verify_gain_forty.py --forecast
+python3 -B verify_bridge_join.py
+python3 -B verify_pilot172.py
+python3 -B verify_schedule_pilot.py
+```
+
+The optional `forecast_switch.py` scan needs a C++17 compiler. It counts losses at each landing through 62,357,192 for comparison with selected Lean witnesses. Only those witnesses and the 27-site census are certified here. Use the tracker command below to bundle the linked pages and data. Add `--fresh` to the switch check for an additional kernel replay of the full import closure.
+
+To repeat the second pass on just the new switch modules, build the two targets first. In the pinned Lean version, each name passed to `leanchecker` without `--fresh` selects that module and its children. On a clean build the command below covers 507 files under Switch24 and 271 under Sweep27. It replays their declarations against the compiled imports. Keep the thread count low on small machines.
+
+```bash
+lake build Switch24 Sweep27
+LEAN_NUM_THREADS=1 lake env leanchecker --verbose Switch24 Sweep27
+```
+
+For a smaller test, `lake build Sweep27.Group8` checks three local steps, including the 50-cell example. That target alone does not establish the incoming history. The bridge test uses three replays and explicit hypotheses for the earlier prefix and remaining blocks. The last schedule command requires the historical aggregate. The four individual quarter jobs remain available by manual workflow dispatch.
+
 ### A complete boundary at 16,777,216 and a return after 50 starts
 
 Use the root [library check](#library-and-consumer) for the [departure-count theorem](ExtremeVisits.md). In `studies/atlas-cohort`, the following commands check the new studies. The sample audit compares every field of the 264 proof-carrying entries with the reader. The switch simulation counts numerical recurrences separately.
@@ -330,7 +359,7 @@ python3 -B plan_after19.py /new/path/progress.csv | cmp - next-27.csv
 python3 -B plan_after350.py /new/path/progress.csv | cmp - next-508349.csv
 ```
 
-Open `Atlas-progress-Switch16.html`, `extreme-visits.html` or `paths264.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
+Open `Atlas-progress-Switch24.html`, `corner-losses.html` or `paths289.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
 
 ## Independent statement comparison
 

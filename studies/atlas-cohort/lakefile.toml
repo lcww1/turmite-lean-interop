@@ -323,3 +323,24 @@ name = "Sample264"
 
 [[lean_lib]]
 name = "Sweep22"
+
+[[lean_lib]]
+name = "Short508"
+
+[[lean_lib]]
+name = "GainForty"
+
+[[lean_lib]]
+name = "Switch24"
+
+[[lean_lib]]
+name = "Pilot172"
+
+[[lean_lib]]
+name = "BridgeAnchors"
+
+[[lean_lib]]
+name = "Sweep27"
+
+[[lean_lib]]
+name = "SchedulePilot"
