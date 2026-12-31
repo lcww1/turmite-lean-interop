@@ -17,6 +17,7 @@
 | [`TurmiteInterop.ExtremeVisits`](../TurmiteInterop/ExtremeVisits.lean) | [Exact departure counts at every extreme](ExtremeVisits.md) with `FirstChange.exact` and [sharpness](../TurmiteInterop/FirstSquare.lean) at four times the initial run length |
 | [`TurmiteInterop.CornerLifetime`](../TurmiteInterop/CornerLifetime.lean) | `Extreme.between` and `FirstChange.lost` describe permanent loss in a fixed direction |
 | [`TurmiteInterop.CornerOrders`](../TurmiteInterop/CornerOrders.lean) | [Two losses across all four corners](CornerLoss.md#all-four-orders-together) with `Extreme.replacement`, `Extreme.all_losses`, `Extreme.unique_order` and `two_losses`. |
+| [`TurmiteInterop.CornerRay`](../TurmiteInterop/CornerRay.lean) and [`VisibleRay`](../TurmiteInterop/VisibleRay.lean) | [One loss or two](CornerRay.md) on a unit square, with a snapshot test for mixed words |
 | [`TurmiteInterop.DoubleLoss`](../TurmiteInterop/DoubleLoss.lean) | [Joint losses](DoubleLoss.md), their exact update, the count from gap parity and the sharp two-step bound via `Joint.count`, `DoubleStep.counts` and `no_three`. |
 | [`TurmiteInterop.CornerLoss`](../TurmiteInterop/CornerLoss.lean) | [When a step displaces a corner](CornerLoss.md) using `Extreme.away_iff`, `Extreme.parity` and `FirstChange.return_iff`. |
 | [`TurmiteInterop.CornerCertificate`](../TurmiteInterop/CornerCertificate.lean) | `Marks.history` certifies a complete list of extreme sites and counts. See the [22-site example](../studies/atlas-cohort/SWITCH16.md). |

@@ -1,15 +1,15 @@
 # Atlas verification programme
 
-31 December 2026 · [Short note](RESULTS-SWITCH32.md) · [Proof and credit](REVIEW-SWITCH32.md) · [Previous results](RESULTS-SWITCH24.md)
+31 December 2026 · [Short note](RESULTS-SWITCH40.md) · [Proof and credit](REVIEW-SWITCH40.md) · [Previous results](RESULTS-SWITCH32.md)
 
 ## This round
 
 | Priority | Result |
 | --- | --- |
-| 1. Short primitive paths | **13 pilots, then nine more through 700,000.** The [311-path sample](SHORT700.md) contains a period-19,680 path with a 979-digit number of admissible colour vectors per section. |
-| 2. Gain-only prefix | **50,331,648 moves from blank.** All [55 timed records](GAIN-FORTY-EIGHT.md) are necessary for the northwest tests across all prefixes. At any single prefix nine suffice, and some require nine. |
-| 3. Single-rule switch | **33,554,432 moves and all 32 first losses through 34,465,562.** [Two sites disappear together](SWITCH32.md) and the remote site is next visited 17 moves later. The [library](../../docs/DoubleLoss.md) proves the parity rule and the sharp bound of two consecutive joint losses. The late switch remains conditional. |
-| 4. Independent control checks | **Five west exits and 8,388,608 moves.** The [period-172 pilot](PILOT-EIGHT.md) replaces one prefix, with 441 named checkpoint reuses, seven independent joins and five changes of frame. The completed control is preserved. |
+| 1. Short primitive paths | **Nine pilots, then eleven more through one million moves.** In the [331-path sample](SHORT-MILLION.md), 39 waits from position to rectangle exceed a period. |
+| 2. Gain-only prefix | **58,720,256 moves from blank.** All [86 timed records](GAIN-FIFTY-SIX.md) are necessary across prefixes. The proposed continuation needs at least 91 more departures on the 37 tested sites. |
+| 3. Single-rule switch | **41,943,040 moves and all 31 first losses through 44,072,756.** The [ray test](../../docs/CornerRay.md) explains the second loss at [16 of the 31 landings](SWITCH40.md). [Matching 9 × 9 windows](RESULTS-SWITCH40.md#what-a-local-observer-misses) fail to decide it even with the first 54 visit flags. The late switch still requires a connection of 17,514,700 moves. |
+| 4. Independent control checks | **One west and one north exit** after the previous checkpoint. The [period-172 pilot](PILOT-SIXTEEN.md) reuses 504 endpoints directly and advances one scheduled prefix to 16,777,216. |
 
 ## Programme priorities
 
@@ -30,13 +30,13 @@ Earlier studies · [Four onset times](TWELVE.md) · [Any lag and drift](TWELVE-A
 | 1. Formalise the visit-count theorem | **Complete** | [Exact visit counts](../../TurmiteInterop/VisitCount.lean) and [grouped minimum check](../../TurmiteInterop/GroupedVisits.lean). Two paths with minimum two exhibit opposite outcomes. |
 | 2. Verify the prefix cohort and totals | **3,171 of 3,171 from blank** | [86 openings](Cohort/History/Atlas.lean) and [13 power projections](Cohort/Projections.lean) yield [3,148 primitive spellings and 23 proper powers](Cohort/Totals.lean), all flexible. [99 trace keys](Cohort/Traces.lean) occur, 98 among primitive words. |
 | 3. Verify conditional propagation | **886 of 886 prepared, one also proved from blank** | The [first 20](Frontier.lean), [126](ShortFrontier.lean), [171](Frontier256.lean), [135](Frontier320.lean), [106](Frontier420.lean), [77](Frontier576.lean), [55](Frontier726.lean), [45](Frontier876.lean), [35](Frontier1124.lean), [31](Frontier1296.lean), [24](Frontier1662.lean), [19](Frontier2060.lean), [14](Frontier3048.lean), [11](Frontier3884.lean), [7](Frontier6668.lean), [6](Frontier12396.lean), [2](Frontier24504.lean) and [2](Frontier35252.lean) cases give 867 flexible and 19 rigid results. This covers the frontier through lag 35,252. All numerical entrances matched. |
-| 4. Extend proofs from blank | **335 of 823 from blank** | The [rigid control](Cohort/Control.lean), [LR](Segmented/LR.lean), [LLLLLLRRLRL](Segmented/LLLLLLRRLRL.lean), [LLLLLLLLRRR](ELEVEN.md) and [LLLLLRRLLRLL](TWELVE.md) are proved. For the last rule, [no lag or drift](TWELVE-ALL.md) can improve on 162 for position, 163 for pose or turns, 187 for observations and 223 for a full rectangle. The [two additional rules](PAIR259.md) both first pass at 259. Lean proves their [least shared rectangle](PAIR-ALL.md) for any later interval. For [LLLLLLRRRRLRL](Thirteen.lean), the four times are **210, 211, 233 and 291**. A 35-cell rectangle first works at 320. For [L¹⁰R and L¹¹R](SINGLE-RIGHT.md), the full reading starts at 247 and 271 and the first rectangle follows one move later. [Two more](FINAL-R.md) have rectangle delays of 21 and zero. [LLRL](LAST-FAILURE.md) has two 152-start gaps and a visit minimum of one. The [62 short proofs](SHORT62.md) add 62 flexible paths. The [next 38](SHORT38.md) and [five powers](LR-POWERS.md) add 43 more. The [next 26 and a rigid word](SHORT26.md) plus [two joint wraps](WRAP-CASES.md) add 29. [25 flexible paths and one rigid path](SHORT25.md) plus the [multiplier-60 return](RETURN60.md) add 27. The [next 30 and a rigid example](SHORT30.md) add 31. The [next 16 and a rigid case](SHORT16.md) add 17. The [next 18 and a rigid case](SHORT18.md) add 19. The [next 19 and a rigid case](SHORT19.md) add 20. The [26 through 350,000](SHORT350.md) and [one targeted return](GAP328.md) add 27. The [25 through 508,349](SHORT508.md) add 25. The [22 through 700,000](SHORT700.md) add 22. The other 488 remain open. |
+| 4. Extend proofs from blank | **355 of 823 from blank** | The [rigid control](Cohort/Control.lean), [LR](Segmented/LR.lean), [LLLLLLRRLRL](Segmented/LLLLLLRRLRL.lean), [LLLLLLLLRRR](ELEVEN.md) and [LLLLLRRLLRLL](TWELVE.md) are proved. For the last rule, [no lag or drift](TWELVE-ALL.md) can improve on 162 for position, 163 for pose or turns, 187 for observations and 223 for a full rectangle. The [two additional rules](PAIR259.md) both first pass at 259. Lean proves their [least shared rectangle](PAIR-ALL.md) for any later interval. For [LLLLLLRRRRLRL](Thirteen.lean), the four times are **210, 211, 233 and 291**. A 35-cell rectangle first works at 320. For [L¹⁰R and L¹¹R](SINGLE-RIGHT.md), the full reading starts at 247 and 271 and the first rectangle follows one move later. [Two more](FINAL-R.md) have rectangle delays of 21 and zero. [LLRL](LAST-FAILURE.md) has two 152-start gaps and a visit minimum of one. The [62 short proofs](SHORT62.md) add 62 flexible paths. The [next 38](SHORT38.md) and [five powers](LR-POWERS.md) add 43 more. The [next 26 and a rigid word](SHORT26.md) plus [two joint wraps](WRAP-CASES.md) add 29. [25 flexible paths and one rigid path](SHORT25.md) plus the [multiplier-60 return](RETURN60.md) add 27. The [next 30 and a rigid example](SHORT30.md) add 31. The [next 16 and a rigid case](SHORT16.md) add 17. The [next 18 and a rigid case](SHORT18.md) add 19. The [next 19 and a rigid case](SHORT19.md) add 20. The [26 through 350,000](SHORT350.md) and [one targeted return](GAP328.md) add 27. The [25 through 508,349](SHORT508.md) add 25. The [22 through 700,000](SHORT700.md) add 22. The [20 through one million](SHORT-MILLION.md) add 20. The other 468 remain open. |
 
-Priority 4 covers the 823 spellings outside both the 3,171-row prefix cohort and the 886-row frontier. Its 488 open cases and the remaining 885 frontier cases together give the 1,373 spellings still awaiting an unconditional proof.
+Priority 4 covers the 823 spellings outside both the 3,171-row prefix cohort and the 886-row frontier. Its 468 open cases and the remaining 885 frontier cases together give the 1,353 spellings still awaiting an unconditional proof.
 
 ## Verified progress toward frontier entrances
 
-The [Lean schedule](ScheduleEight.lean) keeps the longest proved blank prefix for each of 866 spellings.
+The [Lean schedule](ScheduleSixteen.lean) keeps the longest proved blank prefix for each of 866 spellings.
 
 | Moves per prefix | Rules | Moves proved |
 | ---: | ---: | ---: |
@@ -54,31 +54,30 @@ The [Lean schedule](ScheduleEight.lean) keeps the longest proved blank prefix fo
 | 262,144 | 14 | 3,670,016 |
 | 524,288 | 21 | 11,010,048 |
 | 1,048,576 | 7 | 7,340,032 |
-| [8,388,608](PilotEight.lean) | 1 | 8,388,608 |
+| [16,777,216](PilotSixteen.lean) | 1 | 16,777,216 |
 | [102,375,435](Mega100.lean) | 1 | 102,375,435 |
-| **Total** | **866** | **139,462,970** |
+| **Total** | **866** | **147,851,578** |
 
-The remaining 865 scheduled walks need **1,675,184,741,643 more moves** to reach their proposed clocks. The [partition](Frontier35252/Coverage.lean) identifies 20 other prepared frontier records outside the schedule. The [pilot continuation](PilotEight.lean) adds 7,340,032 moves at index 93. Its terminal segment remains separate. The gain and switch experiments lie outside the schedule.
+The remaining 865 scheduled walks need **1,675,176,353,035 more moves** to reach their proposed clocks. The [partition](Frontier35252/Coverage.lean) identifies 20 other prepared frontier records outside the schedule. The [pilot continuation](PilotEight.lean) adds 7,340,032 moves at index 93. Its terminal segment remains separate. The gain and switch experiments lie outside the schedule.
 
 ## Accounting by literal spelling
 
 | Status on the blank path | Flexible | Rigid | Total |
 | --- | ---: | ---: | ---: |
-| Unconditional Lean proof | 3,499 | 8 | 3,507 |
+| Unconditional Lean proof | 3,519 | 8 | 3,527 |
 | Lean proof conditional on entrance, numerical entrance matched | 866 | 19 | 885 |
-| Survey prediction only in this project | 482 | 6 | 488 |
+| Survey prediction only in this project | 462 | 6 | 468 |
 | **Illustrated survey** | **4,847** | **33** | **4,880** |
 
-The categories are disjoint. Of the 1,373 spellings still lacking unconditional blank proofs, 1,364 are primitive. The survey predicts 1,339 flexible and 25 rigid among those primitive spellings. [Survey membership](../primitive-highways/survey/) and sums across the separate studies are checked computationally. The study-specific Lean censuses have their own explicit lists.
+The categories are disjoint. Of the 1,353 spellings still lacking unconditional blank proofs, 1,344 are primitive. The survey predicts 1,319 flexible and 25 rigid among those primitive spellings. [Survey membership](../primitive-highways/survey/) and sums across the separate studies are checked computationally. The study-specific Lean censuses have their own explicit lists.
 
-Run `python3 -B studies/atlas-cohort/progress.py /new/path/progress.csv --tracker /new/path/viewer` from the repository root. Use new paths. The [offline tracker](tracker.py) opens on the short proofs and the last two prepared records. It includes the 311 paths, the joint loss, the phase comparisons and both control studies. Keep the generated HTML pages and CSV tables together to open the interactive examples. Omit `--tracker` for just the ledger.
-
+Run `python3 -B studies/atlas-cohort/progress.py /new/path/progress.csv --tracker /new/path/viewer` from the repository root. Use new paths. The [offline tracker](tracker.py) opens on the short proofs and the last two prepared records. It includes the 331 paths, the ray test, the phase comparisons and both control studies. Keep the generated HTML pages and CSV tables together to open the interactive examples. Omit `--tracker` for just the ledger.
 
 ## Review and revised priorities
 
-1. **Verify [20 flexible primitive paths](next-1000000.csv) through one million moves.** Start with nine through 800,000 (6,884,829 moves), then eleven (9,841,166). Test the phase calculation on the period-18,996 case with drift (42, −42). Keep the rigid control at 19,342,293 separate.
-2. **Extend LLRRLLR to 58,720,256.** Test the predicted north exit at 53,490,032, the increase from 55 to 86 records, and the single departure in x ≤ −169, y ≥ 90 at 58,337,301. Check whether a short list still answers the queries at any one prefix.
-3. **Prioritise LLLRLLRRLLLLRRR through 41,943,040.** This adds 7,477,478 moves from the joint loss. The scan predicts 31 sites with three departures each and losses on departure for all 31 by 44,072,756. Compare this with the remote loss here. Even [three departures at every extreme](Sweep32/Twins.lean) permit a remote loss on the very next move. Look for a geometric test using the neighbouring extremes. Continue towards the missing input at 61,587,456.
-4. **Extend the period-172 pilot through 16,777,216.** Test the predicted west exit at 12,247,105 and reuse the current endpoint. The forecast needs only one more layer. Keep the small hosted checks separate from the expensive aggregate replay and review the job durations before adding further long controls.
+1. **Check the [17 short primitive predictions](next-1300000.csv) through 1,300,000.** Start with the first nine through 1,150,000. Compare which sites are forced in the period-27,528 and 28,224 examples. Keep the rigid case separate.
+2. **Extend LLRRLLR to 67,108,864.** Check the predicted south exit at 64,579,486. Track how many of the 91 necessary departures on 37 sites have occurred and update the minimum remaining count.
+3. **Prioritise LLLRLLRRLLLLRRR through 50,331,648.** The [numerical scan](forecast_switch.py) predicts the same pattern of pairs and singles by corner in increasing x order. Test it across two groups of 17 and 14 landings separated by 1,977,998 moves. Follow the last loss through 52,332,729. Continue toward the input at 61,587,456.
+4. **Extend the period-172 pilot to 25,165,824.** Test the [five predicted exits on all four sides](PILOT-SIXTEEN.md) when margins grow independently. Compare 285,510 tile slots with 318,142 for symmetric growth. Keep the lightweight hosted checks independent of the expensive chains.
 
 The original east-frontier certificates and the comparison with Boersma’s separate classical proof remain open interoperability work.

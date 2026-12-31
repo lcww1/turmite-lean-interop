@@ -131,3 +131,7 @@ The [27-site study](studies/atlas-cohort/SWITCH24.md), [25 additions](studies/at
 ## Joint displacements and the 311-path study
 
 The [32-site study](studies/atlas-cohort/SWITCH32.md), [phase choices](studies/atlas-cohort/SHORT700.md), [western records](studies/atlas-cohort/GAIN-FORTY-EIGHT.md) and [period-172 continuation](studies/atlas-cohort/PILOT-EIGHT.md) use the same pinned Atlas and historical credits. The distinction between the reached set of the walk and the translated-cycler rectangle test is important here. See the [scope note](studies/atlas-cohort/REVIEW-SWITCH32.md) for the role of Tim McNamara’s test, the visit-counting method of Atharva Jillhewar and McNamara, the separate numerical comparisons and the limits of the conclusions.
+
+## The ray test and 331 paths
+
+The [landing study](studies/atlas-cohort/SWITCH40.md), [sample](studies/atlas-cohort/SHORT-MILLION.md), [timed records](studies/atlas-cohort/GAIN-FIFTY-SIX.md) and [pilot](studies/atlas-cohort/PILOT-SIXTEEN.md) continue the same Atlas and TurmiteLean work. The [scope note](studies/atlas-cohort/REVIEW-SWITCH40.md) distinguishes the geometric test for loss of a historical extreme from Tim McNamara’s translated-cycler criterion, and keeps the existing attribution for visit classes, discoveries and certificates.

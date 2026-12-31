@@ -13,6 +13,8 @@ from verify_switch24 import HERE, fixtures
 
 from verify_switch32 import fixtures as fixture32
 
+from verify_switch40 import fixtures as fixture40
+
 T=25165824
 NEXT=33554432
 
@@ -33,6 +35,8 @@ def compare(stream):
     previous_pair=-2
     previous_order=previous_count=None
     prior_run=0
+    pairs={}
+    census,preview=41943040,50331648
     for row in csv.DictReader(stream):
         event,clock,order,x,y,n,u,v,a,b,away,distance,latest=row.values()
         t=int(clock)
@@ -64,6 +68,8 @@ def compare(stream):
                 if c!=order or (px,py)==z[1:] or int(away)+moved!=1:
                     raise ValueError(('Corner or site mismatch',t))
                 two_sites+=1
+                if t>census:
+                    pairs[t]={(c,px,py),(order,int(x),int(y))}
                 age,source_count=(t-last,int(n)) if moved else (t-int(latest),k)
                 if t==previous_pair+1:
                     if order!=previous_order or prior_run==2:
@@ -112,6 +118,28 @@ def compare(stream):
         raise ValueError('Wrong second frontier')
     if sorted(observed[NEXT].values())!=sorted(r[:3]+r[4:] for r in rows32):
         raise ValueError('Mismatch with Lean records for the second frontier')
+    front40,rows40=fixture40()
+    if marks[census]!={(s,x,y):n for s in front40 for x,y,n in front40[s]}:
+        raise ValueError('Wrong third frontier')
+    if sorted(observed[census].values())!=sorted(r[:3]+r[4:10] for r in rows40):
+        raise ValueError('Mismatch with Lean records for the third frontier')
+    def report(clock):
+        answer=[]
+        for c,x,y,k,t,u,v,p,q in sorted(observed[clock].values()):
+            if (x,y,k)!=(u,v,3):
+                raise ValueError(('Unexpected source',clock,t))
+            if t in pairs and pairs[t]!={(c,x,y),(c,p+q-v,q-p+u)}:
+                raise ValueError(('Unexpected companion',clock,t))
+            answer.append((c,t in pairs))
+        return answer
+    if report(census)!=[(r[0],r[-1]==0) for r in sorted(rows40)] or report(preview)!=report(census):
+        raise ValueError('Mismatch in the ordered pairs and singles')
+    clocks=sorted(r[4] for r in observed[preview].values())
+    if (len(marks[preview]),len(clocks),clocks[0],clocks[16],clocks[17],clocks[-1])!=(
+            31,31,50332095,50352142,52330140,52332729):
+        raise ValueError('Unexpected next sweep')
+    print('Same distribution of 16 pairs and 15 singles in corner and increasing x order.')
+    print('Next forecast has 17 early and 14 late landings. Gap',clocks[17]-clocks[16])
     if max_distance!={1:684,2:686,3:684} or maxima!={1:14068753,2:14161953,3:14019719}:
         raise ValueError((max_distance,maxima))
     if set(multiple[14019719])!={(('SE',354,329),3,(353,-355,354,-355)),

@@ -362,3 +362,21 @@ name = "PilotEight"
 
 [[lean_lib]]
 name = "ScheduleEight"
+
+[[lean_lib]]
+name = "Switch40"
+
+[[lean_lib]]
+name = "Sweep40"
+
+[[lean_lib]]
+name = "PilotSixteen"
+
+[[lean_lib]]
+name = "ScheduleSixteen"
+
+[[lean_lib]]
+name = "GainFiftySix"
+
+[[lean_lib]]
+name = "ShortMillion"

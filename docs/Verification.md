@@ -196,6 +196,26 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### The ray test and the 331-path study
+
+Build `Tests.CornerRay` in the library root for a minimal check. In `studies/atlas-cohort` the first four commands below need no long replay. The [full study](../studies/atlas-cohort/SWITCH40.md) begins with the fifth command. The four large targets can be run independently, with the schedule and combined sample reusing older proofs.
+
+```sh
+export LEAN_NUM_THREADS=2
+lake build Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity
+python3 -B ray_losses.py --output ray-losses.html
+python3 -B forecast_switch.py
+python3 -B verify_switch40.py --numerical
+python3 -B verify_short_million.py --pilot
+python3 -B verify_short_million.py --combined
+python3 -B verify_sample331.py --output paths331.html
+python3 -B verify_gain_fifty_six.py --forecast
+python3 -B verify_pilot_sixteen.py --forecast
+python3 -B verify_schedule_sixteen.py
+```
+
+The hosted `ray` job runs independently of the long checks. Additional full replays in the short-path, bridge, switch and gain jobs are enabled on manual workflow dispatch. The normal aggregate ledger still builds its Lean dependencies. See the [verification review](../studies/atlas-cohort/REVIEW-SWITCH40.md) for scope and resource limits.
+
 ### Two successive joint displacements and the 32-site census
 
 The [library results](DoubleLoss.md) are part of the small root build. For a quick study check, use `lake build Sweep32.Twins` from `studies/atlas-cohort`. It proves the six-site counterexample on move 26 and the adjacent southeast pairs on moves 52 and 53 without the long switch replay. `lake build Sweep32.Square` tests a short sequence in the supplied local board. The whole-chain check establishes that the board is reached from blank.
@@ -380,6 +400,7 @@ python3 -B plan_after19.py /new/path/progress.csv | cmp - next-27.csv
 python3 -B plan_after350.py /new/path/progress.csv | cmp - next-508349.csv
 python3 -B plan_after508.py /new/path/progress.csv | cmp - next-700000.csv
 python3 -B plan_after700.py /new/path/progress.csv | cmp - next-1000000.csv
+python3 -B plan_after_million.py /new/path/progress.csv | cmp - next-1300000.csv
 ```
 
 Open `Atlas-progress-Switch32.html`, `joint-losses.html` or `paths311.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.

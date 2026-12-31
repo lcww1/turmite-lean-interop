@@ -6,7 +6,7 @@ from functools import lru_cache
 from itertools import groupby
 from pathlib import Path
 
-from generate_short62 import batch, candidate
+from generate_short62 import batch, candidate, refine
 from generate_short38 import partition
 from generate_short350 import proof_snapshots
 from generate_profiles import hull, simulate
@@ -107,13 +107,16 @@ def inputs(pilot=False):
     return [inspect(r) for r in roster(pilot)]
 
 
-def pieces(source,r):
+def pieces(source,r,*,study="Short700"):
     """Reuse exact hulls when a direct check of all windows is expensive."""
     from generate_profiles import brackets
     from generate_short350_long import joined
     w,t,p,dx,dy = (r[k] for k in ('rule','T','p','dx','dy'))
     path,diff,_,_ = simulate(w,t,p,dx,dy)
     _,sites,plan,_ = swept(path,diff,p,dx,dy)
+    # A box can stay unchanged while a different visit witnesses an edge.
+    # Use the same subinterval boundaries as the generated window proof.
+    plan = list(refine(plan,path,dx,dy))
     def split(i,j):
         b = hull(path[i:j])
         if j-i>256 or any(in_sweep(z,b,dx,dy) for z in sites):
@@ -165,7 +168,7 @@ theorem evidence : Proved claim ∧ Rectangle.Hull claim.word claim.obs claim.la
 
 theorem proved : Proved claim := evidence.1
 
-end AtlasFrontier.Short700.{w}
+end AtlasFrontier.{study}.{w}
 '''
     return first+'\n'.join(defs)+'\n'+body+'\n'.join(checks)+'\n'+panels+last
 

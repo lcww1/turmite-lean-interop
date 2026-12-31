@@ -6,6 +6,7 @@ public import Tests.IntervalReplay
 public import Tests.Guarded
 public import Tests.Corner
 public import Tests.DoubleLoss
+public import Tests.CornerRay
 public import Tests.Extreme
 public import Tests.Loss
 public import Tests.SeedTransfer

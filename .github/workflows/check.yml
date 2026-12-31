@@ -106,6 +106,33 @@ jobs:
         working-directory: studies/atlas-cohort
         run: python3 -Bu explore_lines.py --output "$RUNNER_TEMP/paths237.html"
 
+  ray:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the ray counterexample separately from long blank runs
+        working-directory: studies/atlas-cohort
+        run: |
+          lake build Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity
+          lake env leanchecker --verbose Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity
+          python3 -Bu ray_losses.py --output "$RUNNER_TEMP/ray-losses.html"
+          python3 -Bu explore_million.py --output "$RUNNER_TEMP/paths331.html"
+          python3 -Bu forecast_switch.py
+
   short700:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -150,6 +177,13 @@ jobs:
         run: |
           python3 -Bu verify_short700.py --combined
           python3 -Bu verify_sample311.py --output "$RUNNER_TEMP/paths311.html"
+      - name: Check nine pilots, all twenty additions and the 331-path list
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short_million.py --pilot
+          python3 -Bu verify_short_million.py --combined
+          python3 -Bu verify_sample331.py --output "$RUNNER_TEMP/paths331.html"
 
   bridge-probes:
     runs-on: ubuntu-24.04
@@ -178,6 +212,10 @@ jobs:
       - name: Check the five westward exits through 8388608 moves
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_pilot_eight.py --forecast
+      - name: Verify west and north exits through 16777216 moves
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_pilot_sixteen.py --forecast
 
   # These duplicate the shared build on four runners. The aggregate remains in atlas.
   bridge-blocks:
@@ -259,6 +297,10 @@ jobs:
         working-directory: studies/atlas-cohort
         run: |
           python3 -Bu verify_switch32.py --numerical
+      - name: Verify all 31 loss clocks and the last landing at 44072756
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_switch40.py --numerical
 
   gain48:
     runs-on: ubuntu-24.04
@@ -293,6 +335,10 @@ jobs:
       - name: Check northwest records at every prefix through 50331648
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_forty_eight.py --forecast
+      - name: Verify the 86 records and first sample departure through 58720256
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_gain_fifty_six.py --forecast
 
   opposite:
     runs-on: ubuntu-24.04
@@ -693,6 +739,7 @@ jobs:
           python3 -B verify_control100.py
           python3 -B verify_schedule_pilot.py
           python3 -Bu verify_schedule_eight.py
+          python3 -Bu verify_schedule_sixteen.py
           python3 -B verify_clear100.py
           python3 -B verify_erasure.py
       - name: Check the combined Atlas ledger
@@ -710,3 +757,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after350.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-508349.csv
           python3 -B studies/atlas-cohort/plan_after508.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-700000.csv
           python3 -B studies/atlas-cohort/plan_after700.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1000000.csv
+          python3 -B studies/atlas-cohort/plan_after_million.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1300000.csv

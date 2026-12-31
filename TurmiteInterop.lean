@@ -27,4 +27,6 @@ public import TurmiteInterop.CornerLoss
 public import TurmiteInterop.CornerReplacement
 public import TurmiteInterop.CornerOrders
 public import TurmiteInterop.DoubleLoss
+public import TurmiteInterop.CornerRay
+public import TurmiteInterop.VisibleRay
 public import TurmiteInterop.TurnPrefix
