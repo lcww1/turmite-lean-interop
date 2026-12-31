@@ -1,0 +1,116 @@
+# Review-only branch rehearsal. This file stays outside the production workflow.
+name: Short transfer smoke only
+on:
+  push:
+    branches: [ci/short-smoke-20261231]
+permissions:
+  contents: read
+env:
+  LEAN_NUM_THREADS: "1"
+  LAKE_NO_CACHE: "true"
+  LAKE_ARTIFACT_CACHE: "false"
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        module: [Short19.VisitPhases, Short700.Columns]
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /scripts/
+            /*.json
+            /*.toml
+            /lean-toolchain
+            /TurmiteInterop/
+            /studies/atlas-cohort/*.py
+            /studies/atlas-cohort/*.csv
+            /studies/atlas-cohort/*.txt
+            /studies/atlas-cohort/lake*
+            /studies/atlas-cohort/lean-toolchain
+            /studies/atlas-cohort/Short*.lean
+            /studies/atlas-cohort/Short*/Pilot.lean
+            /studies/atlas-cohort/Short*/Rows.lean
+            /studies/atlas-cohort/Short*/Batch*.lean
+            /studies/atlas-cohort/Short19/VisitPhases.lean
+            /studies/atlas-cohort/Short700/Columns.lean
+            /studies/diagonal-highways/proofs/lake*
+            /studies/diagonal-highways/proofs/lean-toolchain
+            /studies/primitive-highways/survey/*.csv
+      - &install
+        name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check fixtures and build one leaf from source
+        run: |
+          python3 -B scripts/test_short_ci.py
+          cd studies/atlas-cohort
+          test ! -e .lake
+          /usr/bin/time -v lake --no-cache build "$MODULE"
+      - name: Stage one real module using a test-only target list
+        run: |
+          python3 -B - <<'PY'
+          import sys, os
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          import short_ci as ci
+          module = os.environ['MODULE']
+          part = module.split('.')[0]
+          ci.targets = lambda p: (module,)
+          ci.stage(part, Path(os.environ['RUNNER_TEMP']) / 'paths-out', ci.identity())
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              print('PART=' + part, file=f)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: paths-${{ github.run_attempt }}-early-${{ env.PART }}
+          path: ${{ runner.temp }}/paths-out/
+          if-no-files-found: error
+          retention-days: 1
+  consume:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *install
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: paths-${{ github.run_attempt }}-early-*
+          path: ${{ runner.temp }}/paths-in
+          digest-mismatch: error
+      - name: Require both hits and replay both with leanchecker
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          import sys, os
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          import short_ci as ci
+          leaves = {'Short19':'Short19.VisitPhases', 'Short700':'Short700.Columns'}
+          ci.EARLY = tuple(leaves)
+          ci.targets = lambda p: (leaves[p],)
+          ci.restore('early', Path(os.environ['RUNNER_TEMP']) / 'paths-in', ci.identity())
+          PY
+          cd studies/atlas-cohort
+          lake --no-cache build Short19.VisitPhases Short700.Columns 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -E 'Built (Short19\.VisitPhases|Short700\.Columns)' "$RUNNER_TEMP/build.log"; then
+            exit 1
+          fi
+          lake env leanchecker --verbose Short19.VisitPhases Short700.Columns
