@@ -33,7 +33,7 @@ def refine(plan,path,dx,dy):
             lo = hi
 
 
-def candidate(row,study="Short62",*,rigid=False):
+def candidate(row,study="Short62",*,rigid=False,geometry_fn=geometry):
     w = row['rule']
     t,p,dx,dy,m,h = [int(row[k]) for k in ('T','p','dx','dy','minimum','permanent_delay')]
     x = y = head = 0
@@ -72,7 +72,7 @@ def candidate(row,study="Short62",*,rigid=False):
         raise ValueError('Unexpected rotation test for '+w)
     later = {(u-dx,v-dy):c for (u,v),c in board.items()}
     diff = {z for z in start.keys() | later.keys() if start.get(z,0)!=later.get(z,0)}
-    big,sites,plan,rows = geometry(path,diff,p,dx,dy)
+    big,sites,plan,rows = geometry_fn(path,diff,p,dx,dy)
     if len(plan)!=int(row['box_runs']) or counts[witness]!=m:
         raise ValueError(w)
     left,bottom,width,height = frame = hull(board)

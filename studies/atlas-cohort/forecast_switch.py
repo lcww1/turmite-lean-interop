@@ -11,7 +11,10 @@ import tempfile
 
 from verify_switch24 import HERE, fixtures
 
+from verify_switch32 import fixtures as fixture32
+
 T=25165824
+NEXT=33554432
 
 
 def compare(stream):
@@ -26,8 +29,12 @@ def compare(stream):
     when=-1
     hits=[]
     loss_clocks=two_sites=two_orders=0
+    odd=even=quick=consecutive=0
+    previous_pair=-2
+    previous_order=previous_count=None
+    prior_run=0
     for row in csv.DictReader(stream):
-        event,clock,order,x,y,n,u,v,a,b,away,distance=row.values()
+        event,clock,order,x,y,n,u,v,a,b,away,distance,latest=row.values()
         t=int(clock)
         if t<previous:
             raise ValueError('Unordered event')
@@ -48,7 +55,7 @@ def compare(stream):
         if len(hits)>=2:
             raise ValueError(('Too many simultaneous losses',t))
         if hits:
-            c,px,py,moved=hits[0]
+            c,px,py,moved,k,last=hits[0]
             if t==1:
                 if (px,py)!=z[1:] or c==order or moved or int(away):
                     raise ValueError('First step')
@@ -57,7 +64,30 @@ def compare(stream):
                 if c!=order or (px,py)==z[1:] or int(away)+moved!=1:
                     raise ValueError(('Corner or site mismatch',t))
                 two_sites+=1
-        hits.append((*z,int(away)))
+                age,source_count=(t-last,int(n)) if moved else (t-int(latest),k)
+                if t==previous_pair+1:
+                    if order!=previous_order or prior_run==2:
+                        raise ValueError(('Consecutive pairs',t))
+                    if (previous_count,source_count)!=(3,0):
+                        raise ValueError(('Consecutive source counts',t,previous_count,source_count))
+                    consecutive+=1
+                    prior_run=2
+                else:
+                    prior_run=1
+                previous_pair,previous_order=t,order
+                previous_count=source_count
+                if age<3:
+                    raise ValueError(('Remote visit too late',t))
+                if t>=4:
+                    odd+=age%2
+                    even+=1-age%2
+                    ax,ay=(px,py) if moved else z[1:]
+                    if (abs(ax-int(a))+abs(ay-int(b)))%2!=age%2:
+                        raise ValueError(('Distance against parity',t,age))
+                    if source_count!=(3 if age%2 else 0):
+                        raise ValueError(('Count against parity',t,age,source_count))
+                quick+=age==3
+        hits.append((*z,int(away),int(n),int(latest)))
         count+=1
         if t in (14019719,14068753,14161953):
             multiple.setdefault(t,[]).append((z,int(n),tuple(map(int,(u,v,a,b)))))
@@ -77,6 +107,11 @@ def compare(stream):
         raise ValueError('Wrong frontier')
     if sorted(observed[T].values(),key=lambda r:r[4])!=rows:
         raise ValueError('Mismatch with Lean records')
+    front32,rows32=fixture32()
+    if marks[NEXT]!={(s,x,y):n for s in front32 for x,y,n in front32[s]}:
+        raise ValueError('Wrong second frontier')
+    if sorted(observed[NEXT].values())!=sorted(r[:3]+r[4:] for r in rows32):
+        raise ValueError('Mismatch with Lean records for the second frontier')
     if max_distance!={1:684,2:686,3:684} or maxima!={1:14068753,2:14161953,3:14019719}:
         raise ValueError((max_distance,maxima))
     if set(multiple[14019719])!={(('SE',354,329),3,(353,-355,354,-355)),
@@ -84,8 +119,12 @@ def compare(stream):
         raise ValueError('Simultaneous loss')
     if (loss_clocks,two_sites,two_orders)!=(801691,6908,1):
         raise ValueError('Wrong event counts')
+    if (odd,even,quick,consecutive)!=(6275,632,6257,371):
+        raise ValueError('Wrong gap or pair counts')
     print('Numerical only.',count,'site and direction losses,',remote,'from elsewhere')
     print(loss_clocks,'loss clocks,',two_sites,'with two sites and',two_orders,'with two orders')
+    print('From landing 4 onwards',odd,'odd gaps and',even,'even gaps')
+    print(quick,'three-move gaps including step 3,',consecutive,'consecutive pairs with source counts 3 then 0')
     for k in sorted(maxima):
         print('Count',k,'largest observed distance',max_distance[k],'first at',maxima[k])
     print('Time, active, subsequently lost, of these from elsewhere, last loss observed')

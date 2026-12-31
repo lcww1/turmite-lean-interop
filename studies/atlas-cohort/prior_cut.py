@@ -1,7 +1,14 @@
 """Reconstruct earlier proof labels for historical candidate rosters."""
 
 
+def before_short700(rows):
+    for row in rows:
+        if row['study']=='Through 700k':
+            row.update(blank_status='survey only',study='',segmented_clock='')
+
+
 def before_short508(rows):
+    before_short700(rows)
     for row in rows:
         if row['study']=='Through 508349':
             row.update(blank_status='survey only',study='',segmented_clock='')

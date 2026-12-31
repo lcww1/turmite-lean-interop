@@ -127,3 +127,7 @@ The [new study](studies/atlas-cohort/RESULTS-SWITCH16.md) retains the same pinne
 ## Loss geometry and the 289-path study
 
 The [27-site study](studies/atlas-cohort/SWITCH24.md), [25 additions](studies/atlas-cohort/SHORT508.md), [gain control](studies/atlas-cohort/GAIN-FORTY.md) and [period-172 pilot](studies/atlas-cohort/BRIDGE-TRIAL.md) retain the survey sources and historical credits above. We use Tim McNamara’s translated-cycler test and the visit method of Atharva Jillhewar and McNamara. The [scope note](studies/atlas-cohort/REVIEW-SWITCH24.md) distinguishes the Atlas predictions, separate decider comparison, geometry of first loss and formal results on changing the initial tape.
+
+## Joint displacements and the 311-path study
+
+The [32-site study](studies/atlas-cohort/SWITCH32.md), [phase choices](studies/atlas-cohort/SHORT700.md), [western records](studies/atlas-cohort/GAIN-FORTY-EIGHT.md) and [period-172 continuation](studies/atlas-cohort/PILOT-EIGHT.md) use the same pinned Atlas and historical credits. The distinction between the reached set of the walk and the translated-cycler rectangle test is important here. See the [scope note](studies/atlas-cohort/REVIEW-SWITCH32.md) for the role of Tim McNamara’s test, the visit-counting method of Atharva Jillhewar and McNamara, the separate numerical comparisons and the limits of the conclusions.

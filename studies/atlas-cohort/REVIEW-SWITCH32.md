@@ -1,0 +1,46 @@
+# How to check the joint losses
+
+[Short note](RESULTS-SWITCH32.md) · [Trajectory](SWITCH32.md) · [General proofs](../../docs/DoubleLoss.md) · [Verification commands](../../docs/Verification.md#two-successive-joint-displacements-and-the-32-site-census)
+
+## Attribution and scope
+
+The [pinned Turmite Highway Atlas](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6) supplies the proposed trajectories. See the [record-level credits](../primitive-highways/survey/README.md#attribution), the [earlier comparison](REVIEW92274688.md) and [NOTICE](../../NOTICE.md) for the respective contributions of the Langton’s Ant Project, Tim McNamara and other contributors. McNamara’s [translated-cycler test](https://github.com/timClicks/turmite-autoresearch/blob/a9dfa4db41fd804621538207b652c955bd8db982/experiments/archive/2026-10-highway-decider/scripts/decide.py) underlies the rectangle comparisons. The phase study builds on Atharva Jillhewar’s visit classes and McNamara’s [work on ranks and footprints](https://github.com/timClicks/turmite-autoresearch/blob/6c0d87c942c51828ff31647ab75e5a8447cfa66f/experiments/active/2026-12-highway-exact-footprint/README.md). We make no claim of priority for the proposed highways or these geometric observations.
+
+A single step displacing two sites was already proved in [the preceding study](SWITCH24.md#the-bound-is-attained). Here we determine the previous departure count at the source from either a time difference or the coordinates, prove the precise restrictions on consecutive pairs, and apply them to the blank walk. All three questions concern points ever reached, including the current position. A zero phase need not mean a previously unvisited site.
+
+## Checks on the general argument
+
+* [DoubleLoss](../../TurmiteInterop/DoubleLoss.lean) assumes the blank square lattice, north-facing start and unit steps with quarter turns. The four orders are coordinatewise. Equality on one coordinate and strict improvement on the other displaces a point. The sharp three-move test starts with **both sites already extreme**. Seeing a square of four points on its own does not establish this hypothesis.
+* For an isolated joint landing numbered four or later and a mixed word, `Joint.count` and `Joint.distance_count` determine the source count. A review with Claude Code highlighted a genuine pitfall. Knowing just the current turn may allow several earlier counts. The proof invokes [`new_head`](../../TurmiteInterop/CornerLifetime.lean) to exclude every earlier visit in the even case. The preserving turn depends only on the site and the **fixed order**. Other changes of the frontier cannot alter it. The [departure argument](../../TurmiteInterop/ExtremeVisits.lean) includes the origin because its predecessor has been reached by clock three.
+* Gemini Antigravity highlighted the early exception and the need for unit steps. [The test at landing three](../../Tests/DoubleLoss.lean) exhibits an odd gap with zero prior departures. It rules out extending the single-landing rule to that time.
+* For consecutive joint losses, `Joint.at_head` identifies the departing site as one of the losses. The new head enters only the losing order, so the next pair uses that same order. `DoubleStep.change` proves the first source cannot use the fresh turn. `DoubleStep.counts` then gives both counts without a lower bound on time. Neither this proof nor `no_three` uses the single-landing parity test. The [two examples](Sweep32/Twins.lean) derive the counts by both routes. The external reviews examined mathematical arguments. Lean checked the statements and proofs.
+
+## What was replayed
+
+The root library, tests and downstream example passed `scripts/verify.py --fresh`. The isolated comparator retains its original placeholders. The new proofs do not import them. [Switch32](Switch32.lean) continues from the proved state at 29,136,120 and [Sweep32](Sweep32.lean) reaches 34,465,562. The local return check uses a further 17 moves.
+
+| Stage | Generated modules | Replay blocks | Reduction intervals | All new modules, including root |
+| --- | ---: | ---: | ---: | ---: |
+| Switch32 | 280 | 270 | 4,471 | 289 |
+| Sweep32 | 58 | 56 | 913 | 75 |
+
+The [verifier](verify_switch32.py) regenerated the 338 proposed sources byte for byte, built the combined statements and audited 110 distinct declarations. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. An additional LeanChecker pass covered all 364 new switch modules in batches on the M2 and M5. We checked source hashes against the files used for replay. This uses the same kernel with compiled imports. We reused the earlier verified history. A separate build with no existing compiled files also passed fresh kernel replay for `Tests.DoubleLoss` and `Sweep32.Twins`. A downstream project imported the library and used `DoubleStep.counts`.
+
+The independent Python simulation used integer counts from blank and ran through 34,465,579. It checked the pose, the sizes of the reached and nonzero sets and their four extreme lists at the census, every entry in [the loss table](losses32.csv), both histories, the three moves and the next return. The census follows just the sites present at 33,554,432 in their original orders. It omits subsequent additions. Its two tied rows share one landing.
+
+## What is numerical
+
+The [event scan](forecast_switch.py) follows all four orders at every step through 62,357,192. It reports 808,600 losses of a site in an order at 801,691 clocks. On the first move one site drops out of two orders. On 6,908 moves two distinct sites drop out of one order. Of these, one is move three. The other 6,907 comprise 6,275 odd gaps and 632 even gaps from the last visit to the displaced site away from the head. The scan found 371 instances of consecutive pairs. All used the same order within each instance and had source counts three followed by zero.
+
+These frequencies and the [next forecasts](PROGRESS.md#review-and-revised-priorities) describe simulations. The general restrictions and the specific Lean witnesses are proved. The 15-letter word lies outside the validated Golly bridge. From the full joint-loss snapshot, [the remaining segment](Sweep32.lean) to the start of the proposed terminal comparison is 27,121,894 moves. The later rectangle switch remains conditional.
+
+## The other priorities
+
+* [22 blank proofs](SHORT700.md) extend the sample to 307 selected by replay cost plus four targeted paths. A comparison with McNamara’s archived decider covered 34,022 inputs, including reflected rules. The combined short-path audit checks 89 declarations. The period-19,680 verification splits the sort into [eight strips of three columns](Short700/Columns.lean), including out-of-range keys in the outer strips. This avoids dropping an unexpected key at a boundary. All 311 displayed rows are compared with a typed Lean export. A browser test covers 1,092 decisions, including the two known interruptions. The phase product counts vectors on visited sites in one specified section. An arbitrary sequence may require an infinite initial colouring. The frequency of interruptions in this selection is not an estimate for the full Atlas.
+* [The western guard](GAIN-FORTY-EIGHT.md) uses 556 replay blocks. The 55-record necessity result concerns lists answering the specified family of queries across all prefixes. It imposes no lower bound on unrelated encodings. The build used cached imports, audited 164 declarations and repeated kernel checks for ten modules. C++ replay and Golly agree at seven endpoints, and a Swift walk agrees on all six new endpoints. Golly checks head and tape. It cannot infer the visited history from those endpoints.
+* [The period-172 pilot](PILOT-EIGHT.md) has 7,683 theorem checks plus a separate pass over 22 modules and the schedule. A separate walk matches 7,185 snapshots. The proof counts the least dense capacity for a specified family of frames. The difference in tile capacity is not a timing measurement. [The schedule](ScheduleEight.lean) replaces one prefix and preserves the completed control.
+* Comparing the 4,880 spellings against the previous ledger changes exactly 23 rows, 22 new blank results and one longer prefix. The total **3,507** counts distinct spellings with unconditional classifications in this project. The integration check uses the saved Lean export for the unchanged final frontier and earlier verified detail exports for the historical views. The source [ledger command](progress.py) can regenerate them. The aggregate check is computational. The individual study results have separate Lean statements.
+
+## Hosted checks
+
+The [previous hosted run](https://github.com/lcww1/turmite-lean-interop/actions/runs/52914361990) lost its runner in a multi-command step for the short paths and exhausted the time budget in the long aggregate. The short commands passed locally with one Lean thread. The [workflow](../../.github/workflows/check.yml) now runs them separately, checks the two small switch examples before the long replays and keeps the short bridge checks apart from the aggregate. A successful small check does not establish that the long aggregate will finish within its time limit.

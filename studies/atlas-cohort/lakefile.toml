@@ -344,3 +344,21 @@ name = "Sweep27"
 
 [[lean_lib]]
 name = "SchedulePilot"
+
+[[lean_lib]]
+name = "Short700"
+
+[[lean_lib]]
+name = "GainFortyEight"
+
+[[lean_lib]]
+name = "Switch32"
+
+[[lean_lib]]
+name = "Sweep32"
+
+[[lean_lib]]
+name = "PilotEight"
+
+[[lean_lib]]
+name = "ScheduleEight"

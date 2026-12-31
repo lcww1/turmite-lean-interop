@@ -72,14 +72,41 @@ jobs:
         run: |
           python3 -B verify_split168.py --fresh
           python3 -B drift_lines.py --html "$RUNNER_TEMP/drift-lines.html"
-      - name: Check ten pilots, the 237-path census and the rigid control
+
+  # The runner previously lost contact in a step with three commands.
+  # Keep each phase visible and cap the simultaneous Lean processes.
+  short19:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check the first ten Short19 pilots
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short19.py --pilot
+      - name: Check the 237-path census and rigid control
         working-directory: studies/atlas-cohort
         run: |
-          python3 -B verify_short19.py --pilot
-          python3 -B verify_short19.py --combined
-          python3 -B explore_lines.py --output "$RUNNER_TEMP/paths237.html"
+          df -h .
+          free -h
+          python3 -Bu verify_short19.py --combined
+      - name: Build the 237-path reader
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu explore_lines.py --output "$RUNNER_TEMP/paths237.html"
 
-  short508:
+  short700:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -97,6 +124,11 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check the 13 pilots and the other nine additions before the cumulative list
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short700.py --pilot
+          lake build Short700.Rows
       - name: Verify the 13 pilots and all 26 new blank replays
         working-directory: studies/atlas-cohort
         run: |
@@ -113,6 +145,11 @@ jobs:
           python3 -B verify_short508.py --pilot
           python3 -B verify_short508.py --combined
           python3 -B verify_sample289.py --output "$RUNNER_TEMP/paths289.html"
+      - name: Compare all 311 displayed records with the typed Lean export
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short700.py --combined
+          python3 -Bu verify_sample311.py --output "$RUNNER_TEMP/paths311.html"
 
   bridge-probes:
     runs-on: ubuntu-24.04
@@ -138,6 +175,9 @@ jobs:
       - name: Verify the period-172 pilot from blank
         working-directory: studies/atlas-cohort
         run: python3 -B verify_pilot172.py
+      - name: Check the five westward exits through 8388608 moves
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_pilot_eight.py --forecast
 
   # These duplicate the shared build on four runners. The aggregate remains in atlas.
   bridge-blocks:
@@ -185,6 +225,12 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check both consecutive pairs before the long replays
+        working-directory: studies/atlas-cohort
+        run: |
+          lake build Sweep32.Twins Sweep32.Square
+          python3 -Bu joint_losses.py --output "$RUNNER_TEMP/joint-losses.html"
+          python3 -Bu forecast_switch.py
       - name: Check the sharp clearance theorem with its explicit checkpoint premise
         working-directory: studies/atlas-cohort
         run: |
@@ -209,8 +255,12 @@ jobs:
         run: |
           python3 -B verify_switch24.py --numerical
           python3 -B corner_losses.py --output "$RUNNER_TEMP/corner-losses.html"
+      - name: Verify all 32 losses and the two consecutive southeast pairs
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_switch32.py --numerical
 
-  gain40:
+  gain48:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -228,6 +278,9 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify the new interval independently of earlier prefixes
+        working-directory: studies/atlas-cohort
+        run: lake build GainFortyEight.Chain GainFortyEight.Profile
       - name: Verify the 37-cell criterion, 729 representatives and 25165824-move prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_twenty_four.py --forecast
@@ -237,6 +290,9 @@ jobs:
       - name: Check the western records and both exits through 42074112
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_forty.py --forecast
+      - name: Check northwest records at every prefix through 50331648
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_gain_forty_eight.py --forecast
 
   opposite:
     runs-on: ubuntu-24.04
@@ -636,6 +692,7 @@ jobs:
           python3 -B verify_mega100.py
           python3 -B verify_control100.py
           python3 -B verify_schedule_pilot.py
+          python3 -Bu verify_schedule_eight.py
           python3 -B verify_clear100.py
           python3 -B verify_erasure.py
       - name: Check the combined Atlas ledger
@@ -652,3 +709,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after19.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-27.csv
           python3 -B studies/atlas-cohort/plan_after350.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-508349.csv
           python3 -B studies/atlas-cohort/plan_after508.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-700000.csv
+          python3 -B studies/atlas-cohort/plan_after700.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1000000.csv

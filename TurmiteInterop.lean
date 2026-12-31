@@ -26,4 +26,5 @@ public import TurmiteInterop.CornerLifetime
 public import TurmiteInterop.CornerLoss
 public import TurmiteInterop.CornerReplacement
 public import TurmiteInterop.CornerOrders
+public import TurmiteInterop.DoubleLoss
 public import TurmiteInterop.TurnPrefix

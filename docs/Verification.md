@@ -196,6 +196,27 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### Two successive joint displacements and the 32-site census
+
+The [library results](DoubleLoss.md) are part of the small root build. For a quick study check, use `lake build Sweep32.Twins` from `studies/atlas-cohort`. It proves the six-site counterexample on move 26 and the adjacent southeast pairs on moves 52 and 53 without the long switch replay. `lake build Sweep32.Square` tests a short sequence in the supplied local board. The whole-chain check establishes that the board is reached from blank.
+
+The following commands run in `studies/atlas-cohort`. Each long proof has its own entry point. The combined schedule and the 311-path export also build older studies. Allow substantial disk space and hours for cold builds. Lower the thread count if memory is tight.
+
+```bash
+export LEAN_NUM_THREADS=2
+python3 -B verify_switch32.py --numerical
+python3 -B forecast_switch.py
+python3 -B joint_losses.py --output /new/path/joint-losses.html
+python3 -B verify_short700.py --pilot
+python3 -B verify_short700.py --combined
+python3 -B verify_sample311.py --output /new/path/paths311.html
+python3 -B verify_gain_forty_eight.py --forecast
+python3 -B verify_pilot_eight.py --forecast
+python3 -B verify_schedule_eight.py
+```
+
+For a second kernel pass on the two switch targets after building them, run `LEAN_NUM_THREADS=1 lake env leanchecker --verbose Switch32 Sweep32`. The `--fresh` flag on the verifier requests the much larger import closure. The C++ forecast now records the previous visit to each displaced site and checks gap parity against the departure count at each joint loss starting at landing four. Counts of events in the forecast are numerical.
+
 ### The 27 first losses and 289 blank paths
 
 The [one-step geometry](CornerLoss.md) is part of the root library. In `studies/atlas-cohort`, choose the study you want. These targets can take hours, particularly from a cold build. The [scope note](../studies/atlas-cohort/REVIEW-SWITCH24.md) separates the studies and the remaining entrance obligations.
@@ -357,9 +378,11 @@ python3 -B plan_after16.py /new/path/progress.csv | cmp - next-19.csv
 python3 -B plan_after18.py /new/path/progress.csv | cmp - next-20.csv
 python3 -B plan_after19.py /new/path/progress.csv | cmp - next-27.csv
 python3 -B plan_after350.py /new/path/progress.csv | cmp - next-508349.csv
+python3 -B plan_after508.py /new/path/progress.csv | cmp - next-700000.csv
+python3 -B plan_after700.py /new/path/progress.csv | cmp - next-1000000.csv
 ```
 
-Open `Atlas-progress-Switch24.html`, `corner-losses.html` or `paths289.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
+Open `Atlas-progress-Switch32.html`, `joint-losses.html` or `paths311.html`. Leave the generated pages and CSV files together. The tracker includes the exact LLRL schedules from [the Lean interval export](../studies/atlas-cohort/GapBandsExport.lean). The explorer includes the two long cases. See [scope and reproduction](../studies/atlas-cohort/REVIEW58720256.md) for the separate Atlas and McNamara comparisons.
 
 ## Independent statement comparison
 
