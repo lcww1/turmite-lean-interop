@@ -7,6 +7,7 @@ public import Tests.Guarded
 public import Tests.Corner
 public import Tests.DoubleLoss
 public import Tests.CornerRay
+public import Tests.CornerInterval
 public import Tests.Extreme
 public import Tests.Loss
 public import Tests.SeedTransfer

@@ -14,6 +14,7 @@ from verify_switch24 import HERE, fixtures
 from verify_switch32 import fixtures as fixture32
 
 from verify_switch40 import fixtures as fixture40
+from verify_switch48 import fixtures as fixture48
 
 T=25165824
 NEXT=33554432
@@ -123,6 +124,11 @@ def compare(stream):
         raise ValueError('Wrong third frontier')
     if sorted(observed[census].values())!=sorted(r[:3]+r[4:10] for r in rows40):
         raise ValueError('Mismatch with Lean records for the third frontier')
+    front48,rows48=fixture48()
+    if marks[preview]!={(s,x,y):n for s in front48 for x,y,n in front48[s]}:
+        raise ValueError('Wrong fourth frontier')
+    if sorted(observed[preview].values())!=sorted(r[:3]+r[4:10] for r in rows48):
+        raise ValueError('Mismatch with Lean records for the fourth frontier')
     def report(clock):
         answer=[]
         for c,x,y,k,t,u,v,p,q in sorted(observed[clock].values()):
@@ -139,7 +145,23 @@ def compare(stream):
             31,31,50332095,50352142,52330140,52332729):
         raise ValueError('Unexpected next sweep')
     print('Same distribution of 16 pairs and 15 singles in corner and increasing x order.')
-    print('Next forecast has 17 early and 14 late landings. Gap',clocks[17]-clocks[16])
+    print('At 50,331,648 there are 17 early and 14 late landings. Gap',clocks[17]-clocks[16])
+    # This comparison crosses the end of the new proof from blank.
+    following=58720256
+    extra=('NW',-309,602)
+    forecast=observed[following]
+    times=sorted(r[4] for r in forecast.values())
+    if (len(marks[following])!=32 or sorted(marks[following].values())!=[1]+31*[3] or
+            marks[following].get(extra)!=1 or len(set(times))!=32 or
+            times[0]!=58724958 or times[-1]!=58750130 or
+            sum(t in pairs for t in times)!=16 or
+            forecast[extra]!=(*extra,1,58732216,-310,601,-310,602) or
+            [k for k,v in forecast.items() if v[1:3]!=v[5:7]]!=[extra] or
+            pairs.get(52337058)!={('NW',-289,622),('NW',-288,623)} or
+            pairs.get(52337059)!={('NW',-289,623),('NW',-290,581)}):
+        raise ValueError('Changed forecast for the next 32 sites or ending pairs')
+    print('Numerical forecast at 58,720,256: 32 distinct clocks, including the remote loss at 58,732,216.')
+
     if max_distance!={1:684,2:686,3:684} or maxima!={1:14068753,2:14161953,3:14019719}:
         raise ValueError((max_distance,maxima))
     if set(multiple[14019719])!={(('SE',354,329),3,(353,-355,354,-355)),

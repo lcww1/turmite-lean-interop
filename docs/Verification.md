@@ -196,6 +196,33 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### Frontiers over intervals and the 348-path study
+
+The [three-move client](CornerInterval.md) uses just the library and its tests. The [study](../studies/atlas-cohort/SWITCH48.md) also supplies a small check of the difference table that can run without the long trajectory.
+
+```sh
+lake build Tests.CornerInterval
+lake env leanchecker --fresh --verbose Tests.CornerInterval
+cd studies/atlas-cohort
+lake build Sweep48.Changes PilotTwentyFour.Profile
+lake env leanchecker --verbose Sweep48.Changes PilotTwentyFour.Profile
+python3 -B switch48.py --output switch48.html
+python3 -B explore_1300.py --output paths348.html
+```
+
+For the longer checks, stay in `studies/atlas-cohort`. A checked table becomes a claim about the actual trajectory only after the incoming segments have been proved and joined.
+
+```sh
+export LEAN_NUM_THREADS=2
+python3 -Bu verify_switch48.py --numerical --replay
+python3 -Bu verify_short1300.py --pilot
+python3 -Bu verify_short1300.py --combined
+python3 -Bu verify_sample348.py --output paths348.html
+python3 -Bu verify_gain_sixty_four.py --forecast
+python3 -Bu verify_pilot_twenty_four.py --forecast
+python3 -Bu verify_schedule_twenty_four.py
+```
+
 ### The ray test and the 331-path study
 
 Build `Tests.CornerRay` in the library root for a minimal check. In `studies/atlas-cohort` the first four commands below need no long replay. The [full study](../studies/atlas-cohort/SWITCH40.md) begins with the fifth command. The four large targets can be run independently, with the schedule and combined sample reusing older proofs.

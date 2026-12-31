@@ -22,6 +22,7 @@ public import TurmiteInterop.SeedTransfer
 public import TurmiteInterop.IntervalReplay
 public import TurmiteInterop.FirstSquare
 public import TurmiteInterop.CornerCertificate
+public import TurmiteInterop.CornerInterval
 public import TurmiteInterop.CornerLifetime
 public import TurmiteInterop.CornerLoss
 public import TurmiteInterop.CornerReplacement

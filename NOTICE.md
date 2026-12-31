@@ -135,3 +135,7 @@ The [32-site study](studies/atlas-cohort/SWITCH32.md), [phase choices](studies/a
 ## The ray test and 331 paths
 
 The [landing study](studies/atlas-cohort/SWITCH40.md), [sample](studies/atlas-cohort/SHORT-MILLION.md), [timed records](studies/atlas-cohort/GAIN-FIFTY-SIX.md) and [pilot](studies/atlas-cohort/PILOT-SIXTEEN.md) continue the same Atlas and TurmiteLean work. The [scope note](studies/atlas-cohort/REVIEW-SWITCH40.md) distinguishes the geometric test for loss of a historical extreme from Tim McNamara’s translated-cycler criterion, and keeps the existing attribution for visit classes, discoveries and certificates.
+
+## Frontiers over intervals and 348 paths
+
+The [two lifetime examples](studies/atlas-cohort/RESULTS-SWITCH48.md), [spatial period study](studies/atlas-cohort/SHORT1300.md), [gain-only extension](studies/atlas-cohort/GAIN-SIXTY-FOUR.md) and [aligned frames](studies/atlas-cohort/PILOT-TWENTY-FOUR.md) retain the survey sources and record-level credits above. See the [audit](studies/atlas-cohort/REVIEW-SWITCH48.md) for the distinction between maximum sites of a reached set and the translated rectangles of Tim McNamara’s test. The Atlas already reports spatial repetitions of undirected edge drawings. The spatial proofs concern visit multiplicity, the set of permitted initial phases and the set of forced sites.

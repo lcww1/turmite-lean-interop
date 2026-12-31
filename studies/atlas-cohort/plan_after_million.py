@@ -6,11 +6,13 @@ from pathlib import Path
 import sys
 
 from verify_frontier import HERE
+from prior_cut import before_1300
 
 
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    before_1300(rows)
     if (len({r['rule'] for r in rows}) != 4880 or
             Counter(r['blank_status'] for r in rows) != {
                 'survey only':468, 'conditional on entrance':885, 'proved from blank':3527}):

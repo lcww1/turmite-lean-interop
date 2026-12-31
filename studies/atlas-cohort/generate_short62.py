@@ -33,7 +33,7 @@ def refine(plan,path,dx,dy):
             lo = hi
 
 
-def candidate(row,study="Short62",*,rigid=False,geometry_fn=geometry):
+def candidate(row,study="Short62",*,rigid=False,geometry_fn=geometry,stride=1024):
     w = row['rule']
     t,p,dx,dy,m,h = [int(row[k]) for k in ('T','p','dx','dy','minimum','permanent_delay')]
     x = y = head = 0
@@ -89,7 +89,7 @@ def candidate(row,study="Short62",*,rigid=False,geometry_fn=geometry):
                     candidates.add((i,k))
     scan = hull(candidates)
     times = {i+j for i in (a-1,a,a+1,t-1,t) for j in (0,p)}
-    times.update(range(1024,t+p,1024))
+    times.update(range(stride,t+p,stride))
     checkpoints = []
     code = previous = 0
     for i,(x,y,head,c) in enumerate(states):

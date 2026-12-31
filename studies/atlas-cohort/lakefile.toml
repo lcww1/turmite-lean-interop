@@ -380,3 +380,21 @@ name = "GainFiftySix"
 
 [[lean_lib]]
 name = "ShortMillion"
+
+[[lean_lib]]
+name = "Short1300"
+
+[[lean_lib]]
+name = "GainSixtyFour"
+
+[[lean_lib]]
+name = "PilotTwentyFour"
+
+[[lean_lib]]
+name = "ScheduleTwentyFour"
+
+[[lean_lib]]
+name = "Switch48"
+
+[[lean_lib]]
+name = "Sweep48"
