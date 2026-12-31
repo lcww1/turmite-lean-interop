@@ -118,10 +118,6 @@
         1
       ]
     ],
-    "replayed": [
-      0,
-      74
-    ],
     "result": "counterexample",
     "sha256": "282369296a9ee7de77fa40eee2768a161ce0fa9961a3cd2da087f1a51785bf42",
     "t": 50
@@ -146,6 +142,48 @@
     ],
     "result": "verified-infinite",
     "sha256": "12cd79090594388bc43479255d4595aae2e0a67c4a2720679cc328f21988f700"
+  },
+  "llrllr-pose-38-anchor-54.json": {
+    "anchor": 54,
+    "method": "forward-rays-v1",
+    "pair": [
+      [
+        3,
+        -1,
+        0,
+        1
+      ],
+      [
+        2,
+        -2,
+        2,
+        5
+      ]
+    ],
+    "result": "counterexample",
+    "sha256": "b0255d6b5c688c9e1c83cf2e95525c65a3bb478b7f6877b37c56fc85ea642c33",
+    "t": 38
+  },
+  "llrllr-pose-38-anchor-55.json": {
+    "anchor": 55,
+    "method": "forward-rays-v1",
+    "pair": [
+      [
+        3,
+        -1,
+        0,
+        1
+      ],
+      [
+        2,
+        -2,
+        2,
+        5
+      ]
+    ],
+    "result": "counterexample",
+    "sha256": "0f29dfd9c2abb367931f2f2373a85aa9dc8d8c987aab9f442719cf2048e6658a",
+    "t": 38
   },
   "llrllr-pose-early-rays.json": {
     "anchor": 39,

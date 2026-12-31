@@ -84,10 +84,11 @@ It denies the existence of any T, p and v satisfying the position claim
 ## Replay evidence
 
 For `replay-from-start`, let A be `anchor` (default T), with A ≥ T.
-Replay from zero through A+p. Check the requested equalities at every
-T ≤ t < A, using the claimed p and v. At A require the translated position
-and equal incoming heading. Let D be the departure sites for A ≤ t < A+p,
-excluding the final landing unless visited earlier in the block.
+To verify a translation, replay from zero through A+p. Check the requested
+equalities at every T ≤ t < A, using the claimed p and v. At A require
+the translated position and equal incoming heading. Let D be the departure
+sites for A ≤ t < A+p, excluding the final landing unless visited earlier
+in the block.
 
 * `forward-rays-v1` uses S = D.
 * `tight-rectangle-v1` uses S = all lattice sites of the smallest
@@ -177,8 +178,16 @@ The CLI writes a separate JSON line per input. Identify it by `sha256`
 `replayed` clock endpoints, `anchor` for replay, and failure details.
 The manifest maps filenames to expected report fields. Its optional
 `"mode": "step"` selects a start-only probe and is not a report field.
-Compare every other listed field exactly, including array order. Additional
+Compare all listed report fields exactly, including array order. Additional
 fields are allowed. The byte hash identifies the input even for invalid JSON.
+
+For `counterexample`, the manifest compares exactly `sha256`, `result`,
+`method`, `anchor`, the first failing clock `t` and the ordered `pair`.
+Keep the actual `replayed` interval in each report as diagnostic telemetry.
+The manifest omits it for counterexamples, including `llrllr-observation-39`.
+Readers may check the prefix and the anchor in either order and stop once
+the first mismatch is established. All other regression targets retain
+their listed replay intervals.
 
 | Result | Meaning |
 | --- | --- |
@@ -197,9 +206,22 @@ fixtures require `"reset failed"` because the translated pose passes but
 the phase comparison fails. Other diagnostic wording is informative.
 
 For these regression files, a passing replay test uses clocks 0 through A+p.
-If the pose or reset test fails, check the requested observable for
-T ≤ t < A+p and report the first mismatch, if any. The reference reader
-replays through A+2p−1 for this diagnostic window.
+If the anchor pose or reset test fails, search T ≤ t < A+p for the first
+mismatch of the requested observable. If none occurs, report
+`evidence-not-verified`. The reference reader checks the anchor first and
+replays through A+2p−1 on failure before searching this window.
+
+For LLRLLR pose with T=38, [both readers](https://github.com/nasqret/langton/issues/1#issuecomment-8237478461)
+find the same rows at 38 and 56, `[[3,-1,0,1],[2,-2,2,5]]`.
+The position translates by (−1,−1), but the incoming heading changes from
+north to south. This refutes pose at 38 for either anchor.
+
+* At [A=54](../examples/literal-square-draft-2/cases/llrllr-pose-38-anchor-54.json)
+  the anchor pose agrees but the ray reset fails at (1,−1), with phases 5 and 2.
+  The independent reader reports `[0,72]` and the reference reports `[0,89]`.
+  Both intervals are valid.
+* At [A=55](../examples/literal-square-draft-2/cases/llrllr-pose-38-anchor-55.json)
+  the rays certify the tail from 55. Both readers report `[0,73]`.
 
 **Reader limits.** The Python reader stops decoding when an integer token
 exceeds 640 decimal digits, excluding its sign. This happens before field

@@ -10,6 +10,7 @@ import certificate as reader
 SCRIPT = Path(reader.__file__)
 PACKET = SCRIPT.parents[1] / "examples" / reader.PROFILE
 CASES = PACKET / "cases"
+MANIFEST = json.loads((PACKET / "manifest.json").read_bytes())
 
 
 def load(name):
@@ -21,20 +22,72 @@ def check(doc, step=False):
 
 
 class Packet(unittest.TestCase):
+    def assert_manifest_match(self, expected, report):
+        keys = expected.keys() - {"mode"}
+        if expected["result"] == "counterexample":
+            self.assertIn("replayed", report)  # Telemetry, even for an early exit.
+            keys.discard("replayed")
+            self.assertEqual(keys, {"sha256", "result", "method", "anchor", "t", "pair"})
+        for key in sorted(keys):
+            self.assertIn(key, report)
+            # JSON distinguishes integer 0 from false, including inside witness rows.
+            self.assertEqual(json.dumps(report[key]), json.dumps(expected[key]), key)
+
     def test_distributed_bytes_and_cli(self):
-        manifest = json.loads((PACKET / "manifest.json").read_bytes())
-        self.assertEqual(set(manifest), {p.name for p in CASES.glob("*.json")})
+        self.assertEqual(set(MANIFEST), {p.name for p in CASES.glob("*.json")})
         for step in (False, True):
-            names = [k for k, row in manifest.items() if (row.get("mode") == "step") == step]
+            names = [k for k, row in MANIFEST.items() if (row.get("mode") == "step") == step]
             args = [sys.executable, str(SCRIPT)] + (["--step"] if step else [])
             lines = subprocess.check_output(args + [str(CASES / k) for k in names]).splitlines()
             self.assertEqual(len(lines), len(names))
             for name, line in zip(names, lines):
                 with self.subTest(name=name):
-                    report = json.loads(line)
-                    for key, value in manifest[name].items():
-                        if key != "mode":
-                            self.assertEqual(report[key], value)
+                    self.assert_manifest_match(MANIFEST[name], json.loads(line))
+
+    def test_counterexample_replay_endpoints(self):
+        for name, reference, other in [
+            ("llrllr-observation-39.json", 74, 68),
+            ("llrllr-pose-38-anchor-54.json", 89, 72),
+            ("llrllr-pose-38-anchor-55.json", 73, 74),
+        ]:
+            with self.subTest(name=name):
+                report = reader.report((CASES / name).read_bytes())
+                self.assertEqual(report["replayed"], [0, reference])
+                self.assertNotIn("replayed", MANIFEST[name])
+                self.assert_manifest_match(MANIFEST[name], dict(report, replayed=[0, other]))
+
+    def test_manifest_mismatches(self):
+        name = "llrllr-pose-38-anchor-54.json"
+        report = reader.report((CASES / name).read_bytes())
+        report["replayed"] = [0, 72]
+        for change in [dict(t=39), dict(pair=report["pair"][::-1]),
+                       dict(pair=[[3, -1, 0, 1], [2, -2, 0, 5]]),
+                       dict(pair=[[3, -1, False, 1], [2, -2, 2, 5]]),
+                       dict(result="evidence-not-verified"), dict(sha256="0" * 64),
+                       dict(method="tight-rectangle-v1"), dict(anchor=55)]:
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                self.assert_manifest_match(MANIFEST[name], dict(report, **change))
+        for name in ("llrllr-pose.json", "llrllr-pose-early-rays.json"):
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                self.assert_manifest_match(MANIFEST[name], dict(MANIFEST[name], replayed=[0, 72]))
+
+    def test_pose_38_and_ray_reset(self):
+        for a, outcome in [(54, "evidence-not-verified"), (55, "verified-infinite")]:
+            with self.subTest(anchor=a):
+                doc = load(f"llrllr-pose-38-anchor-{a}")
+                expected = load("llrllr-pose")
+                expected["claim"]["T"] = 38
+                expected["evidence"]["anchor"] = a
+                self.assertEqual(doc, expected)
+                result = check(doc)
+                self.assertEqual((result["result"], result["t"]), ("counterexample", 38))
+                self.assertEqual(result["pair"], [(3, -1, 0, 1), (2, -2, 2, 5)])
+                # Drop only the failed comparison to isolate the ray test.
+                doc["claim"]["T"] = 39
+                control = check(doc)
+                self.assertEqual(control["result"], outcome)
+                if a == 54:
+                    self.assertEqual(control["reason"], "reset failed")
 
     def test_exact_fixed_lag_onsets(self):
         for word, p, v, clocks in [
