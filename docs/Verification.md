@@ -7,7 +7,7 @@ The three badges on `main` describe separate checks of the combined tree. The [v
 | Workflow | Scope |
 | --- | --- |
 | [Library](../.github/workflows/library.yml) | Clean Linux Comparator, current library, axiom audits, fresh kernel replay, downstream client and original-source build |
-| [Packet](../.github/workflows/packet.yml) | [29 frozen inputs](../PACKET.md), manifest, report comparison and tests from a newly built ZIP. Python only |
+| [Packet](../.github/workflows/packet.yml) | Offline [busy-ant tests](BusyAnt.md) in the checkout, then [29 frozen inputs](../PACKET.md), manifest, report comparison and tests from a newly built ZIP. Python only |
 | [Research](../.github/workflows/check.yml) | Diagonal and primitive proofs, Atlas and long research jobs. Manual dispatch also enables the extended checks |
 
 Library and Packet run on pushes to `main`, pull requests and manual dispatch. Research skips changes confined to the paths listed in its workflow. Check the **revision** of the last research run before relying on its badge. Run Research manually on the candidate revision for the extended audit, including bridge blocks and later path cohorts. For claims depending on those studies, check the applicable cumulative results before release. A timeout or cancellation leaves that work unresolved.

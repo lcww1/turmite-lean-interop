@@ -20,6 +20,8 @@ jobs:
             docs
             examples/literal-square-draft-2
             scripts
+      - name: Test the busy-ant importer offline in the checkout
+        run: python3 -B scripts/test_busy.py -v
       - name: Build twice and check the distributed bytes
         run: |
           python3 -B scripts/build_packet.py "$RUNNER_TEMP/bundle"

@@ -8,6 +8,7 @@
 **When does an ant’s highway begin?** For `LLRLLR` on a blank grid, positions repeat with a shift every 18 moves from move 38. Incoming headings agree from 39. The colours read before writing agree from 55.
 
 - **Check a walk in Python.** [Try the 29 cases](PACKET.md), [compare your reader](PACKET.md#compare-an-independent-reader) or [build the standalone ZIP](docs/Verification.md#build-the-standalone-packet). Run `python3 -B scripts/test_certificate.py` in this checkout or the unpacked draft. Python 3.9+ and its standard library suffice.
+- **Import a busy-ant start.** [Replay one or all 112 starts](docs/BusyAnt.md) from Bartosz Naskręcki’s table and check exactly when the position, incoming heading and colour read begin translating together.
 - **Reuse a Lean theorem.** [Install v0.2.0](#import-from-another-project), [choose a theorem](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/docs/Reuse.md) or try the [running maximum example](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/examples/RecordRadius.lean). The library uses Lean 4.37.1 with no external Lake dependencies.
 - **Explore the research.** Compare [four onset clocks](https://github.com/lcww1/turmite-lean-interop/tree/b30188f94a4c303542e478921e7437d48e3c6e85/studies/onsets) or follow the [latest studies](#research-on-positional-and-observational-highways) on `main`.
 
