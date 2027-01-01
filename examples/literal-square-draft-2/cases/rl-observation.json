@@ -1,0 +1,9 @@
+{
+  "profile": "literal-square-draft-2",
+  "word": "RL",
+  "ant": [0, 0],
+  "heading": 0,
+  "paint": [],
+  "claim": {"kind": "translates", "observable": "observation", "period": 104, "shift": [-2, -2], "T": 9977},
+  "evidence": {"kind": "replay-from-start", "method": "forward-rays-v1"}
+}

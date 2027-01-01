@@ -1,0 +1,23 @@
+{
+  "profile": "literal-square-draft-2",
+  "word": "LLRR",
+  "ant": [0, 0],
+  "heading": 0,
+  "paint": [],
+  "claim": {"kind": "no-nonzero-translated-position-tail"},
+  "evidence": {
+    "kind": "theorem-instance",
+    "premise": "blank-left-aligned-equal-pairs",
+    "repo": "lcww1/turmite-lean",
+    "commit": "748bb014b8eb3cdbd3dcae10b881fa91584897d8",
+    "path": "TurmiteLean/Highways/PairedReturns.lean",
+    "theorem": "TurmiteLean.Highways.PairAligned.no_translated_tail",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "statement": "theorem llrr_excluded : ¬ TranslatedTail (fun t => (orbit llrr t).cell)",
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}
