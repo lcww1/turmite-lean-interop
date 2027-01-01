@@ -70,7 +70,30 @@ In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new
 
 ## Atlas cohort
 
-Start with the [latest note](../studies/atlas-cohort/RESULTS-LOSS.md) and the [proof of comparison minima](VisitResidues.md). Run `lake build Tests.ComparisonCost` from the repository root. The following commands run in `studies/atlas-cohort`. The two marked entrances remain hypotheses in Lean. The input checks simulate them independently from blank. The cover scan uses the previous numerical schedule and rechecks the proposed removals.
+### All 1,662 losses and the 437-path sample
+
+Start with the [short note](../studies/atlas-cohort/RESULTS-COVERS.md). Work in `studies/atlas-cohort` using the pinned toolchain. Set `ATLAS_DATA` to the data directory of [Atlas revision 538579e](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6/data). Set `OUT` to a fresh output directory outside the repository.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -Bu verify_loss1662.py --input --replay
+python3 -B covers.py --output "$OUT/covers.html"
+python3 -Bu verify_loss_pilot.py --input --replay
+python3 -Bu verify_short4000.py --pilot
+python3 -Bu verify_short4000.py
+python3 -Bu verify_next_length.py
+python3 -Bu verify_pilot_seventy_two.py
+python3 -Bu verify_schedule_seventy_two.py
+python3 -B scan_spatial437.py --atlas "$ATLAS_DATA" --full | cmp - spatial437.csv
+python3 -B explore_4000.py --output "$OUT/paths437.html"
+python3 -Bu verify_sample437.py --replay --reader "$OUT/paths437.html"
+```
+
+The first command checks the conditional classification independently of the new long replays. The Python and C++ input checks do not prove the proposed entrance. See [the proof](../studies/atlas-cohort/LOSS1662.md) for the exact hypotheses. The [blank pilot](../studies/atlas-cohort/LOSS-PILOT.md) targets a different rule. The sample and schedule commands require the earlier study libraries. To include the companion pages and downloads, generate the entire tracker with `python3 -B progress.py "$OUT/progress.csv" --tracker "$OUT/viewer"`. Regenerate the forecast with `python3 -B plan_after4000.py "$OUT/progress.csv" | cmp - next-4500000.csv`.
+
+### The first minimum-cover survey and 427 blank walks
+
+See the [earlier note](../studies/atlas-cohort/RESULTS-LOSS.md) and the [proof of comparison minima](VisitResidues.md). Run `lake build Tests.ComparisonCost` from the repository root. The following commands run in `studies/atlas-cohort`. The two marked entrances remain hypotheses in Lean. The input checks simulate them independently from blank. The cover scan uses the previous numerical schedule and rechecks the proposed removals.
 
 ```sh
 export LEAN_NUM_THREADS=1

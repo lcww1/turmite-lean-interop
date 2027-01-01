@@ -74,6 +74,8 @@ def ledger():
         (3,'Frontier through 35252','Frontier35252Export.lean',[]),
         (4,'Period 328','Gap328Export.lean',[]),
         (4,'Gain finish','GainFinishExport.lean',[]),
+        (4,'Through 4M','Short4000Export.lean',[]),
+        (4,'More length residues','NextLengthExport.lean',[]),
         (4,'Through 3.5M','Short3500Export.lean',[]),
         (4,'Length residues','ByLengthExport.lean',[]),
         (4,'Through 3M','Short3000Export.lean',[]),
@@ -127,14 +129,14 @@ def ledger():
             checked[w] = (priority,label,r.get('clock',''))
     # Read actual lengths from proof-carrying records. A longer checked
     # endpoint replaces the earlier endpoint for its literal word.
-    schedule = lean_rows('ScheduleSixtyFourExport.lean')
+    schedule = lean_rows('ScheduleSeventyTwoExport.lean')
     # This export typechecks both a blank classification and an eventual
     # minimum-visits certificate specifically for schedule[238]. Do not
     # infer either conclusion from a numerical equality of clock values.
     completed = 'LLRRRRLRRLRLRLRR'
     if len(schedule)!=866 or schedule[238] != dict(rule=completed,clock='102375435',steps='102375435'):
         raise ValueError('Changed identity or length of the completed control')
-    if schedule[93]!=dict(rule='LLRRRLLLLLLRRLRL',clock='100393112',steps='67108864'):
+    if schedule[93]!=dict(rule='LLRRRLLLLLLRRLRL',clock='100393112',steps='75497472'):
         raise ValueError('Changed period-172 pilot')
     prefixes = {r['rule']:int(r['steps']) for r in schedule}
     planned = {w for w,(_,study,_) in checked.items()
@@ -155,7 +157,7 @@ def ledger():
         prefix = prefixes.get(w, '')
         rows.append(dict(r,priority=priority,study=label,blank_status=status,
                          numerical_entry='matched' if label and priority==3 else '',
-                         segmented_clock=clock if label in ('Short 62','Short 38','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Through 508349','Through 700k','Through 1M','Through 1.3M','Through 1.6M','Corner switch','Through 2M','Through 2.5M','Through 3M','Grouped residues','Through 3.5M','Length residues','Ten interruptions','Gain finish','Period 328','LR powers','Segmented replay') else '',
+                         segmented_clock=clock if label in ('Short 62','Short 38','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Through 508349','Through 700k','Through 1M','Through 1.3M','Through 1.6M','Corner switch','Through 2M','Through 2.5M','Through 3M','Grouped residues','Through 3.5M','Length residues','Through 4M','More length residues','Ten interruptions','Gain finish','Period 328','LR powers','Segmented replay') else '',
                          family_clock=clock if label=='Single right family' else '',
                          entrance_clock=clock if priority==3 else '',
                          checked_prefix=prefix,
@@ -165,15 +167,15 @@ def ledger():
         (3,'proved from blank','flexible'): 1,
         (3,'conditional on entrance','flexible'): 866,
         (3,'conditional on entrance','rigid'): 19,
-        (4,'proved from blank','flexible'): 445,
+        (4,'proved from blank','flexible'): 455,
         (4,'proved from blank','rigid'): 8,
-        (4,'survey only','flexible'): 364,
+        (4,'survey only','flexible'): 354,
         (4,'survey only','rigid'): 6,
     }
     if Counter((r['priority'], r['blank_status'], r['outcome']) for r in rows) != expected:
         raise ValueError('Unexpected breakdown by priority, proof status and outcome')
-    if (sum(prefixes.values()) != 198183226 or
-            sum(r['remaining_moves'] or 0 for r in rows) != 1675126021387):
+    if (sum(prefixes.values()) != 206571834 or
+            sum(r['remaining_moves'] or 0 for r in rows) != 1675117632779):
         raise ValueError('Unexpected number of certified prefix moves')
     return rows
 
@@ -183,7 +185,7 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
     parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files including proof status and the path explorers')
     args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','ScheduleSixtyFour','Sample427','GainFinish','Ten.Entry','Short2500','Short2500Wide','Short2000','SwitchJoin','Short1600','Short1300','ShortMillion','Short700','Short508','Sample264','Short350','Short19','Short19.Rigid','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
+    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','ScheduleSeventyTwo','Sample437','GainFinish','Ten.Entry','Short2500','Short2500Wide','Short2000','SwitchJoin','Short1600','Short1300','ShortMillion','Short700','Short508','Sample264','Short350','Short19','Short19.Rigid','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
     rows=ledger()
     with args.output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')

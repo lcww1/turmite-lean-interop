@@ -45,7 +45,7 @@ The [previous survey](waits45.csv) has 2,000 starts with at least two interrupti
 | [LRLRLRRLRRRLLRL](TwoWait.lean) | 672 | 630 | 360 |
 | Total | 1,010 | 630 | 360 |
 
-Each [row](wait-covers.csv) gives the least singleton where one exists. For the two exceptional windows it gives the unique minimum pair. The other 1,302 losses on the last walk remain numerical. The count of two as a maximum only concerns this survey.
+Each [row](wait-covers.csv) gives the least singleton where one exists. For the two exceptional windows it gives the unique minimum pair. The [subsequent classification](LOSS1662.md) proves the remaining 1,302 losses conditional on the entrance, marked exterior and readings. It also determines every inclusion-minimal selection. The count of two as a maximum only concerns this survey.
 
 The scan uses the [finite bound](WAITS.md#reproducing-the-numerical-evidence) separately for each walk. At that bound and beyond, the waiting status, inclusion of each candidate in the sweep and zero phase defect at its translated partner have stabilised in the proposed translating model. Repeating the last test cannot remove another site. An independent Python replay from blank uses the original coordinates. It checks the translating readings through the finite horizon and compares every rejection at the listed shared sites by enumerating physical copies. The finite checks use the old survey's interrupted sets and waiting schedules.
 

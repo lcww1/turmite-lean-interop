@@ -491,3 +491,24 @@ name = "Sample427"
 
 [[lean_lib]]
 name = "TwoWait"
+
+[[lean_lib]]
+name = "Short4000"
+
+[[lean_lib]]
+name = "NextLength"
+
+[[lean_lib]]
+name = "PilotSeventyTwo"
+
+[[lean_lib]]
+name = "ScheduleSeventyTwo"
+
+[[lean_lib]]
+name = "Loss1662"
+
+[[lean_lib]]
+name = "LossPilot"
+
+[[lean_lib]]
+name = "Sample437"
