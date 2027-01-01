@@ -36,6 +36,28 @@ In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new
 
 ## Atlas cohort
 
+For the [five simultaneous interruptions](../studies/atlas-cohort/FIVE.md), run `lake build Tests.Interruptions` at the repository root. Then run these commands in `studies/atlas-cohort`. The core proof does not require the optional second pass to date the visits.
+
+```sh
+python3 -Bu verify_five.py --replay
+python3 -Bu five.py --output five.html
+python3 -Bu explore_2000.py --output paths385.html
+python3 -B scan_shared.py
+python3 -B contrast_ten.py
+```
+
+The last two commands check a numerical comparison. See the [scope of the shared-site test](../studies/atlas-cohort/SHARED.md). For the optional histories, [17 further blank walks](../studies/atlas-cohort/SHORT2000.md), [completed LLRRLLR proof](../studies/atlas-cohort/GAIN-FINISH.md), [period-172 prefix](../studies/atlas-cohort/PILOT-FORTY.md) and the schedule, use the following in the same directory. These targets include long replays and can take hours on a clean checkout.
+
+```sh
+LEAN_NUM_THREADS=1 python3 -Bu verify_five.py --history --replay
+python3 -Bu verify_short2000.py --pilot
+python3 -Bu verify_short2000.py --combined
+python3 -Bu verify_sample385.py --output paths385.html
+python3 -Bu verify_gain_finish.py
+python3 -Bu verify_pilot_forty.py --forecast
+python3 -Bu verify_schedule_forty.py
+```
+
 Run `python3 -B studies/atlas-cohort/verify.py --fresh` for the [3,171-row census and rigid control](../studies/atlas-cohort/). This optional study verifies the pinned certificate sources, regenerates witness files in memory, checks the formal list against the survey and audits 114 named declarations. The [programme tracker](../studies/atlas-cohort/PROGRESS.md) distinguishes the verified cohort from the remaining survey predictions.
 
 The [conditional frontier study](../studies/atlas-cohort/FRONTIER.md) has a separate verifier. Run `python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay` for all 20 proofs and two numerical blank walks. Substitute `--all-replays` for `--replay` to rerun all 20 walks. The numerical checks do not discharge Lean hypotheses.

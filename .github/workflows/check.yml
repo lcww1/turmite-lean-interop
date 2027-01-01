@@ -106,6 +106,36 @@ jobs:
         working-directory: studies/atlas-cohort
         run: python3 -Bu explore_lines.py --output "$RUNNER_TEMP/paths237.html"
 
+  five:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Verify all five simultaneous interruptions from blank and compare every peak disagreement
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_five.py --replay
+          python3 -Bu five.py --output "$RUNNER_TEMP/five.html"
+          python3 -B scan_shared.py
+          python3 -B contrast_ten.py
+      - name: Check the optional departure histories
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_five.py --history
+
   ray:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -135,6 +165,7 @@ jobs:
           python3 -Bu explore_1300.py --output "$RUNNER_TEMP/paths348.html"
           python3 -Bu switch56.py --output "$RUNNER_TEMP/switch56.html"
           python3 -Bu explore_1600.py --output "$RUNNER_TEMP/paths368.html"
+          python3 -Bu explore_2000.py --output "$RUNNER_TEMP/paths385.html"
           python3 -Bu forecast_switch.py
 
   short700:
@@ -205,6 +236,14 @@ jobs:
           python3 -Bu verify_short1600.py --combined
           python3 -Bu verify_sample368.py --output "$RUNNER_TEMP/paths368.html"
 
+      - name: Check the seven pilots, all seventeen paths and the 385-case census
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short2000.py --pilot
+          python3 -Bu verify_short2000.py --combined
+          python3 -Bu verify_sample385.py --output "$RUNNER_TEMP/paths385.html"
+
   bridge-probes:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -244,6 +283,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_pilot_thirty_two.py --forecast
+      - name: Verify the five crossings and minimum costs through 41943040
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_pilot_forty.py --forecast
 
   # These duplicate the shared build on four runners. The aggregate remains in atlas.
   bridge-blocks:
@@ -300,6 +343,7 @@ jobs:
           python3 -Bu explore_1300.py --output "$RUNNER_TEMP/paths348.html"
           python3 -Bu switch56.py --output "$RUNNER_TEMP/switch56.html"
           python3 -Bu explore_1600.py --output "$RUNNER_TEMP/paths368.html"
+          python3 -Bu explore_2000.py --output "$RUNNER_TEMP/paths385.html"
           python3 -Bu forecast_switch.py
       - name: Check the sharp clearance theorem with its explicit checkpoint premise
         working-directory: studies/atlas-cohort
@@ -387,6 +431,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_seventy_two.py --forecast
+      - name: Join the LLRRLLR bridge and check all four onsets from blank
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_gain_finish.py
 
   opposite:
     runs-on: ubuntu-24.04
@@ -793,6 +841,7 @@ jobs:
           python3 -Bu verify_schedule_sixteen.py
           python3 -Bu verify_schedule_twenty_four.py
           python3 -Bu verify_schedule_thirty_two.py
+          python3 -Bu verify_schedule_forty.py
           python3 -B verify_clear100.py
           python3 -B verify_erasure.py
       - name: Check the combined Atlas ledger
@@ -813,3 +862,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after_million.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1300000.csv
           python3 -B studies/atlas-cohort/plan_after1300.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1600000.csv
           python3 -B studies/atlas-cohort/plan_after1600.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-2000000.csv
+          python3 -B studies/atlas-cohort/plan_after2000.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-2500000.csv

@@ -101,6 +101,7 @@ def proofs(fresh):
              'Tests.CornerInterval.covered', 'Tests.CornerInterval.entry',
              'Tests.CornerInterval.replacement', 'Tests.CornerInterval.single',
              'Tests.CornerRow.advance', 'Tests.CornerRow.single', 'Tests.CornerRow.double', 'Tests.CornerRow.middle',
+             'Tests.Interruptions.interrupted', 'Tests.Interruptions.overlap',
              'Tests.CornerRay.pair', 'Tests.CornerRay.gap',
              'Tests.DoubleLoss.early', 'Tests.DoubleLoss.sharp', 'Tests.DoubleLoss.consecutive',
              'Itinerary.Corner.Joint.count', 'Itinerary.Corner.Joint.distance_count', 'Itinerary.Corner.Joint.at_head',

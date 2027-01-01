@@ -24,6 +24,7 @@ public import TurmiteInterop.FirstSquare
 public import TurmiteInterop.CornerCertificate
 public import TurmiteInterop.CornerInterval
 public import TurmiteInterop.CornerRow
+public import TurmiteInterop.Interruptions
 public import TurmiteInterop.CornerLifetime
 public import TurmiteInterop.CornerLoss
 public import TurmiteInterop.CornerReplacement

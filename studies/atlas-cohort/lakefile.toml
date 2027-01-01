@@ -419,3 +419,18 @@ name = "Sweep56"
 
 [[lean_lib]]
 name = "SwitchJoin"
+
+[[lean_lib]]
+name = "Short2000"
+
+[[lean_lib]]
+name = "GainFinish"
+
+[[lean_lib]]
+name = "PilotForty"
+
+[[lean_lib]]
+name = "ScheduleForty"
+
+[[lean_lib]]
+name = "Five"

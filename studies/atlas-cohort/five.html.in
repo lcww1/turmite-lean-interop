@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five interruptions, one cell · TurmiteLean</title>
+<style>
+:root{--ink:#172e32;--muted:#486268;--teal:#075c5b;--amber:#a34118;--rust:#bf501e;--bg:#f7f6ef;--line:#cad5d0;--pass:#d3e8e0;--wait:#e6e2d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,footer{width:min(1040px,92%);margin:auto}main{padding:46px 0 12px}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2{font-family:Georgia,serif;font-weight:500;text-wrap:balance;line-height:1.05}
+h1{font-size:clamp(38px,6vw,69px);letter-spacing:-.042em;margin:.2em 0 .32em}
+h2{font-size:clamp(29px,4vw,39px);letter-spacing:-.03em}h3{font-size:17px}
+a{color:var(--teal);text-underline-offset:3px}p{max-width:75ch}code{overflow-wrap:anywhere}
+.eyebrow{font-size:12px;letter-spacing:.12em;font-weight:750;text-transform:uppercase;color:var(--teal)}
+.lead{font-size:clamp(17px,2vw,20px);max-width:70ch}
+section{margin:32px 0;border-top:1px solid var(--line);padding-top:24px}
+small,.note,figcaption{font-size:14px;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:14px 50px;margin-top:20px}.stats b{display:block;font-size:26px;font-weight:650;color:var(--teal)}
+.card{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2.3vw,24px)}
+button,input,select{font:inherit;color:var(--ink);accent-color:var(--teal);cursor:pointer}
+button,select{border:1px solid #96b1ab;background:transparent;border-radius:7px;min-height:41px;padding:6px 12px;font-size:15px}
+button:hover{background:var(--pass)}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+:focus-visible{outline:3px solid #b95b24;outline-offset:3px}
+.buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 15px}.buttons button{flex:1;white-space:nowrap}
+.controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+input[type=range]{width:100%;margin:0;min-width:0;display:block}
+.box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,36px)}
+figure{margin:0;min-width:0}svg{width:100%;height:auto;display:block}
+#map{aspect-ratio:400/302}#map text{fill:var(--muted);font:13px system-ui}
+#details{border-top:1px solid var(--line);padding-top:15px}
+#ray{color:var(--amber);font-size:23px;font-weight:600}
+.marker{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px}
+.legend{display:flex;gap:7px 20px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:10px 0}
+.pass{background:var(--pass)}.wait{background:var(--wait)}.off{background:var(--rust)}
+.timeline{margin:20px 0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 10px;font-size:13px}
+.lane{height:18px;position:relative;background:var(--pass)}
+.lane i{height:100%;position:absolute;top:0}
+.lane:after{content:'';position:absolute;left:var(--cursor);background:#172e32;width:2px;top:-2px;bottom:-2px}
+.axis{display:flex;justify-content:space-between;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);text-align:left;vertical-align:top;padding:7px 6px;overflow-wrap:anywhere}
+details{margin:16px 0}summary{font-weight:650;cursor:pointer;color:var(--teal)}footer{border-top:1px solid var(--line);padding:20px 0 48px;font-size:14px;color:var(--muted)}
+#copyRow{min-height:44px}#info{min-height:3.2em}output{font-weight:650}#cross{color:var(--amber)}
+@media(max-width:720px){.box{grid-template-columns:1fr;gap:13px}.controls{grid-template-columns:1fr 1fr;gap:3px}.controls input{grid-column:1/-1;grid-row:2;min-height:36px}.controls output{text-align:right}.buttons button{padding:6px 9px}.stats{gap:12px 22px}.stats b{font-size:21px}main{padding-top:24px}.card{padding:13px}.legend{font-size:13px}.timeline{gap:4px 6px}td,th{font-size:13px;padding:6px 3px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">TurmiteLean · From the blank grid &nbsp; / &nbsp; LRLRRLRRLRRLRLL</div>
+<h1>Five interruptions, one cell</h1>
+<p class="lead">The ant repeats its readings every 610 moves while shifting seven cells west and five south. A rectangle around the path also contains cells the ant skips. One old mark makes five previously successful rectangle tests fail together.</p>
+<div class="stats">
+<div><b>908,381–908,412</b>32 consecutive starts</div>
+<div><b>5 lags</b>1,830 to 4,270 moves</div>
+<div><b>(−72, 59)</b>one shared witness</div>
+</div>
+</header>
+<section>
+<div class="eyebrow">01 &nbsp; The peak</div>
+<h2>Where do the symbols disagree?</h2>
+<p>Choose a start and a multiple of 610. Compare the board at that start with the board one lag later, shifted back by the drift for that lag. Test the smallest rectangle covering the departures, then every forward copy. A single unequal pair prevents a pass.</p>
+<div class="card">
+<div class="controls"><label for="step">Start</label><input id="step" type="range" min="3016" max="3047" value="3016"><output id="time" for="step"></output></div>
+<div class="buttons" id="stretches" aria-label="First start of each stretch"></div>
+<div class="buttons" id="lags" aria-label="Multiplier"></div>
+<div class="box">
+<figure>
+<svg id="map" viewBox="0 0 400 302" role="img" aria-labelledby="mapTitle mapDesc"></svg>
+<figcaption>The thin line follows the departures inside the tight rectangle. North is up. Each coloured square is a disagreement. Use the table below to read all coordinates.</figcaption>
+</figure>
+<div>
+<h3 id="test"></h3>
+<div id="copyRow" class="buttons"></div>
+<p id="info" aria-live="polite"></p>
+<div id="details"><div class="eyebrow">Southeast corner symbols</div>
+<div id="ray"></div><p id="explain"></p></div>
+</div></div>
+<div class="legend"><span><i class="marker" style="background:#075c5b"></i>Shared cell</span><span><i class="marker off"></i>Other disagreement</span><span>□ Southeast corner</span></div>
+<details><summary id="caption">All disagreements</summary>
+<table><thead><tr><th>Copy</th><th>Cell</th><th>Shifted cell</th><th>Symbols</th></tr></thead><tbody id="cells"></tbody></table></details>
+</div>
+</section>
+<section>
+<div class="eyebrow">02 &nbsp; All starts</div>
+<h2>When does a failure count?</h2>
+<p>A test is <strong>interrupted</strong> only if the same lag and drift pass both earlier and later. At the peak, multipliers 1 and 2 pass. Every multiplier from 8 upwards still awaits its first success. Counting these waits as interruptions would give the wrong answer.</p>
+<div class="card">
+<div class="controls"><label for="offset">Moves after 905,365</label><input id="offset" type="range" min="0" value="3016" max="7420"><output id="at" for="offset"></output></div>
+<div class="buttons" id="jumps"></div>
+<div class="legend"><span><i class="marker wait"></i>Initial wait</span><span><i class="marker pass"></i>Pass</span><span><i class="marker off"></i>Interrupted</span></div>
+<div class="timeline" id="plot"></div>
+<p id="cross" aria-live="polite"></p><p class="note" id="waiting"></p>
+<details><summary>Exact schedule in offsets</summary>
+<p class="note">Add 905,365 for the absolute start. Intervals include the left endpoint and exclude the right.</p>
+<table><thead><tr><th>Multiplier</th><th>First pass</th><th>Interruptions [start, end)</th></tr></thead><tbody id="rows"></tbody></table></details>
+</div>
+</section>
+<section>
+<div class="eyebrow">03 &nbsp; The proof</div>
+<h2>Why the count stops at five</h2>
+<p>Only eight multipliers ever have an interruption. Their 17 intervals cover 5,508 different starts, for 13,600 interrupted lag–start pairs. Checking the exact endpoints leaves a single stretch with five. Every admissible lag passes from start 912,785 onwards.</p>
+<p>In the 160 peak tests, 4,302 disagreements occur in the first rectangle and 40 in the second. No later copy adds one. At multiplier 6 the second copy contributes two neighbouring cells at each of the first 20 starts. At multiplier 7 no corner in <em>any</em> copy reveals the failure.</p>
+<p>Lean checks the unbounded statement from blank. This page displays the verified schedule and a separate simulation matched against the Lean export. The count treats each start, lag, copy and physical cell separately.</p>
+<p><a href="peaks-five.csv" download>Download the 160 tests</a> · <a href="paths385.html">Explore 385 primitive paths</a></p>
+</section>
+</main>
+<footer>Liam Welsh · TurmiteLean &nbsp;·&nbsp; Highway geometry previously recorded under volunteer rule 26,917 by reflection. The moving rectangle condition follows Tim McNamara’s work. These counts concern this literal word on the blank grid.</footer>
+<script>
+'use strict'
+const data=@@DATA@@, $=id=>document.getElementById(id), fmt=new Intl.NumberFormat('en-US').format, coord=(x,y)=>('('+x+', '+y+')').replaceAll('-','−')
+let mult=6, copy=0
+function buttons(id,pairs,action){
+ for(const [v,title] of pairs){
+  const b=document.createElement('button')
+  b.type='button';b.textContent=title;b.value=v;b.onclick=()=>action(v)
+  $(id).append(b)
+ }
+}
+function pressed(id,v){for(const b of $(id).children)b.setAttribute('aria-pressed',Number(b.value)===v)}
+function draw(){
+ const i=Number($('step').value),k=i<3036?3016:i<3038?3036:3038
+ const [,,w,e,s,n,a,b,c,hits]=data.tests.find(t=>t[0]===k&&t[1]===mult)
+ const later=hits.filter(h=>h[0]===1).length
+ if(!later)copy=0
+ const shown=hits.filter(h=>h[0]===copy), dx=-7*mult,dy=-5*mult
+ const x0=w+copy*dx,x1=e+copy*dx,y0=s+copy*dy,y1=n+copy*dy
+ $('time').textContent=fmt(905365+i)
+ pressed('stretches',k);pressed('lags',mult);pressed('copyRow',copy)
+ $('copyRow').lastChild.hidden=!later
+ $('test').textContent=fmt(610*mult)+' moves · drift '+coord(dx,dy)
+ $('info').textContent=shown.length+(shown.length===1?' disagreement':' disagreements')+' in this copy. '+(copy?'Both cells change from 1 to 0.':'At (−72, 59), 1 faces 0 at '+coord(-72+dx,59+dy)+'.')
+ $('ray').textContent=[a,b,c].join(' → ')+' → …'
+ $('explain').textContent=(a!==b&&b!==c?'Two changes. The corner and the cell immediately north both change twice.':a!==b?'The corner reveals the failure in the first copy.':'All four corners match their translates in every copy. The test still fails.')
+ const unit=Math.min(346/(e-w+1),242/(n-s+1))
+ const X=x=>200+(x-(x0+x1)/2)*unit,Y=y=>148+((y0+y1)/2-y)*unit
+ const shape=(x,y,d,color,stroke='none',r=0)=>'<rect x="'+(X(x)-d/2)+'" y="'+(Y(y)-d/2)+'" width="'+d+'" height="'+d+'" rx="'+r+'" fill="'+color+'" stroke="'+stroke+'" stroke-width="1.6"/>'
+ let svg='<title id="mapTitle">Copy '+copy+' at start '+fmt(905365+i)+'</title><desc id="mapDesc">'+shown.length+' disagreements between '+coord(x0,y0)+' and '+coord(x1,y1)+'. Southeast corner '+coord(x1,y0)+'.</desc>'
+ svg+='<rect x="'+X(x0-.5)+'" y="'+Y(y1+.5)+'" width="'+unit*(x1-x0+1)+'" height="'+unit*(y1-y0+1)+'" fill="#f2f5f0" stroke="#96b1ab"/>'
+ svg+='<text x="'+X(x0-.5)+'" y="'+(Y(y1+.5)-8)+'">'+coord(x0,y1)+'</text><text text-anchor="end" x="'+X(x1+.5)+'" y="'+(Y(y0-.5)+20)+'">'+coord(x1,y0)+'</text>'
+ const pts=[]
+ for(let k=i;k<i+610*mult;k++){
+  const [x,y]=data.path[k%610],p=Math.floor(k/610)+copy*mult
+  pts.push(X(x-7*p).toFixed(1)+','+Y(y-5*p).toFixed(1))
+ }
+ svg+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#9cafa9" stroke-width="'+Math.max(1,unit*.24)+'" stroke-linejoin="round"/>'
+ for(const [,x,y,l,r] of shown){
+  const common=x===-72&&y===59
+  svg+='<g><title>'+coord(x,y)+' · '+l+' → '+r+'</title>'+shape(x,y,unit*.87,common?'#075c5b':'#bf501e','none',.8)+'</g>'
+  if(common)svg+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(unit*.82)+'" stroke="#075c5b" fill="none" stroke-width="1.6"/>'
+ }
+ svg+=shape(x1,y0,unit*1.22,'none','#172e32')
+ $('map').innerHTML=svg
+ $('caption').textContent=(hits.length===1?'One disagreement':'All '+hits.length+' disagreements')+' across every copy'
+ $('cells').innerHTML=hits.map(([j,x,y,l,r])=>'<tr><td>'+j+'</td><td>'+coord(x,y)+'</td><td>'+coord(x+dx,y+dy)+'</td><td>'+l+' → '+r+'</td></tr>').join('')
+}
+const groups=data.rows.slice(0,19).filter(([m])=>m<=10||m>=18)
+function tag(m){return m===10?'10–17':m===19?'≥19':String(m)}
+function plot(){
+ const bar=(a,b,kind)=>'<i class="'+kind+'" style="left:'+100*a/7420+'%;width:'+100*(b-a)/7420+'%"></i>'
+ for(const [m,f,gaps] of groups){
+  $('plot').insertAdjacentHTML('beforeend','<span>× '+tag(m)+'</span><div class="lane">'+bar(0,f,'wait')+gaps.map(([a,b])=>bar(a,b,'off')).join('')+'</div>')
+  $('rows').insertAdjacentHTML('beforeend','<tr><td>'+tag(m)+'</td><td>'+fmt(f)+'</td><td>'+(gaps.map(([a,b])=>'['+a+', '+b+')').join(' · ')||'—')+'</td></tr>')
+ }
+ $('plot').insertAdjacentHTML('beforeend','<span></span><div class="axis"><span>0</span><span>3,710</span><span>7,420</span></div>')
+}
+function scan(){
+ const i=Number($('offset').value)
+ const active=groups.filter(([m,f,g])=>g.some(([a,b])=>a<=i&&i<b)).map(t=>t[0])
+ const waits=groups.filter(([m,f])=>f>i).map(t=>tag(t[0]))
+ $('plot').style.setProperty('--cursor',100*i/7420+'%')
+ $('at').textContent='+'+fmt(i)+' · '+fmt(i+905365)
+ $('cross').textContent=active.length?active.length+' interrupted · '+active.map(m=>fmt(610*m)).join(' / ')+' moves':'No interruption'
+ $('waiting').textContent=waits.length?'Still waiting at multipliers '+waits.join(', ')+'.':'Every multiplier has already passed at least once.'
+}
+function peak(i){$('step').value=i;$('offset').value=i;copy=0;draw();scan()}
+buttons('stretches',[[3016,'First 20'],[3036,'Next 2'],[3038,'Last 10']],peak)
+buttons('lags',[3,4,5,6,7].map(m=>[m,'× '+m]),m=>{mult=m;copy=0;draw()})
+buttons('copyRow',[[0,'First copy'],[1,'Second copy']],j=>{copy=j;draw()})
+buttons('jumps',[[100,'First pass'],[3015,'Before peak'],[3016,'Peak'],[3048,'After peak'],[7286,'Last gap'],[7420,'All pass']],i=>{$('offset').value=i;scan()})
+$('step').oninput=()=>peak(Number($('step').value))
+$('offset').oninput=scan
+plot();peak(3016)
+</script>
+</body></html>
