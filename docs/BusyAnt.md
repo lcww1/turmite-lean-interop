@@ -1,0 +1,98 @@
+# When does a busy ant reach its highway?
+
+Bartosz Naskręcki’s [busy-ant table](https://github.com/nasqret/langton/blob/af5545061095d195a8733f2e0087eaacfc4a03dd/data/busy.json)
+lists starting boards, reported `steps` and contributor credits. The
+[importer](../scripts/import_busy.py) checks each start at lag 104 and emits
+two [draft-2 certificates](CertificateProfile.md) from the original board.
+It runs in this checkout with Python 3.9+ and the standard library.
+The [29-case packet](../PACKET.md) stays separate.
+
+## Try a start
+
+Run from the repository root with fresh output directories. Only the download
+needs a network connection. The importer verifies the file’s SHA-256 before replay.
+
+```sh
+rev=af5545061095d195a8733f2e0087eaacfc4a03dd
+curl -fLsS "https://raw.githubusercontent.com/nasqret/langton/$rev/data/busy.json" -o busy.json
+python3 -B scripts/import_busy.py busy.json start43 --record 43
+cat start43/cases/043-previous.json
+cat start43/reports.jsonl
+```
+
+Start 43 is credited to [uriel](https://github.com/nasqret/langton/issues/1#issuecomment-8265152725)
+after tomarigi. The ant begins on black. From move 500,301 the full observation
+translates by `[-2,2]` every 104 moves. Look one move earlier.
+
+| Moves completed | Position | Incoming heading | Colour before writing |
+| ---: | --- | --- | --- |
+| 500,300 | (−46, 42) | North | White |
+| 500,404 | (−48, 44) | South | Black |
+
+The position has the right displacement. Both the heading and colour disagree.
+This single pair rules out every earlier start for that lag and shift.
+
+## Reproduce all 112
+
+```sh
+python3 -B scripts/import_busy.py busy.json busy-out
+BUSY_JSON=busy.json python3 -B scripts/test_busy.py -v
+```
+
+The pinned input has SHA-256
+`63b0cf0898eab24f9c9d3ce951e12ee896f1e2643228600314037b40e8cd9939`.
+All 112 reported clocks pass. All 112 preceding pairs translate in position
+and differ in both heading and colour. The tests check the shifts and ordered
+witnesses against a digest from an independent replay. Without `BUSY_JSON`
+the offline tests use two credited examples and synthetic controls.
+
+* `cases/NNN-onset.json` claims observation translation from `T = steps`.
+  `cases/NNN-previous.json` uses `T = steps − 1`. Both use anchor `steps`.
+* `provenance.json` records the file digest, pinned URL, one-based record
+  numbers, original rows (including `by`, `when`, `source` and optional
+  `after`) and the two filenames per row. Credits stay outside certificates.
+* `manifest.json` maps filenames to byte hashes and expected fields.
+  `reports.jsonl` includes the importer's actual replay intervals for both
+  results. Counterexample endpoints follow the [report contract](CertificateProfile.md)
+  and are omitted from the manifest.
+
+The small [packet reader](../scripts/certificate.py) independently resolves
+both files for records 1, 3 and 4. Its unchanged replay limit returns
+`evidence-not-verified` for the other 109 pairs. The importer checks those
+prefixes in full. These are computational checks of individual starts at a
+fixed lag. They establish neither the least period nor an optimum over starting
+boards. The table’s `exact` and `counting` sections are outside this check.
+
+## How the check works
+
+Follow the [upstream convention](https://github.com/nasqret/langton/blob/af5545061095d195a8733f2e0087eaacfc4a03dd/tools/highway.py).
+Start at (0,0) facing north with east and north positive. Use literal `RL`,
+white phase 0 and black phase 1. Sort the paint by (x,y) and leave the
+coordinates and phases unchanged. Count completed moves. Retain the full
+sparse board while streaming the prefix and keep observations from `T−1`
+through `T+104` only, where `T` is the source clock.
+
+Measure the nonzero shift `v` from the two positions at `T` and `T+104`.
+Check equal incoming headings and the `forward-rays-v1` reset. For each
+departure cell `z` in that block, take `q = z[i] // v[i]` on a nonzero
+component and key it by `z − qv`. Adding the full signed shift preserves the
+key and increments `q` by one. A cell lies on a required ray exactly when
+its key occurs and its quotient reaches the smallest departure quotient
+for that key. Check every mismatch between the black cells at `T` and the
+black cells at `T+104` shifted back by `v`. This includes cells black only
+on the second board. A failed reset leaves the onset unresolved. An actual
+observation mismatch at `T−1` supplies the preceding counterexample.
+
+## Limits and other snapshots
+
+For another local copy of the same table format, pass `--sha256 HEX` with
+its independently obtained file digest. Only the pinned bytes receive the
+pinned URL. The importer reads no links from the file. It checks the entire
+input structure for the starts before replaying the selected records.
+
+The file limit is 1 MiB with 1–512 distinct boards, at most 64 distinct
+black cells per board, absolute coordinates up to 1,000,000 and integer
+`steps` from 1 to 4,000,000. Replay permits 100,000 live black cells and
+150,000,000 moves in total including the 104-move blocks. An invalid row,
+exceeded limit or unconfirmed onset stops the import without installing a
+partial batch. Use `--record N` to replay a single row in source order.

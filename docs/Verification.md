@@ -1,8 +1,42 @@
 # Reproducing the checks
 
+## Continuous integration
+
+The three badges on `main` describe separate checks of the combined tree. The [v0.2.0 tag run](https://github.com/lcww1/turmite-lean-interop/actions/runs/52757010342) records the slim release at [b30188f](https://github.com/lcww1/turmite-lean-interop/commit/b30188f94a4c303542e478921e7437d48e3c6e85).
+
+| Workflow | Scope |
+| --- | --- |
+| [Library](../.github/workflows/library.yml) | Clean Linux Comparator, current library, axiom audits, fresh kernel replay, downstream client and original-source build |
+| [Packet](../.github/workflows/packet.yml) | Offline [busy-ant tests](BusyAnt.md) in the checkout, then [29 frozen inputs](../PACKET.md), manifest, report comparison and tests from a newly built ZIP. Python only |
+| [Research](../.github/workflows/check.yml) | Diagonal and primitive proofs, Atlas and long research jobs. Manual dispatch also enables the extended checks |
+
+Library and Packet run on pushes to `main`, pull requests and manual dispatch. Research skips changes confined to the paths listed in its workflow. Check the **revision** of the last research run before relying on its badge. Run Research manually on the candidate revision for the extended audit, including bridge blocks and later path cohorts. For claims depending on those studies, check the applicable cumulative results before release. A timeout or cancellation leaves that work unresolved.
+
+## Build the standalone packet
+
+From the combined checkout, use Python 3.9 or newer. Choose a fresh output directory.
+
+```sh
+python3 -B scripts/build_packet.py ../packet-out
+cd ../packet-out
+shasum -a 256 -c literal-square-draft-2.zip.sha256
+python3 -m zipfile -e literal-square-draft-2.zip .
+cd literal-square-draft-2
+python3 -B scripts/test_certificate.py
+python3 -B scripts/test_packet.py
+python3 -B scripts/reports.py > reference.jsonl
+python3 -B scripts/reports.py --compare reference.jsonl
+```
+
+The [builder](../scripts/build_packet.py) checks the frozen manifest, all input hashes,
+the reader, its regression suite and the LLRR instance. It uses an explicit file list,
+fixed timestamps and stored ZIP entries. [PACKET.md](../PACKET.md) becomes the archive
+README. Packet CI compares two builds and tests a clean extraction. Its temporary
+review artifact contains the ZIP and checksum. The workflow creates no tag or release.
+
 ## Library and consumer
 
-Use [elan](https://github.com/leanprover/elan), Git and Python 3.10 or newer. The check scripts use only the Python standard library. The main project pins Lean 4.37.1 and has no external Lake dependencies. Allow elan to download the toolchain on first use. Run commands from the repository root.
+Use [elan](https://github.com/leanprover/elan), Git and Python 3.10 or newer. The check scripts use only the Python standard library. The combined checkout uses the Lake version label `0.2.0-research`. Pin a commit for studies or use [v0.2.0](../README.md#import-from-another-project) for the slim library. The main project pins Lean 4.37.1 and has no external Lake dependencies. Allow elan to download the toolchain on first use. Run commands from the repository root.
 
 ```sh
 lake build
@@ -14,7 +48,7 @@ The default targets are the library, `Solution` and `Tests`. The verifier elabor
 For a fuller replay use `python3 scripts/verify.py --fresh`. This asks `leanchecker` to start fresh on the test module's import closure. To test the public Git dependency instead of using a local path for the consumer, run
 
 ```sh
-python3 scripts/verify.py --git https://github.com/lcww1/turmite-lean-interop.git --rev v0.1.0
+python3 scripts/verify.py --git https://github.com/lcww1/turmite-lean-interop.git --rev v0.2.0
 ```
 
 The verifier prints the resolved dependency commit. A full 40-character SHA may replace the tag to enforce an exact pin. This option affects the consumer only. The other checks run on the current checkout.
@@ -28,7 +62,7 @@ cd studies/diagonal-highways/proofs
 python3 -B scripts/verify.py --fresh
 ```
 
-The [Verify workflow](../.github/workflows/check.yml) runs this replay on pushes to main and pull requests. The study has its own [source checks and proof audit](../studies/diagonal-highways/proofs/SOURCES.md). The Comparator targets below cover the six library statements only.
+The [research workflow](../.github/workflows/check.yml) runs this replay in the studies job. The study has its own [source checks and proof audit](../studies/diagonal-highways/proofs/SOURCES.md). The Comparator targets below cover the six library statements only.
 
 ## Primitive LLR and general classification
 
@@ -502,12 +536,12 @@ Open `Atlas-progress-Switch32.html`, `joint-losses.html` or `paths311.html`. Lea
 On Linux with a working unprivileged bubblewrap installation, start with a **new clone** and no prior `.lake` directory. Run this before building other targets.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/lcww1/turmite-lean-interop.git compare-interop
+git clone --depth 1 --branch v0.2.0 https://github.com/lcww1/turmite-lean-interop.git compare-interop
 cd compare-interop
 lake comparator --config comparator.json --paranoid
 ```
 
-The [Linux workflow](../.github/workflows/check.yml) shows the pinned installer and exact command. See `lake help comparator` for the trust assumptions. Review the [statement file](../Challenge.lean) yourself. Its six intentional placeholders specify the obligations. The [solution](../Solution.lean) imports only the proved library. Never import both into one environment because they define the same names. Comparator checks that the solutions prove the specified types under the [allowed axioms](../comparator.json). This cannot verify that the chosen mathematical model matches an intended external convention.
+The [library workflow](../.github/workflows/library.yml) shows the pinned installer and exact command. See `lake help comparator` for the trust assumptions. Review the [statement file](../Challenge.lean) yourself. Its six intentional placeholders specify the obligations. The [solution](../Solution.lean) imports only the proved library. Never import both into one environment because they define the same names. Comparator checks that the solutions prove the specified types under the [allowed axioms](../comparator.json). This cannot verify that the chosen mathematical model matches an intended external convention.
 
 ## Original-source build
 

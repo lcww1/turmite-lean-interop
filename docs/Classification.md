@@ -2,7 +2,7 @@
 
 The library works for every nonempty cyclic L/R word on the square lattice. The starting phase at each site must be valid. Infinite initial paint is allowed. The reference trajectory must already be known to translate with nonzero drift.
 
-This API is in the current checkout. The earlier v0.1.0 tag still supplies the six original bridge results. For local reuse, require the checkout by path in a Lean 4.37.1 project and run `lake update TurmiteLeanInterop`.
+The [v0.2.0 library](../README.md#import-from-another-project) and this checkout both provide the classification API. For local reuse, require the checkout by path in a Lean 4.37.1 project and run `lake update TurmiteLeanInterop`.
 
 ```toml
 [[require]]

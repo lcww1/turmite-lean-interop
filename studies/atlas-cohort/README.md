@@ -1,5 +1,7 @@
 # Atlas classifications and onset times in Lean
 
+[**How many highway tests can one cell defeat?**](RESULTS-FIVE-TEN.md) One cell explains five simultaneous interruptions on one walk and ten on another. The proofs distinguish an interruption from a wait for the first success.
+
 [**Ten interruptions and the initial waits**](RESULTS-TEN.md) · [Proof from blank](Ten.lean) · [Counting from snapshots](../../docs/VisitResidues.md) · [403 paths](SAMPLE403.md) · [Independent control](PILOT-FORTY-EIGHT.md)
 
 [**Five interruptions, one cell**](RESULTS-FIVE.md) · [All-lag proof](Five.lean) · [Reusable lemma](../../docs/Interruptions.md) · [385 paths](SHORT2000.md) · [LLRRLLR from blank](GAIN-FINISH.md) · [Period-172 prefix](PILOT-FORTY.md)

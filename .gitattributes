@@ -2,3 +2,13 @@ studies/diagonal-highways/proofs/Upstream/** linguist-vendored
 studies/diagonal-highways/**/*.pdf binary
 studies/atlas-cohort/Cohort/History/** linguist-vendored
 studies/atlas-cohort/Frontier/Atlas/** linguist-vendored
+
+# Preserve distributed bytes on checkouts with line-ending conversion.
+examples/literal-square-draft-2/** text eol=lf
+docs/CertificateProfile.md text eol=lf
+LICENSE text eol=lf
+PACKET.md text eol=lf
+scripts/certificate.py text eol=lf
+scripts/test_certificate.py text eol=lf
+scripts/reports.py text eol=lf
+scripts/test_packet.py text eol=lf

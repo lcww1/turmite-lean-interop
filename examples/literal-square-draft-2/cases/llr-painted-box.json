@@ -1,0 +1,9 @@
+{
+  "profile": "literal-square-draft-2",
+  "word": "LLR",
+  "ant": [-1, 0],
+  "heading": 3,
+  "paint": [[0, 0, 1], [100, -1, 1]],
+  "claim": {"kind": "translates", "observable": "observation", "period": 18, "shift": [-1, -1], "T": 38},
+  "evidence": {"kind": "replay-from-start", "method": "tight-rectangle-v1"}
+}

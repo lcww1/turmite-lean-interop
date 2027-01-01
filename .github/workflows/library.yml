@@ -1,0 +1,50 @@
+name: Library
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            TurmiteInterop
+            Tests
+            docs
+            examples
+            scripts
+      - name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Install bubblewrap using the pinned Palomar installer
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq meson ninja-build libcap-dev pkg-config
+          curl -fsSL --retry 3 -o install_bwrap.sh https://raw.githubusercontent.com/PalomarRegistry/PalomarSubmission/e6254aed82dfc3bace3b4a7109c2c29a1cca56e8/scripts/install_bwrap.sh
+          echo '0fd9867a3d00901d4e6967e206b563a63db90e8cd16576eaa974a78043921d49  install_bwrap.sh' | sha256sum -c -
+          bash install_bwrap.sh "$RUNNER_TEMP/bwrap-bin"
+          echo "$RUNNER_TEMP/bwrap-bin" >> "$GITHUB_PATH"
+      - name: Compare isolated statements on a clean checkout
+        run: |
+          test ! -e .lake
+          lake comparator --config comparator.json --paranoid
+      - name: Replay proofs, audit axioms and build the downstream example
+        run: python3 scripts/verify.py --fresh
+      - name: Build against both pinned original sources
+        run: python3 scripts/upstream.py
