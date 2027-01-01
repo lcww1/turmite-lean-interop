@@ -1,5 +1,7 @@
 # Two groups of losses and the interval between them
 
+**Update.** The [complete blank replay](RESULTS-SWITCH56.md) now supplies the entrance for the period-124 switch. This page records the earlier stage.
+
 [Research note](RESULTS-SWITCH48.md) · [Reusable interval proof](../../docs/CornerInterval.md) · [First losses](Sweep48/Core.lean) · [All changes](Sweep48/Gap.lean) · [Lifetimes](Sweep48.lean) · [Audit](REVIEW-SWITCH48.md)
 
 ## The question

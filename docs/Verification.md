@@ -196,6 +196,32 @@ python3 -B verify_mega56.py --handoff-only --fresh
 python3 -B verify_mega56_handoff.py
 ```
 
+### The corner switch from blank
+
+For the [two-row theorem](CornerRow.md), run `lake build Tests.CornerRow` in the repository root. For the [full study](../studies/atlas-cohort/SWITCH56.md), use the following from `studies/atlas-cohort`. These first checks have no long blank replay of the switch. The local comparison assumes its initial data and the overlap calculation assumes an entrance.
+
+```sh
+export LEAN_NUM_THREADS=2
+lake build Sweep56.Copies SwitchJoin.Overlap SwitchJoin.Counts PilotThirtyTwo.Options
+lake env leanchecker --verbose Sweep56.Copies SwitchJoin.Overlap SwitchJoin.Counts PilotThirtyTwo.Options
+python3 -B switch56.py --output switch56.html
+python3 -B explore_1600.py --output paths368.html
+python3 -B scan_interruptions.py
+```
+
+Keep that directory and run the full checks separately. The first command joins all three portions to the previously certified opening and final segment. The gain-only and period-172 studies still have explicit remaining obligations.
+
+```sh
+python3 -Bu verify_switch56.py --numerical --replay
+lake env lean --run SwitchJoinExport.lean
+python3 -Bu verify_short1600.py --pilot
+python3 -Bu verify_short1600.py --combined
+python3 -Bu verify_sample368.py --output paths368.html
+python3 -Bu verify_gain_seventy_two.py --forecast
+python3 -Bu verify_pilot_thirty_two.py --forecast
+python3 -Bu verify_schedule_thirty_two.py
+```
+
 ### Frontiers over intervals and the 348-path study
 
 The [three-move client](CornerInterval.md) uses just the library and its tests. The [study](../studies/atlas-cohort/SWITCH48.md) also supplies a small check of the difference table that can run without the long trajectory.

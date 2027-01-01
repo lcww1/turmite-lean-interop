@@ -1,5 +1,7 @@
 # What one site can do after a rectangle passes
 
+**Update.** The [complete blank replay](RESULTS-SWITCH56.md) now supplies the entrance for the period-124 switch. This page records the earlier stage.
+
 [Short note](RESULTS-92274688.md) · [Lean entry point](Opposite.lean) · [Reproduction and attribution](REVIEW92274688.md)
 
 ## The site theorem

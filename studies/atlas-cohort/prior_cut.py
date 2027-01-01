@@ -1,7 +1,21 @@
 """Reconstruct earlier proof labels for historical candidate rosters."""
 
 
+def before_switch(rows):
+    for row in rows:
+        if row['study']=='Corner switch':
+            row.update(blank_status='survey only',study='',segmented_clock='')
+
+
+def before_1600(rows):
+    before_switch(rows)
+    for row in rows:
+        if row['study']=='Through 1.6M':
+            row.update(blank_status='survey only',study='',segmented_clock='')
+
+
 def before_1300(rows):
+    before_1600(rows)
     for row in rows:
         if row['study']=='Through 1.3M':
             row.update(blank_status='survey only',study='',segmented_clock='')

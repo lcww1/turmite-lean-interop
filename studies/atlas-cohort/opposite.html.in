@@ -18,7 +18,7 @@ button:disabled{opacity:.47;cursor:default}button:focus-visible,input:focus-visi
 button:not(:disabled):hover{box-shadow:inset 0 0 0 1px currentColor}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}nav button{text-align:left;padding:12px 16px}nav span{display:block;font-size:13px;font-weight:450;margin-top:4px}
 code{font:600 16px ui-monospace,monospace}
-#proof{font-size:14px;color:#14574e;padding:10px 0 15px}#proof.conditional{color:#873911}
+#proof{font-size:14px;color:#14574e;padding:10px 0 15px}
 #lags,.moves{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-start}
 .card{border:1px solid var(--line);border-radius:12px;background:#fffefb;padding:21px 23px;font-variant-numeric:tabular-nums}
 .bar{padding-bottom:14px;border-bottom:1px solid var(--line)}
@@ -44,7 +44,7 @@ footer{border-top:1px solid var(--line);padding-top:14px;justify-content:flex-st
 <body><main>
 <header><span class="small">TurmiteLean &nbsp; / &nbsp; Highway Atlas</span><a href="paths237.html">Explore 237 paths ↗</a></header>
 <h1>Which corner breaks the match?</h1>
-<p class="lead">Two ants drift two cells west and two north per reading period. One loses the match at the northeast corner, the other at the southwest. A third rule can do both, given a specified entrance.</p>
+<p class="lead">Two ants drift two cells west and two north per reading period. One loses the match at the northeast corner, the other at the southwest. A third rule does both on its walk from blank.</p>
 <nav id="words" aria-label="Choose rule"></nav>
 <p id="proof"></p>
 <div class="card">
@@ -60,7 +60,7 @@ footer{border-top:1px solid var(--line);padding-top:14px;justify-content:flex-st
 <button id="before">Before</button><button id="loss">Loss</button><button id="back" aria-label="Previous start">−1</button><button id="ahead" aria-label="Next start">+1</button><button id="recover">Recovery</button>
 </div>
 </article></div>
-<p id="why"></p><p id="conditional" hidden>All times for this word use the numerical entrance at 62,357,192. Lean proves the conclusion assuming the pose, the 147 panel digits and blankness outside the panel where x ≥ 543 and y ≤ 302.</p>
+<p id="why"></p><p id="conditional" hidden>The replay reaches 62,357,192 from blank. <a href="switch56.html">See the 84 starts where both longer lags are interrupted ↗</a></p>
 </div>
 <section><h2>Even four corners can miss a failure</h2>
 <p>On blank LLRL at move 257,040, all four corners agree in every copy, yet the 768-move test fails. Two cells on the east edge disagree. Lean proves that the first corner disagreement comes 12 starts later.</p>
@@ -79,14 +79,14 @@ footer{border-top:1px solid var(--line);padding-top:14px;justify-content:flex-st
 <tr><td>256,702 – 256,853</td><td>(−33, 54)</td><td>2 → 0</td><td>0</td></tr></tbody></table></div></details>
 <details><summary>Compare all six interruptions</summary>
 <div class="rows"><table><thead><tr><th>Rule</th><th>Lag</th><th>First pass</th><th>Loss</th><th>Recovery</th><th>Corner</th><th>Starts</th><th>Cells counted</th></tr></thead><tbody id="table"></tbody></table></div>
-<p>Rows for the third rule are conditional. Recovery is the first working start after the gap. Counts include repetitions across starts and lags. A site in an overlap is counted only once per test.</p></details>
+<p>Recovery is the first working start after the gap. Counts include repetitions across starts and lags. A site in an overlap is counted only once per test.</p></details>
 <details><summary>How to read the evidence</summary><p>The tight rectangle encloses the cells departed during the lag, excluding the final arrival. At each site in the box or a forward copy, compare the current digit with the digit one lag later at the site shifted by the lag displacement. A differing digit rules out the test. The moving line follows a single lag. Other lags can still work.</p>
 <p>Lean supplies the box profiles, corner contacts and exact patches. The illustration uses the independent scan for cell labels. In the numerical survey, 29,262 site records across 460 rule and lag combinations reproduce 762 interrupted intervals. These survey counts are computational evidence.</p></details></section>
 <footer><strong>Download data</strong><a href="opposite-contacts.csv">Contacts</a><a href="opposite-geometry.csv">Boxes</a><a href="opposite-scan.csv">762 gaps</a><a href="opposite-runs.csv">Site intervals</a></footer>
 </main>
 <script>
 const cases=@@CASES@@, $=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-GB').replace('-','−');
-const rules=[0,2,3], names=['Northeast · 136','Southwest · 260','Both · conditional'], loc=(x,y)=>'('+fmt(x)+', '+fmt(y)+')';
+const rules=[0,2,3], names=['Northeast · 136','Southwest · 260','Both · 124'], loc=(x,y)=>'('+fmt(x)+', '+fmt(y)+')';
 let idx=0,at=0;
 function button(parent,title,action,pressed){
  const b=document.createElement('button');b.innerHTML=title;b.onclick=action;b.setAttribute('aria-pressed',pressed);$(parent).append(b);return b;
@@ -101,8 +101,7 @@ function select(i){
  const keep=i<2&&idx<2?at-cases[idx].lo:0;
  idx=i;const c=cases[i],cond=i>=3;
  [...$('words').children].forEach((b,k)=>b.setAttribute('aria-pressed',cases[rules[k]].w===c.w));
- $('proof').className=cond?'conditional':'';
- $('proof').textContent=(cond?'Conditional on entrance':'Proved from blank')+'   ·   '+fmt(c.p)+' moves per period   ·   drift '+loc(c.dx,c.dy);
+ $('proof').textContent='Proved from blank'+'   ·   '+fmt(c.p)+' moves per period   ·   drift '+loc(c.dx,c.dy);
  $('conditional').hidden=!cond;
  $('lags').replaceChildren();
  for(const [k,d] of cases.entries())if(d.w===c.w)button('lags',d.m+' × '+c.p+' moves',()=>select(k),k===idx);

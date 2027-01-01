@@ -398,3 +398,24 @@ name = "Switch48"
 
 [[lean_lib]]
 name = "Sweep48"
+
+[[lean_lib]]
+name = "Short1600"
+
+[[lean_lib]]
+name = "GainSeventyTwo"
+
+[[lean_lib]]
+name = "PilotThirtyTwo"
+
+[[lean_lib]]
+name = "ScheduleThirtyTwo"
+
+[[lean_lib]]
+name = "Switch56"
+
+[[lean_lib]]
+name = "Sweep56"
+
+[[lean_lib]]
+name = "SwitchJoin"

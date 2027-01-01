@@ -15,6 +15,7 @@ from verify_switch32 import fixtures as fixture32
 
 from verify_switch40 import fixtures as fixture40
 from verify_switch48 import fixtures as fixture48
+from verify_switch56 import fixtures as fixture56
 
 T=25165824
 NEXT=33554432
@@ -146,7 +147,7 @@ def compare(stream):
         raise ValueError('Unexpected next sweep')
     print('Same distribution of 16 pairs and 15 singles in corner and increasing x order.')
     print('At 50,331,648 there are 17 early and 14 late landings. Gap',clocks[17]-clocks[16])
-    # This comparison crosses the end of the new proof from blank.
+    # Compare the earlier 32-site forecast with the completed replay.
     following=58720256
     extra=('NW',-309,602)
     forecast=observed[following]
@@ -160,7 +161,14 @@ def compare(stream):
             pairs.get(52337058)!={('NW',-289,622),('NW',-288,623)} or
             pairs.get(52337059)!={('NW',-289,623),('NW',-290,581)}):
         raise ValueError('Changed forecast for the next 32 sites or ending pairs')
-    print('Numerical forecast at 58,720,256: 32 distinct clocks, including the remote loss at 58,732,216.')
+    front56,rows56=fixture56()
+    if marks[following]!={(s,x,y):n for s in front56 for x,y,n in front56[s]}:
+        raise ValueError('Wrong fifth frontier')
+    if sorted(forecast.values())!=sorted(r[:3]+r[4:10] for r in rows56):
+        raise ValueError('Mismatch with Lean records for the fifth frontier')
+    if {r[5] for r in rows56 if r[-1]==0}!=set(times).intersection(pairs):
+        raise ValueError('Different paired losses')
+    print('At 58,720,256 the 32 losses match the proof, including the remote loss at 58,732,216.')
 
     if max_distance!={1:684,2:686,3:684} or maxima!={1:14068753,2:14161953,3:14019719}:
         raise ValueError((max_distance,maxima))

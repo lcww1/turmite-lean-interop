@@ -127,12 +127,14 @@ jobs:
       - name: Check the ray, gap differences and aligned frames without the long walks
         working-directory: studies/atlas-cohort
         run: |
-          lake build Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity Sweep48.Changes PilotTwentyFour.Profile
-          lake env leanchecker --verbose Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity Sweep48.Changes PilotTwentyFour.Profile
+          lake build Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity Sweep48.Changes PilotTwentyFour.Profile PilotThirtyTwo.Options
+          lake env leanchecker --verbose Sweep40.Gap5886 Sweep40.Check PilotSixteen.Capacity Sweep48.Changes PilotTwentyFour.Profile PilotThirtyTwo.Options
           python3 -Bu ray_losses.py --output "$RUNNER_TEMP/ray-losses.html"
           python3 -Bu explore_million.py --output "$RUNNER_TEMP/paths331.html"
           python3 -Bu switch48.py --output "$RUNNER_TEMP/switch48.html"
           python3 -Bu explore_1300.py --output "$RUNNER_TEMP/paths348.html"
+          python3 -Bu switch56.py --output "$RUNNER_TEMP/switch56.html"
+          python3 -Bu explore_1600.py --output "$RUNNER_TEMP/paths368.html"
           python3 -Bu forecast_switch.py
 
   short700:
@@ -195,6 +197,14 @@ jobs:
           python3 -Bu verify_short1300.py --combined
           python3 -Bu verify_sample348.py --output "$RUNNER_TEMP/paths348.html"
 
+      - name: Check the next twenty paths and the 368-path list
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short1600.py --pilot
+          python3 -Bu verify_short1600.py --combined
+          python3 -Bu verify_sample368.py --output "$RUNNER_TEMP/paths368.html"
+
   bridge-probes:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -230,6 +240,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_pilot_twenty_four.py --forecast
+      - name: Verify the five exits and minimum aligned frames through 33554432
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_pilot_thirty_two.py --forecast
 
   # These duplicate the shared build on four runners. The aggregate remains in atlas.
   bridge-blocks:
@@ -284,6 +298,8 @@ jobs:
           python3 -Bu joint_losses.py --output "$RUNNER_TEMP/joint-losses.html"
           python3 -Bu switch48.py --output "$RUNNER_TEMP/switch48.html"
           python3 -Bu explore_1300.py --output "$RUNNER_TEMP/paths348.html"
+          python3 -Bu switch56.py --output "$RUNNER_TEMP/switch56.html"
+          python3 -Bu explore_1600.py --output "$RUNNER_TEMP/paths368.html"
           python3 -Bu forecast_switch.py
       - name: Check the sharp clearance theorem with its explicit checkpoint premise
         working-directory: studies/atlas-cohort
@@ -321,6 +337,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_switch48.py --numerical
+      - name: Verify the corner switch and all interruptions from blank
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_switch56.py --numerical
 
   gain48:
     runs-on: ubuntu-24.04
@@ -363,6 +383,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_sixty_four.py --forecast
+      - name: Verify the west exit and remaining visits through 75497472
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_gain_seventy_two.py --forecast
 
   opposite:
     runs-on: ubuntu-24.04
@@ -386,6 +410,9 @@ jobs:
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_opposite.py --fresh --numerical
+          python3 -B scan_interruptions.py
+          lake build SwitchJoin.Overlap SwitchJoin.Counts
+          lake env leanchecker --verbose SwitchJoin.Law SwitchJoin.Overlap SwitchJoin.Counts
           python3 -B opposite_view.py --output "$RUNNER_TEMP/opposite.html" --sites "$RUNNER_TEMP/site-runs.html"
       - name: Verify nine pilots, all 218 paths and the rigid control
         working-directory: studies/atlas-cohort
@@ -765,6 +792,7 @@ jobs:
           python3 -Bu verify_schedule_eight.py
           python3 -Bu verify_schedule_sixteen.py
           python3 -Bu verify_schedule_twenty_four.py
+          python3 -Bu verify_schedule_thirty_two.py
           python3 -B verify_clear100.py
           python3 -B verify_erasure.py
       - name: Check the combined Atlas ledger
@@ -784,3 +812,4 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after700.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1000000.csv
           python3 -B studies/atlas-cohort/plan_after_million.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1300000.csv
           python3 -B studies/atlas-cohort/plan_after1300.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1600000.csv
+          python3 -B studies/atlas-cohort/plan_after1600.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-2000000.csv
