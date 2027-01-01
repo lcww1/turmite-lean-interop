@@ -1,0 +1,45 @@
+name: Packet
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs
+            examples/literal-square-draft-2
+            scripts
+      - name: Build twice and check the distributed bytes
+        run: |
+          python3 -B scripts/build_packet.py "$RUNNER_TEMP/bundle"
+          python3 -B scripts/build_packet.py "$RUNNER_TEMP/rebuilt"
+          cd "$RUNNER_TEMP/bundle"
+          cmp literal-square-draft-2.zip ../rebuilt/literal-square-draft-2.zip
+          sha256sum -c literal-square-draft-2.zip.sha256
+          python3 -m zipfile -e literal-square-draft-2.zip ../extracted
+      - name: Run the published tests and compare all reports from the extracted packet
+        working-directory: ${{ runner.temp }}/extracted/literal-square-draft-2
+        run: |
+          python3 -B scripts/test_certificate.py -v
+          python3 -B scripts/test_packet.py -v
+          python3 -B scripts/reports.py > reference.jsonl
+          python3 -B scripts/reports.py --compare reference.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: draft-2-review-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/bundle/literal-square-draft-2.zip
+            ${{ runner.temp }}/bundle/literal-square-draft-2.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
