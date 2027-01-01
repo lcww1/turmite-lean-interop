@@ -70,6 +70,33 @@ In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new
 
 ## Atlas cohort
 
+For [the residue criterion](VisitResidues.md), run `lake build Tests.ResidueProbe` from the repository root. The [short note](../studies/atlas-cohort/RESULTS-WAITS.md) distinguishes the blank proofs, conditional results and computational comparisons. In `studies/atlas-cohort`, these smaller checks can be run separately.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -B test_optimise_residues.py
+python3 -B scan_waits.py --direct
+python3 -B waits.py --output waits.html
+python3 -Bu verify_peak25.py --input --replay
+```
+
+The next checks import long histories. They can take hours and require substantial disk space. For the control, see the [pilot instructions](../studies/atlas-cohort/PILOT-FIFTY-SIX.md). With `ATLAS_DATA` set to the [pinned data directory](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6/data), the spatial and residue commands also compare against the original records.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -Bu verify_short3000.py --pilot
+python3 -Bu verify_short3000.py
+python3 -Bu verify_grouped.py
+python3 -B optimise_residues.py --atlas "$ATLAS_DATA"
+python3 -B price_length.py --atlas "$ATLAS_DATA"
+python3 -B residue_view.py --output residues.html
+python3 -B scan_spatial418.py --atlas "$ATLAS_DATA" | cmp - spatial418.csv
+python3 -B explore_3000.py --output paths418.html
+python3 -Bu verify_sample418.py --replay --reader paths418.html
+```
+
+The [aggregate check](../studies/atlas-cohort/verify_sample418.py) compares the 418-row Lean export with individual receipts, selections and the reader. It checks the overlap intervals at period 224, the exact 272 partial losses at period 610 and the conditional lists of 39 and 22 comparisons. Its replay option checks new joins against their compiled imports. Use the individual study verifiers to audit those imports.
+
 The small [snapshot theorem](VisitResidues.md) can be checked from the root with `lake build Tests.VisitResidues`. For [ten simultaneous interruptions](../studies/atlas-cohort/TEN.md), [403 walks](../studies/atlas-cohort/SAMPLE403.md) and the [independent control](../studies/atlas-cohort/PILOT-FORTY-EIGHT.md), run these commands in `studies/atlas-cohort`. The three studies can be built separately. Choose the targets relevant to your question. Full cold builds can take hours and require substantial disk space.
 
 ```sh

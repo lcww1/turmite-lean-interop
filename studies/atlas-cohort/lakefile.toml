@@ -452,3 +452,21 @@ name = "Short2500Wide"
 
 [[lean_lib]]
 name = "Sample403"
+
+[[lean_lib]]
+name = "Short3000"
+
+[[lean_lib]]
+name = "Grouped"
+
+[[lean_lib]]
+name = "PilotFiftySix"
+
+[[lean_lib]]
+name = "ScheduleFiftySix"
+
+[[lean_lib]]
+name = "Peak25"
+
+[[lean_lib]]
+name = "Sample418"

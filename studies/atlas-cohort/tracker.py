@@ -1,4 +1,4 @@
-"""Create the offline ledger, the new 7 records and the previous frequency exports."""
+"""Build the offline ledger, linked study readers and frequency exports."""
 from collections import Counter, defaultdict
 import csv
 import json
@@ -657,7 +657,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3601,'conditional on entrance':885,'survey only':394} or
+            totals != {'proved from blank':3616,'conditional on entrance':885,'survey only':379} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -671,11 +671,11 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(r['all_different_blocks'] for r in batch) != 9 or
             sum(r['reused_moves'] for r in batch) != 2368 or
             sum(bool(r['checked_prefix']) for r in viewer) != 866 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 181406010 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 189794618 or
             sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 199 or
             sum(bool(r['line_minimum']) for r in viewer) != 328 or
             sum(r['line_accepts']=='false' for r in viewer) != 60 or
-            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675142798603 or
+            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675134409995 or
             [r['rule'] for r in viewer if r['checked_prefix']=='102375435']!=['LLRRRRLRRLRLRLRR'] or
             sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=0 or
             sum(r['study']=='Short 62' for r in viewer)!=62 or
@@ -685,6 +685,9 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             [r['rule'] for r in viewer if r['study']=='Period 328']!=['LLRRRLLLLRRLL'] or
             [r['rule'] for r in viewer if r['study']=='Gain finish']!=['LLRRLLR'] or
             [r['rule'] for r in viewer if r['study']=='Ten interruptions']!=['LLRRRLLRLRLLLRR'] or
+            sum(r['study']=='Through 3M' for r in viewer)!=13 or
+            {r['rule'] for r in viewer if r['study']=='Grouped residues'}!=
+                {'LRLRLRRLLLRLRRRR','LLLLRLLLRRLRRLLL'} or
             sum(r['study']=='Through 2.5M' for r in viewer)!=17 or
             sum(r['study']=='Through 2M' for r in viewer)!=17 or
             sum(r['study']=='Through 1.6M' for r in viewer)!=20 or
@@ -746,6 +749,16 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     (dest/'drift-lines.csv').write_bytes((HERE/'drift-lines.csv').read_bytes())
     from extreme_visits import build as extremes
     (dest/'extreme-visits.html').write_text(extremes(), encoding='utf-8')
+    from residue_view import build as period_reader
+    (dest/'residues.html').write_text(period_reader(), encoding='utf-8')
+    from explore_3000 import build as short3000
+    from waits import build as waits
+    (dest/'paths418.html').write_text(short3000(), encoding='utf-8')
+    (dest/'waits.html').write_text(waits(), encoding='utf-8')
+    for file in ('waits45.csv','waits-intervals.csv','short3000-verified.csv','spatial418.csv',
+                 'grouped.csv','next-3500000.csv','spatial-cost18.csv','spatial-probes18.csv','residue-readings.csv',
+                 'spatial-length18.csv','spatial-length-probes.csv'):
+        (dest/file).write_bytes((HERE/file).read_bytes())
     from explore_2500 import build as short2500
     from ten import build as ten
     (dest/'paths403.html').write_text(short2500(), encoding='utf-8')
@@ -830,4 +843,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-Ten.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-Waits.html').write_text(template, encoding='utf-8')

@@ -38,7 +38,12 @@ struct Run {
     vector<pair<I,I>> pairs;
     vector<bool> failed;
 };
-int main(){
+// --field adds the signed-coordinate bounds and all initial waits.
+// For each nonzero residual phase, report the reflected cell and value.
+// The original CSV stays byte-identical without the option.
+int main(int argc, char **argv){
+    bool field=argc==2 && string(argv[1])=="--field";
+    if(argc!=1&&!field)return 5;
     string word;
     I T,p,dx,dy;
     while(cin>>word>>T>>p>>dx>>dy){
@@ -108,7 +113,11 @@ int main(){
         for(auto &r:runs)r.failed.resize(cycles+1);
         // From m=limit on, every contact with the lower edges also
         // meets the enlarged upper edges already in the first copy.
-        cout<<word<<','<<defects.size()<<','<<cycles<<','<<limit<<',';
+        if(field){
+            cout<<"W "<<word<<' '<<T<<' '<<p<<' '<<dx<<' '<<dy<<' '<<cycles<<' '<<limit<<'\n';
+            for(auto z:defects)cout<<"D "<<z.x<<' '<<z.y<<' '<<int(tape.at(z.x,z.y))<<'\n';
+            for(auto &r:runs)cout<<"B "<<r.first<<' '<<r.box.l<<' '<<r.box.b<<' '<<r.box.r<<' '<<r.box.t<<'\n';
+        } else cout<<word<<','<<defects.size()<<','<<cycles<<','<<limit<<',';
         for(I m=1;m<=limit;m++){
             for(auto &r:runs){
                 fill(r.failed.begin(),r.failed.end(),false);
@@ -127,7 +136,7 @@ int main(){
                 last=r.failed[k];
             }
             if(last || intervals.empty())return 4;
-            if(m==1 || intervals.size()>1){
+            if(field || m==1 || intervals.size()>1){
                 if(m>1)cout<<' ';
                 cout<<m;
                 for(auto [a,b]:intervals)cout<<':'<<a<<'-'<<b;

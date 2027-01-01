@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can one cell explain all the failures? · TurmiteLean</title>
+<style>
+:root{--ink:#163437;--sub:#496567;--paper:#faf9f5;--edge:#cddbd6;--green:#006b5e;--rust:#ad442a;--gold:#ffdf97}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;padding:22px 30px 40px;margin:auto}header,nav,.row,.tabs,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid var(--edge)}.label,small{color:var(--sub);font-size:.81rem;font-weight:650;letter-spacing:.035em}a{color:var(--green);text-underline-offset:.22em}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;letter-spacing:-.025em}h1{font-size:clamp(2.1rem,4.4vw,3.55rem);margin:22px 0 8px}h2{font-size:1.85rem;margin:0 0 12px}p{margin:.45em 0 1em}strong{color:var(--green)}
+.deck{font-size:1.06rem;max-width:55em;color:var(--sub)}.tabs{margin:20px 0 10px;gap:7px}
+button,select{font:inherit;font-size:.94rem;background:white;border:1px solid #9eb5af;border-radius:6px;color:var(--ink);min-height:40px;padding:6px 11px;cursor:pointer;max-width:100%}
+button:disabled{cursor:default;opacity:.5}button:hover:not(:disabled),button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+:focus-visible{outline:3px solid #aa5505;outline-offset:3px}select{font-weight:550}#rule{font:600 1rem ui-monospace,monospace}
+.board{background:white;border:1px solid var(--edge);border-radius:10px;padding:22px;margin-bottom:20px}
+.tools{gap:8px 14px}.tools label{display:grid;gap:4px}.tools label:first-child{flex:1.3}.tools label:nth-child(2){flex:1}#scope{width:100%}
+#clock{margin:.7rem 0;color:var(--sub)}#interval{min-width:0;flex:1}input[type=range]{width:100%;accent-color:var(--green);height:24px;margin:10px 0 0}
+.key{display:inline-block;border-radius:3px;background:#e1f2eb;color:var(--green);padding:3px 8px;font-weight:600;font-size:.84rem}
+.key.no{background:#fae9df;color:#943920}.main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:16px 0 0;padding-top:18px;border-top:1px solid var(--edge)}
+.main>*{min-width:0}.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.compare div{padding:10px 12px;background:#f2f6f4;border-radius:6px}.compare b{display:block;font-size:2.2rem;line-height:1.1;margin-top:3px}
+.compare :last-child b{color:var(--green)}#sites{max-height:180px;overflow:auto;margin:0;display:flex;align-items:start;flex-wrap:wrap;gap:5px;padding:3px}
+#sites button{flex:none;min-height:32px;font:600 .87rem ui-monospace,monospace;border-color:var(--edge);padding:6px}
+#sites .lost:not(:hover):not([aria-pressed=true]){color:var(--rust);background:#fbf0e9}#details{margin:10px 0;padding:10px 12px;border-left:3px solid var(--green);background:#f4f7f4;font-size:.94rem}
+#details.lost{border-color:var(--rust);background:#fff4ed}#method{font-size:.91rem;color:var(--sub)}
+#evidence{font-size:.9rem;background:#fff4d9;border-radius:5px;padding:9px 13px;margin-top:14px}#map{display:block;width:100%;height:auto;max-height:270px}
+#map text{font:13px system-ui,sans-serif;fill:var(--sub)}.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.86rem;color:var(--sub)}
+.scale{margin-top:12px;display:flex;justify-content:space-between;font-size:.86rem;color:var(--sub)}.bar{background:#e3ece9;height:8px;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}.bar i.lost{background:var(--rust)}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:25px}footer{padding-top:14px;border-top:1px solid var(--edge);font-size:.92rem;color:var(--sub)}
+@media(max-width:740px){main{padding:14px}.main,.bottom{grid-template-columns:1fr;gap:12px}.board{padding:14px}.tools label,.tools label:first-child,.tools label:nth-child(2){flex:1 0 100%;min-width:0}button{padding:6px 8px}.tabs button{font-size:.85rem}.row{gap:6px}#interval{flex-basis:100%;order:-1;width:100%}.compare div{padding:8px}.compare b{font-size:1.8rem}.main{margin-top:10px}h2{font-size:1.55rem}#rule{width:100%}}
+</style></head><body><main>
+<header><div class="label">TURMITELEAN &nbsp; / &nbsp; ATLAS SURVEY</div><nav><a href="residues.html">Two snapshots</a><a href="paths418.html">418 paths</a><a href="ten.html">Ten-way proof</a></nav></header>
+<h1>Can one cell explain all the failures?</h1>
+<p class="deck">An interrupted test has passed before. A waiting test has yet to pass. At <strong>2,000 starts</strong> adding the waits removes the last shared cell. Across <strong>35,774 peak starts</strong> the entire set survives.</p>
+<div class="tabs" id="examples" aria-label="Examples">
+<button data-word="LRLRLRRLLRRRL" data-i="5586">25 interruptions</button>
+<button data-word="LLRLRRLRLLLRR" data-i="1285">Four corners</button>
+<button data-word="LLRRRLLRLRLLLRR" data-i="94">Last cell lost</button>
+<button data-word="LLLRLRLRLLRRLLRL" data-i="959">Two causes</button>
+<button data-word="LRLRRLRRLRRLRLL" data-i="1520">One of 42 lost</button></div>
+<section class="board">
+<div class="tools"><label><small>Rule · 45 with overlapping interruptions</small><select id="rule"></select></label>
+<label><small>Show</small><select id="scope"><option value="peak">Peak starts</option><option value="all">All overlaps</option><option value="loss">Fewer shared cells</option><option value="empty">No common cell after waits</option></select></label></div>
+<div id="clock"></div>
+<div class="row"><button id="back" aria-label="Previous interval">← Previous</button>
+<select id="interval" aria-label="Offset interval"></select><button id="next" aria-label="Next interval">Next →</button></div>
+<input type="range" id="slider" aria-label="Interval number">
+<div class="row"><small id="progress"></small><span class="key" id="effect"></span></div>
+<div class="main">
+<div aria-live="polite"><h2 id="title"></h2><div id="breaks"></div>
+<div class="compare"><div><small>Interruptions only</small><b id="before"></b></div><div><small>With initial waits</small><b id="after"></b></div></div>
+<div id="method"></div>
+<div id="evidence"></div></div>
+<div><div class="row"><small>Physical sites on the earlier board</small><div class="legend"><span style="color:var(--green)">● Kept</span><span style="color:var(--rust)">× Removed</span></div></div>
+<svg id="map" role="img" aria-label="Physical cells at the selected interval" viewBox="0 0 390 210"></svg>
+<div id="sites"></div><div id="details" aria-live="polite"></div></div></div>
+</section>
+<div class="bottom"><section><h2>Across this walk</h2><div id="stats"></div></section>
+<section><h2>Reading the survey</h2><p>Each interval includes its first offset and excludes its last. Offsets count physical moves from the proposed observation onset. The slider advances by interval, skipping unselected starts.</p><p>A shared cell must give unequal symbols at the translated pair for every test considered. A different cell may be needed at the next start.</p></section></div>
+<footer><p>Numerical survey of 158,224 rule–start pairs. A peak is the largest simultaneous interruption count for that rule. Only positive multiples of the observed period and their corresponding drifts are tested.</p>
+<nav><a href="waits45.csv">45 summaries</a><a href="waits-intervals.csv">1,075 intervals</a><a href="paths418.html">Blank path explorer</a></nav></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),data=JSON.parse($('data').textContent),num=n=>(+n).toLocaleString('en-GB');
+const split=s=>s?s.split(' '):[], xy=s=>'('+s.replace(':',', ').replaceAll('-','−')+')';
+const target='LRLRLRRLLRRRL',four='LLRLRRLRLLLRR',allWords=Object.keys(data).sort((a,b)=>data[b].stats.peak-data[a].stats.peak||a.localeCompare(b));
+let selected,filtered,index=0;
+function runs(s){
+ const spans=[];for(const m of split(s).map(Number)){const a=spans.at(-1); if(a&&a[1]+1===m)a[1]=m;else spans.push([m,m])}
+ return spans.map(([x,y])=>x===y?x:x+'–'+y).join(', ');
+}
+function showCell(row,z){
+ const kept=split(row.with_waits).includes(z);
+ $('details').className=kept?'':'lost';
+ const list=split(row.rejections).map(s=>s.split(':'));
+ if(!z)$('details').textContent='The interrupted tests already have no cell in common.';
+ else if(kept)$('details').textContent=xy(z)+' works for every interrupted and waiting multiple.';
+ else{
+  const [,,m,why]=list.find(a=>a[0]+':'+a[1]===z);
+  $('details').textContent=xy(z)+' first drops out at multiplier '+m+' (lag '+num(m*data[selected].clock.p)+'). '+(why==='equal'?'The translated pair has equal phases.':'The cell is outside the sweep.');
+ }
+ for(const b of $('sites').children)b.setAttribute('aria-pressed',b.value===z);
+ for(const mark of $('map').querySelectorAll('[data-key]'))mark.setAttribute('visibility',mark.getAttribute('data-key')===z?'visible':'hidden');
+}
+function plot(row){
+ const keys=split(row.shared),survive=new Set(split(row.with_waits));
+ $('sites').replaceChildren();
+ let svg='';
+ if(!keys.length)svg='<text x="195" y="105" text-anchor="middle">Empty intersection</text>';
+ else{
+  const points=keys.map(k=>k.split(':').map(Number)),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const step=Math.min(60,290/Math.max(1,xmax-xmin),144/Math.max(1,ymax-ymin));
+  const mapX=x=>204+(x-(xmin+xmax)/2)*step,mapY=y=>98-(y-(ymin+ymax)/2)*step;
+  const range=(a,b)=>b-a>6?[a,b]:Array.from({length:b-a+1},(_,j)=>a+j);
+  for(const x of range(xmin,xmax))svg+='<path d="M'+mapX(x)+' 10v175" stroke="#d6e1de"/><text x="'+mapX(x)+'" y="202" text-anchor="middle">'+x+'</text>';
+  for(const y of range(ymin,ymax))svg+='<path d="M41 '+mapY(y)+'h336" stroke="#d6e1de"/><text x="35" y="'+(mapY(y)+4)+'" text-anchor="end">'+y+'</text>';
+  const r=Math.max(1.8,Math.min(9,step*.34));
+  points.forEach(([x,y],j)=>{
+   const z=keys[j],ok=survive.has(z);
+   const b=document.createElement('button');b.value=z;b.textContent=(ok?'● ':'× ')+xy(z);b.className=ok?'':'lost';b.onclick=()=>showCell(row,z);$('sites').append(b);
+   svg+='<g transform="translate('+mapX(x)+' '+mapY(y)+')" data-z="'+z+'" style="cursor:pointer"><title>'+xy(z)+'</title><circle r="'+(r+4)+'" fill="none" stroke="#1b3033" stroke-width="1.6" visibility="hidden" data-key="'+z+'"/><circle r="'+(r+2)+'" fill="transparent"/>'+
+     (ok?'<circle r="'+r+'" fill="#006b5e"/>':'<path d="M-'+r+' -'+r+'L'+r+' '+r+'M-'+r+' '+r+'L'+r+' -'+r+'" stroke="#ad442a" stroke-width="3"/>')+'</g>';
+  });
+ }
+ $('map').innerHTML=svg;
+ for(const g of $('map').querySelectorAll('[data-z]'))g.onclick=()=>showCell(row,g.getAttribute('data-z'));
+ showCell(row,keys.find(z=>!survive.has(z))||keys[0]);
+}
+const explanations={nested:'Each waiting test and a smaller interrupted test pass one of their own lags later. Their witness sets are nested.',
+ terminal:'The base lag is interrupted. Each shared cell is the last disagreement along its ray.',
+ empty:'The common set is already empty. Adding tests cannot restore a cell.',
+ direct:'The survey checks each candidate cell against waiting multiples through a finite bound. Beyond it, the answer stays fixed.'};
+function display(k){
+ index=+k;const r=filtered[index],{stats,clock}=data[selected],a=split(r.shared).length,b=split(r.with_waits).length;
+ $('interval').value=k;$('slider').value=k;$('back').disabled=!index;$('next').disabled=index===filtered.length-1;
+ $('progress').textContent='Interval '+(index+1)+' of '+filtered.length+'  ·  '+num(r.stop-r.lo)+' starts';
+ $('effect').textContent=a===0?'Already empty':b===0?'Last cell lost':b<a?'Fewer cells':'Unchanged';
+ $('effect').className='key'+(a!==b?' no':'');
+ $('title').textContent=r.count+' interruptions'+(r.count===stats.peak?' at peak':'');
+ $('breaks').textContent='Multipliers '+runs(r.interrupted)+'. Starts '+num(clock.T+r.lo)+' to '+num(clock.T+r.stop-1)+' inclusive.';
+ $('before').textContent=a;$('after').textContent=b;$('method').textContent=explanations[r.method];
+ $('evidence').textContent=selected===target?'Conditional Lean result. The entrance at move 81,813,319 remains open. The exact peak lists also use four interior marks.':
+   selected===four?'Proved from blank. At each of the four peaks exactly one cell works. The table also shows numerical lists below the peak.':
+   selected==='LRLRRLRRLRRLRLL'&&a>b?'Proved from blank. Multiplier 8 removes exactly the highlighted cell. The witness (−72, 59) survives every waiting test. The set sizes are numerical.':
+   selected==='LLRRRLLRLRLLLRR'?'Proved from blank. The ten-way study also checks the initial waits.':'Numerical comparison. Both simulations agree through the finite bounds.';
+ plot(r);
+}
+function refresh(start){
+ const {stats,rows,clock}=data[selected],conditions={all:()=>true,peak:r=>r.count===stats.peak,loss:r=>r.shared!==r.with_waits,empty:r=>!r.with_waits};
+ for(const o of $('scope').options)o.disabled=!rows.some(conditions[o.value]);
+ if($('scope').selectedOptions[0].disabled)$('scope').value='peak';
+ filtered=rows.filter(conditions[$('scope').value]);
+ $('interval').replaceChildren(...filtered.map((r,i)=>new Option('['+num(r.lo)+', '+num(r.stop)+')  ·  '+r.count+' interrupted',i)));
+ $('slider').max=filtered.length-1;$('slider').disabled=filtered.length<2;
+ $('clock').textContent='Offset 0 at move '+num(clock.T)+'   ·   Period '+clock.p+'   ·   Drift ('+clock.dx+', '+clock.dy+')';
+ const metrics=[['Already empty',stats.none_before],['Last witness lost',stats.lost],['Fewer, some remain',stats.fewer],['Identical nonempty set',stats.overlap-stats.lost-stats.fewer-stats.none_before]];
+ $('stats').innerHTML='<div>'+num(stats.overlap)+' overlap starts · '+num(stats.peak_starts)+' at peak</div>'+
+ metrics.map(([label,n],i)=>'<div class="scale"><span>'+label+'</span><b>'+num(n)+'</b></div><div class="bar"><i class="'+(i===1||i===2?'lost':'')+'" style="width:'+(n*100/stats.overlap)+'%"></i></div>').join('')+
+ '<p>'+(stats.peak_fixed?'One cell works across all peaks at '+split(stats.peak_fixed).map(xy).join(' '):'No fixed cell across all peak starts.')+'</p>';
+ for(const b of $('examples').children)b.setAttribute('aria-pressed',b.dataset.word===selected);
+ display(Math.max(0,filtered.findIndex(r=>r.lo===start)));
+}
+function choose(w,i){
+ selected=w;$('rule').value=w;const entry=data[w];
+ $('scope').value=i!==undefined&&entry.rows.find(r=>r.lo===i).count!==entry.stats.peak?'loss':'peak';
+ refresh(i);
+}
+for(const w of allWords)$('rule').add(new Option(w+' · '+data[w].stats.peak,w));
+for(const b of $('examples').children)b.onclick=()=>choose(b.dataset.word,+b.dataset.i);
+$('rule').onchange=e=>choose(e.target.value);$('scope').onchange=()=>refresh();
+$('interval').onchange=e=>display(e.target.value);$('slider').oninput=e=>display(e.target.value);
+$('back').onclick=()=>display(index-1);$('next').onclick=()=>display(index+1);
+choose(target,5586);
+</script></main></body></html>

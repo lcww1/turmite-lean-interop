@@ -138,6 +138,16 @@ jobs:
           python3 -B ten.py --output "$RUNNER_TEMP/ten.html"
           python3 -B explore_2500.py --output "$RUNNER_TEMP/paths403.html"
           python3 -B scan_spatial403.py | cmp - spatial403.csv
+      - name: Check partial loss from blank and the small residue examples
+        working-directory: studies/atlas-cohort
+        run: |
+          lake build Sample418.Partial
+          lake env lean --run Sample418Partial.lean > "$RUNNER_TEMP/partial.csv"
+          python3 -B -c 'import sys, verify_sample418 as v; v.check_losses(sys.stdin.read())' < "$RUNNER_TEMP/partial.csv"
+          python3 -B test_optimise_residues.py
+          python3 -B residue_view.py --output "$RUNNER_TEMP/residues.html"
+          python3 -B waits.py --output "$RUNNER_TEMP/waits.html"
+          python3 -B explore_3000.py --output "$RUNNER_TEMP/paths418.html"
       - name: Verify ten simultaneous interruptions from blank and audit the joins
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
