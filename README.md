@@ -11,6 +11,8 @@ The package has no Mathlib or other Lake dependencies. It uses scoped versions o
 
 ## Research on positional and observational highways
 
+[**Ten interruptions and the initial waits**](studies/atlas-cohort/RESULTS-TEN.md) · [Proof from blank](studies/atlas-cohort/Ten.lean) · [Counting from snapshots](docs/VisitResidues.md) · [403 paths](studies/atlas-cohort/SAMPLE403.md) · [Independent control](studies/atlas-cohort/PILOT-FORTY-EIGHT.md)
+
 [**Five interruptions, one cell**](studies/atlas-cohort/RESULTS-FIVE.md) · [All-lag proof](studies/atlas-cohort/Five.lean) · [Reusable lemma](docs/Interruptions.md) · [385 paths](studies/atlas-cohort/SHORT2000.md) · [LLRRLLR from blank](studies/atlas-cohort/GAIN-FINISH.md) · [Period-172 prefix](studies/atlas-cohort/PILOT-FORTY.md)
 
 [**One highway switches corners**](studies/atlas-cohort/RESULTS-SWITCH56.md) · [Blank proof](studies/atlas-cohort/SwitchJoin.lean) · [Two-row theorem](docs/CornerRow.md) · [368 paths](studies/atlas-cohort/SHORT1600.md) · [Visit bounds](studies/atlas-cohort/GAIN-SEVENTY-TWO.md) · [Frame costs](studies/atlas-cohort/PILOT-THIRTY-TWO.md)
@@ -54,7 +56,7 @@ On blank `LLRL`, two intervals of **152 failures** interrupt the successful star
 
 Two primitive rules agree on their first 124 turns. One waits **21 moves** from full observation agreement to a successful rectangle. The other waits **zero**. [Lag reduction](studies/atlas-cohort/Corner/Reduction.lean) rules out an earlier success by taking a multiple. In [LLR](studies/atlas-cohort/FinalR/LLR.lean), rectangles actually stop working at 52 and resume at 56. [Every translating observation tail from blank](studies/atlas-cohort/Corner/Permanent.lean) eventually admits rectangles for all multiples simultaneously.
 
-Of 4,880 Atlas spellings, [**3,583 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). The [102,375,435-move control](studies/atlas-cohort/MEGA100.md) is the first completed blank replay among the [886 prepared paths](studies/atlas-cohort/FRONTIER35252.md). A further 885 classifications assume numerically matched entrances and 412 are survey predictions only. Learn how to [count departures exactly at every extreme](docs/ExtremeVisits.md), [recover extreme sites from a single tape](docs/Corner.md) or [transfer a guarded replay to another tape](docs/GuardedReplay.md).
+Of 4,880 Atlas spellings, [**3,601 have Lean classifications from blank**](studies/atlas-cohort/PROGRESS.md). The [102,375,435-move control](studies/atlas-cohort/MEGA100.md) is the first completed blank replay among the [886 prepared paths](studies/atlas-cohort/FRONTIER35252.md). A further 885 classifications assume numerically matched entrances and 394 are survey predictions only. Learn how to [count departures exactly at every extreme](docs/ExtremeVisits.md), [recover extreme sites from a single tape](docs/Corner.md) or [transfer a guarded replay to another tape](docs/GuardedReplay.md).
 
 [**One right turn, every length from four**](studies/atlas-cohort/SINGLE-RIGHT.md) · [Lean statements](studies/atlas-cohort/SingleRight.lean) · [Interactive comparison](studies/atlas-cohort/single-right.html) · [Atlas through lag 6,668](studies/atlas-cohort/FRONTIER6668.md) · [Review](studies/atlas-cohort/REVIEW6668.md)
 

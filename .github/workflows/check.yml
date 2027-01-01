@@ -131,6 +131,17 @@ jobs:
           python3 -Bu five.py --output "$RUNNER_TEMP/five.html"
           python3 -B scan_shared.py
           python3 -B contrast_ten.py
+      - name: Check the 72 intervals against full physical rectangles and render both readers
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -B -c "from ten import data, physical; physical(data())"
+          python3 -B ten.py --output "$RUNNER_TEMP/ten.html"
+          python3 -B explore_2500.py --output "$RUNNER_TEMP/paths403.html"
+          python3 -B scan_spatial403.py | cmp - spatial403.csv
+      - name: Verify ten simultaneous interruptions from blank and audit the joins
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_ten.py --replay
       - name: Check the optional departure histories
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
@@ -287,6 +298,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_pilot_forty.py --forecast
+      - name: Verify the five new crossings and offset costs through 50331648
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_pilot_forty_eight.py --forecast
 
   # These duplicate the shared build on four runners. The aggregate remains in atlas.
   bridge-blocks:

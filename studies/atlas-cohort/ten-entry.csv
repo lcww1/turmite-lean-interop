@@ -1,0 +1,2 @@
+rule,trace,primitive,period,dx,dy,min_visits,alternative,outcome,clock,position,pose,rectangle,delay,box_runs,run_bound,previous_x,previous_y,heading,along,west,south,width,height,contains_previous
+LLRRRLLRLRLLLRR,LLRRRLLRLRLLLRR,1,172,2,2,1,1,flexible,9620165,9619992,9619993,9620165,0,8,9,100,-96,E,2,101,-97,11,9,false

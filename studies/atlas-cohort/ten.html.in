@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which cells break the highway test? · TurmiteLean</title>
+<style>
+:root{--ink:#162f33;--muted:#456268;--teal:#00605c;--bg:#f7f6ef;--orange:#a73d12;--line:#c5d6cf;--card:#fffef9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.47 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1040px,92%);margin:0 auto;padding:42px 0}h1,h2,p{margin:0 0 .6em}h1,h2{font-family:Georgia,serif;font-weight:500;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(37px,5.6vw,63px);letter-spacing:-.04em;margin:.22em 0 .35em}h2{font-size:clamp(27px,4vw,36px);letter-spacing:-.025em}
+a{color:var(--teal);text-underline-offset:3px}p{max-width:75ch}code{overflow-wrap:anywhere}.label{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);font-weight:750}
+.lead{font-size:clamp(17px,2vw,20px)}.note,small{font-size:14px;color:var(--muted)}
+section{border-top:1px solid var(--line);padding-top:23px;margin-top:28px}.card{background:var(--card);padding:clamp(12px,2.5vw,24px);border-radius:14px;border:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 20px}button,input,select{accent-color:var(--teal);font:inherit;color:inherit;max-width:100%;min-height:38px;cursor:pointer}
+button,select{border:1px solid #98aea9;background:var(--card);padding:6px 10px;border-radius:8px}button:hover,select:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d28237;outline-offset:2px}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+input[type=number]{width:90px;padding:6px;border:1px solid #98aea9;border-radius:7px}
+input[type=range]{width:100%;margin:0;min-height:28px}
+#strip{position:relative;height:10px;margin-top:5px;background:#40837e}
+#strip span{position:absolute;height:100%;background:#c85420}
+#timeline{display:flex;height:74px;align-items:end;border-bottom:1px solid var(--ink);position:relative}
+#timeline span{display:block;background:#40837e}#timeline .empty{background:#c85420}#timeline i{position:absolute;top:-3px;bottom:-19px;z-index:1;background:var(--ink);width:2px;pointer-events:none}
+.scales{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.row{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start;margin-top:18px}.row>div{min-width:0}
+#outcome{font-size:clamp(20px,2.4vw,26px);font-weight:650;color:var(--teal);line-height:1.25}
+#outcome.none{color:var(--orange)}#why{min-height:44px}#map{width:100%;display:block;background:#f4f6f1;border-radius:8px;margin:.55em 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid #dce3df}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-size:13px;font-weight:600}
+.list{max-height:280px;overflow:auto;margin-top:8px}tr.pick{background:#e0eee9;font-weight:600}.list button{min-height:30px;padding:3px 6px;font-size:14px}
+#cases button{font-size:15px}.mapDot{cursor:pointer}.mapDot:hover{stroke:var(--ink);stroke-width:2}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.grid b{font-size:23px;display:block}#focus{padding:9px 0 3px;font-weight:600}
+@media(max-width:705px){main{padding:24px 0}.row{grid-template-columns:1fr}.grid b{font-size:20px}.grid small{font-size:13px}td,th{padding:6px 2px}#cases button{font-size:14px}.controls{gap:7px}}
+</style>
+</head>
+<body><main>
+<div class="label">TurmiteLean &nbsp; / &nbsp; Atlas &nbsp; / &nbsp; From blank</div>
+<h1>Which cells break the highway test?</h1>
+<p class="lead">Three lags fail together for 78 starts. One period later the same three fail again, but now one cell explains all three. By the peak, a single cell explains ten.</p>
+<p>On <code>LLRRRLLRLRLLLRR</code> the readings translate by (2, 2) every 172 moves from 9,620,165. A rectangle test compares symbols inside the tight path box and all its forward copies. We call a failure an <b>interruption</b> only when that same lag passes both earlier and later.</p>
+<section>
+<h2>Follow the common cell</h2>
+<p>Choose a window or move the start. Bar height counts interrupted lags. <b style="color:#a73d12">Orange</b> marks overlaps with no common cell. A white gap means no interruption. The thin strip below includes initial waits. Orange there means no cell explains every failed multiple.</p>
+<nav id="cases" aria-label="Example starts">
+<button value="94">Still waiting</button><button value="266">No common cell</button><button value="438">One period later</button><button value="610">Two periods later</button>
+<button value="954">Copy 2</button><button value="1814">Copy 1</button><button value="2674">Peak · copy 0</button>
+</nav>
+<div class="card">
+<div id="timeline" aria-hidden="true"></div>
+<div id="strip" aria-hidden="true"></div>
+<input type="range" min="0" max="3096" id="slider" aria-label="Start offset">
+<div class="scales"><span>0</span><span>774</span><span>1,548</span><span>2,322</span><span>3,096</span></div>
+<div class="controls" style="margin-top:14px"><label>Offset <input type="number" id="offset" min="0" max="3096"></label>
+<b id="time"></b><div><button id="prev" aria-label="One period earlier">−172</button> <button id="next" aria-label="One period later">+172</button></div></div>
+<div class="grid"><div><b id="lags"></b><small>Interrupted lags</small></div><div><b id="hits"></b><small>Unequal pairs</small></div><div><b id="same"></b><small>Shared cells</small></div></div>
+<div id="outcome" aria-live="polite"></div><p id="why"></p>
+<div class="row">
+<div>
+<div class="controls"><strong>Earlier-board cells</strong><select id="lag" aria-label="Lag to display"></select></div>
+<svg id="map" viewBox="0 0 424 314" role="img" aria-label="Map of unequal comparisons"></svg>
+<p class="note">North is up. Bigger dots occur at more interrupted lags. Orange rings mark cells shared by the whole group. The view fits the data.</p>
+<div id="focus"></div><p id="detail" class="note"></p>
+</div>
+<div><strong id="tabhead">All comparisons</strong>
+<div class="list" tabindex="0" role="region" aria-label="Unequal symbol pairs"><table>
+<thead><tr><th>Cell</th><th>Lag</th><th>Copy</th><th>Readings</th></tr></thead>
+<tbody id="points"></tbody></table></div>
+<p class="note">Select a cell to inspect its partners. Copy 0 is the original box. For lag 172<i>m</i>, compare each cell with the cell (2<i>m</i>, 2<i>m</i>) farther on after the lag.</p>
+</div></div></div>
+</section>
+<section>
+<h2>When does each lag pass?</h2>
+<p id="summary"></p>
+<p id="waiting" class="note"></p>
+<div class="card"><table><thead><tr><th>Multiplier</th><th>First pass</th><th>At this offset</th></tr></thead><tbody id="states"></tbody></table>
+<p class="note" style="margin:12px 0 0">First passes are offsets. No positive lag outside the multiples of 172 can pass. From offset 3,096 every positive multiple passes.</p></div>
+</section>
+<section>
+<h2>What the proof counts</h2>
+<p>At 2,538 starts at least two lags are interrupted. Of those starts, 764 have no shared cell, 780 have one and 994 have several. The peak lasts 78 starts. Its 780 tests all compare a 1 at (132, −49) with a 0. These two counts of 780 have different meanings.</p>
+<p><strong>What if we include lags still waiting?</strong> At offsets 28–171 a single cell can explain the interrupted lags but cannot explain all failures. The first 66 starts have one interruption and the last 78 have two. From offset 172 on, whenever there is an interruption, every shared cell works for every failed multiple.</p>
+<p>Among the 3,096 starts before all multiples pass together, 2,132 admit one cell explaining every failed multiple and 964 do not. The count includes 242 starts with initial waits alone.</p>
+<p>Across all 12,728 interrupted tests there are 359,434 unequal symbol pairs. Each cell counts once per start and lag. The tally includes 10,304 pairs in copy 1 and 78 in copy 2. No later copy contributes.</p>
+<p class="note">Lean entry point <code>studies/atlas-cohort/Ten.lean</code>. This classification concerns one walk from blank. The Atlas supplies a candidate period and drift. Lean derives the intervals from the walk.</p>
+<p><a href="ten-schedule.csv">Schedule</a> · <a href="ten-spans.csv">72 intervals</a> · <a href="ten-sites.csv">Symbol pairs</a> · <a href="ten-failures.csv">Six intervals including waits</a></p>
+</section>
+</main>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const doc=id=>document.getElementById(id), d=JSON.parse(doc('payload').textContent);
+const fmt=n=>n.toLocaleString('en-US'), point=(x,y)=>'('+x+', '+String(y).replace('-','−')+')', lag=m=>172*m;
+let offset=266, span, selected, focus;
+for(const s of d.spans){
+ const el=document.createElement('span');
+ el.style.width=(100*(s.b-s.a)/3096)+'%';el.style.height=(10*s.ms.length)+'%';
+ if(s.ms.length>1&&!s.shared.length)el.className='empty';
+ doc('timeline').append(el);
+}
+for(const [a,b] of d.absent){
+ const el=document.createElement('span');
+ el.style.left=100*a/3096+'%';el.style.width=100*(b-a)/3096+'%';
+ doc('strip').append(el);
+}
+const pointer=document.createElement('i');doc('timeline').append(pointer);
+function choose(x,y){
+ focus=x+','+y;
+ for(const row of doc('points').rows)row.classList.toggle('pick',row.dataset.point===focus);
+ for(const dot of doc('map').querySelectorAll('circle'))dot.setAttribute('opacity',dot.dataset.point===focus?1:.74);
+ const lines=span.hits.filter(h=>h[2]===x&&h[3]===y);
+ doc('focus').textContent=point(x,y)+' · '+lines.length+' of '+span.ms.length+' interrupted lags';
+ doc('detail').textContent=lines.map(([m,j,,,l,r])=>lag(m)+' moves, copy '+j+' → '+point(x+2*m,y+2*m)+' reads '+r+' against '+l).join('. ')+'.';
+}
+function draw(){
+ const all=span.hits, count=new Map();
+ selected=Number(doc('lag').value);
+ for(const [m,j,x,y] of all)count.set(x+','+y,(count.get(x+','+y)||0)+1);
+ const rows=all.filter(h=>!selected||h[0]===selected);
+ doc('tabhead').textContent=rows.length+' unequal '+(rows.length===1?'pair':'pairs');
+ doc('points').innerHTML=rows.map(([m,j,x,y,l,r])=>'<tr data-point="'+[x,y]+'"><td><button>'+point(x,y)+'</button></td><td>'+lag(m)+'</td><td>'+j+'</td><td>'+l+' → '+r+'</td></tr>').join('');
+ doc('points').parentNode.parentNode.scrollTop=0;
+ doc('focus').textContent=doc('detail').textContent='';
+ if(!rows.length){doc('map').innerHTML='<text x="212" y="154" text-anchor="middle" fill="#456268">No interrupted tests</text>';return;}
+ const xs=rows.map(h=>h[2]),ys=rows.map(h=>h[3]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const unit=Math.min(44,344/Math.max(1,x1-x0),244/Math.max(1,y1-y0));
+ const X=x=>222+unit*(x-(x1+x0)/2),Y=y=>147-unit*(y-(y1+y0)/2);
+ let svg='';
+ for(let x=x0;x<=x1;x++)svg+='<path d="M'+X(x)+' 15 V280" stroke="#d9e2dd"/>';
+ for(let y=y0;y<=y1;y++)svg+='<path d="M36 '+Y(y)+' H410" stroke="#d9e2dd"/>';
+ for(const x of new Set([x0,x1]))svg+='<text x="'+X(x)+'" y="302" font-size="13" text-anchor="middle">'+x+'</text>';
+ for(const y of new Set([y0,y1]))svg+='<text x="2" y="'+(Y(y)+4)+'" font-size="13">'+y+'</text>';
+ const shown=new Set();
+ for(const [,j,x,y] of rows){
+  const key=x+','+y;
+  if(shown.has(key))continue;
+  shown.add(key);
+  const n=count.get(key), same=span.ms.length>1&&n===span.ms.length;
+  svg+='<circle data-point="'+key+'" class="mapDot" cx="'+X(x)+'" cy="'+Y(y)+'" r="'+Math.min(13,unit*.44)*(.45+.55*n/span.ms.length)+'" fill="#00605c" stroke="'+(same?'#c85420':'white')+'" stroke-width="'+(same?3:1)+'"><title>'+point(x,y)+' · '+n+' lags</title></circle>';
+ }
+ doc('map').innerHTML=svg;
+ const first=span.shared.find(z=>shown.has(z.join(',')))||rows[0].slice(2,4);
+ choose(...first);
+}
+function go(n){
+ offset=Math.max(0,Math.min(3096,Math.round(n)||0));
+ span=d.spans.find(s=>s.a<=offset&&offset<s.b)||{a:3096,b:Infinity,ms:[],shared:[],hits:[]};
+ doc('slider').value=doc('offset').value=offset;pointer.style.left=(100*offset/3096)+'%';
+ doc('time').textContent='Start '+fmt(9620165+offset);
+ for(const b of doc('cases').children)b.setAttribute('aria-pressed',Number(b.value)===span.a);
+ const k=span.ms.length,c=span.shared.length;
+ doc('lags').textContent=k;doc('hits').textContent=span.hits.length;doc('same').textContent=k>1?c:'—';
+ doc('outcome').className=k>1&&!c?'none':'';
+ doc('outcome').textContent=!k?'No interrupted lag':k===1?'Only one interrupted lag':!c?'No cell is shared by all '+k+' lags':c===1?'One shared cell at '+point(...span.shared[0]):c+' cells are shared by all '+k+' lags';
+ const clues={94:'Lags 344 and 688 share (106, −81). Lag 516 has yet to pass, and that cell cannot explain its failure.',266:'At lag 344 the cells are (104, −83) and (108, −79). Neither appears at lag 516.',438:'The shortest lag now has just one unequal pair. All three lags compare 2 with 0 here.',610:'The common cell has moved by (2, 2). It was already visible in copy 1 at offset 266.',954:'At lag 860 the cell (132, −49) appears in copy 2. The other lags do not all share it.',1814:'At lag 860 the same cell is now in copy 1. It works for all six interrupted lags.',2674:'All ten lags compare 1 with 0 at (132, −49) in copy 0. Every larger multiple also fails at that cell, even before its first success.'};
+ doc('why').textContent=clues[span.a]||(offset===3096?'All multiples now pass.':'The same comparisons hold from offset '+fmt(span.a)+' through '+fmt(span.b-1)+'.');
+ doc('lag').innerHTML='<option value="0">All interrupted lags</option>'+span.ms.map(m=>'<option value="'+m+'">'+lag(m)+' moves</option>').join('');
+ doc('lag').disabled=!k;
+ const status=m=>offset<d.first[m]?'Waiting':span.ms.includes(m)?'Interrupted':'Passing';
+ doc('states').innerHTML=Array.from({length:25},(_,k)=>k+1).map(m=>'<tr class="'+(status(m)==='Interrupted'?'pick':'')+'"><td>'+(m===25?'25 and above':m)+'</td><td>'+fmt(d.first[m])+'</td><td>'+status(m)+'</td></tr>').join('');
+ const only=offset<28?'Multipliers 3 and 5 have disjoint sets of witnesses.':offset<716?'Multipliers 9 and 15 have disjoint sets of witnesses.':offset<2846?'The cell (134, −9) explains every remaining wait.':offset<3096?'The cell (136, −7) explains every remaining wait.':'No failed multiple remains.';
+ doc('waiting').textContent=!k?only:!c?'No single cell explains every failure.':offset<172?'No highlighted cell explains the failure at lag 516. This lag first passes at offset 172.':'Each shared cell also explains every lag still waiting for its first pass, in the original rectangle.';
+ doc('summary').textContent=k?'Interrupted lags in moves are '+span.ms.map(lag).join(', ')+'.':offset===3096?'Every positive multiple passes.':'All failed multiples are waiting for a first pass.';
+ if(offset===3096)doc('summary').textContent='Every positive multiple passes from here onwards.';
+ draw();
+}
+for(const b of doc('cases').children)b.onclick=()=>go(+b.value);
+doc('slider').oninput=e=>go(+e.target.value);doc('offset').onchange=e=>go(+e.target.value);
+doc('prev').onclick=()=>go(offset-172);doc('next').onclick=()=>go(offset+172);doc('lag').onchange=draw;
+doc('map').onclick=doc('points').onclick=e=>{const r=e.target.closest('[data-point]');if(r)choose(...r.dataset.point.split(',').map(Number));};
+go(266);
+</script></body></html>

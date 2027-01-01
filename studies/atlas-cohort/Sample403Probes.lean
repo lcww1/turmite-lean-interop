@@ -1,0 +1,8 @@
+import Sample403.Pending
+open AtlasFrontier.Sample403
+
+def main : IO Unit := do
+  IO.println "rule,span,gx,gy,offset,x,y,before,after"
+  for r in pending do
+    for q in r.probes do
+      IO.println s!"{r.rule},{r.span},{r.step.1},{r.step.2},{q.offset},{q.site.1},{q.site.2},{q.before},{q.after}"

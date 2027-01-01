@@ -1,5 +1,7 @@
 # Atlas classifications and onset times in Lean
 
+[**Ten interruptions and the initial waits**](RESULTS-TEN.md) · [Proof from blank](Ten.lean) · [Counting from snapshots](../../docs/VisitResidues.md) · [403 paths](SAMPLE403.md) · [Independent control](PILOT-FORTY-EIGHT.md)
+
 [**Five interruptions, one cell**](RESULTS-FIVE.md) · [All-lag proof](Five.lean) · [Reusable lemma](../../docs/Interruptions.md) · [385 paths](SHORT2000.md) · [LLRRLLR from blank](GAIN-FINISH.md) · [Period-172 prefix](PILOT-FORTY.md)
 
 [**One highway switches corners**](RESULTS-SWITCH56.md) · [Blank proof](SwitchJoin.lean) · [Two-row theorem](../../docs/CornerRow.md) · [368 paths](SHORT1600.md) · [Visit bounds](GAIN-SEVENTY-TWO.md) · [Frame costs](PILOT-THIRTY-TWO.md)
@@ -52,9 +54,9 @@ Two primitive rules differing by one final R have rectangle delays of **21 and z
 
 For the primitive family **LᵏR**, k ≥ 3, the blank path begins translating at 24k + 6, full readings follow at 24k + 7 and a full rectangle works at 24k + 8. [Lean](SingleRight.lean) proves the classification for every lag, for both orientations, and establishes the [visit histogram](SingleRight/Visits.lean) and [flexibility](SingleRight/Flexibility.lean) of LᵏR.
 
-The [ledger](PROGRESS.md) counts **3,583 classifications from blank**. These comprise the 3,171-path census, one of the [886 prepared paths](Frontier35252.lean) and 411 of the 823 separate cases (403 flexible and eight rigid). The remaining 885 prepared paths have matching numerical entrances and conditional proofs. The other 412 separate cases have survey predictions only.
+The [ledger](PROGRESS.md) counts **3,601 classifications from blank**. These comprise the 3,171-path census, one of the [886 prepared paths](Frontier35252.lean) and 429 of the 823 separate cases (421 flexible and eight rigid). The remaining 885 prepared paths have matching numerical entrances and conditional proofs. The other 394 separate cases have survey predictions only.
 
-The [schedule through lag 35,252](ScheduleForty.lean) covers 866 spellings and 173,017,402 moves. The [long control](MEGA100.md) reaches its 102,375,435-move entrance from blank. The [previous spacing benchmark](EXIT-SPACING.md) and [adaptive comparison](benchmark_mega48.py) test checkpoint choices.
+The [schedule through lag 35,252](ScheduleFortyEight.lean) covers 866 spellings and 181,406,010 moves. The [long control](MEGA100.md) reaches its 102,375,435-move entrance from blank. The [previous spacing benchmark](EXIT-SPACING.md) and [adaptive comparison](benchmark_mega48.py) test checkpoint choices.
 
 [Four onsets for LLLLLLRRRRLRL](THIRTEEN.md) · [All lags and rectangle bounds](THIRTEEN-ALL.md) · [Through lag 3,884](FRONTIER3884.md) · [Four priorities](PROGRESS.md) · [Review](REVIEW3884.md)
 

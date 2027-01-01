@@ -434,3 +434,21 @@ name = "ScheduleForty"
 
 [[lean_lib]]
 name = "Five"
+
+[[lean_lib]]
+name = "Ten"
+
+[[lean_lib]]
+name = "PilotFortyEight"
+
+[[lean_lib]]
+name = "ScheduleFortyEight"
+
+[[lean_lib]]
+name = "Short2500"
+
+[[lean_lib]]
+name = "Short2500Wide"
+
+[[lean_lib]]
+name = "Sample403"

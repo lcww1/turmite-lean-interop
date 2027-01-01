@@ -15,6 +15,8 @@ Among the 84 peak intervals, 79 have exactly one fixed witness and five have non
 
 ## Three equal windows
 
+[The subsequent proof from blank](RESULTS-TEN.md) confirms every row below. It also treats the initial waits separately and classifies all admissible multiples at every start on this translating tail. The larger multiword survey above remains numerical.
+
 On `LLRRRLLRLRLLLRR`, take offsets from 9,620,165, with period 172 and drift (2, 2). Each line covers 78 starts. The first three windows are a period apart with the same interrupted multipliers. The last gives the recorded maximum.
 
 | Offsets, end excluded | Multipliers | Unequal pairs | Shared cells at each start |

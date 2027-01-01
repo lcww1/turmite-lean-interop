@@ -10,6 +10,7 @@ public import Tests.CornerRay
 public import Tests.CornerInterval
 public import Tests.CornerRow
 public import Tests.Interruptions
+public import Tests.VisitResidues
 public import Tests.Extreme
 public import Tests.Loss
 public import Tests.SeedTransfer

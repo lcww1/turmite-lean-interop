@@ -657,7 +657,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3583,'conditional on entrance':885,'survey only':412} or
+            totals != {'proved from blank':3601,'conditional on entrance':885,'survey only':394} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -671,11 +671,11 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(r['all_different_blocks'] for r in batch) != 9 or
             sum(r['reused_moves'] for r in batch) != 2368 or
             sum(bool(r['checked_prefix']) for r in viewer) != 866 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 173017402 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 181406010 or
             sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 199 or
             sum(bool(r['line_minimum']) for r in viewer) != 328 or
             sum(r['line_accepts']=='false' for r in viewer) != 60 or
-            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675151187211 or
+            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675142798603 or
             [r['rule'] for r in viewer if r['checked_prefix']=='102375435']!=['LLRRRRLRRLRLRLRR'] or
             sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=0 or
             sum(r['study']=='Short 62' for r in viewer)!=62 or
@@ -684,6 +684,8 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
                 !=['LLRRRRLRRLRLRLRR'] or
             [r['rule'] for r in viewer if r['study']=='Period 328']!=['LLRRRLLLLRRLL'] or
             [r['rule'] for r in viewer if r['study']=='Gain finish']!=['LLRRLLR'] or
+            [r['rule'] for r in viewer if r['study']=='Ten interruptions']!=['LLRRRLLRLRLLLRR'] or
+            sum(r['study']=='Through 2.5M' for r in viewer)!=17 or
             sum(r['study']=='Through 2M' for r in viewer)!=17 or
             sum(r['study']=='Through 1.6M' for r in viewer)!=20 or
             sum(r['study']=='Corner switch' for r in viewer)!=1 or
@@ -744,6 +746,13 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     (dest/'drift-lines.csv').write_bytes((HERE/'drift-lines.csv').read_bytes())
     from extreme_visits import build as extremes
     (dest/'extreme-visits.html').write_text(extremes(), encoding='utf-8')
+    from explore_2500 import build as short2500
+    from ten import build as ten
+    (dest/'paths403.html').write_text(short2500(), encoding='utf-8')
+    (dest/'ten.html').write_text(ten(), encoding='utf-8')
+    for data in ('short2500-verified.csv','short-2500-wide.csv','spatial403.csv','ten-entry.csv',
+                 'ten-spans.csv','ten-sites.csv','ten-schedule.csv','ten-failures.csv','spatial-probes20.csv','spatial-cost20.csv','next-3000000.csv'):
+        (dest/data).write_bytes((HERE/data).read_bytes())
     from explore_2000 import build as short2000
     from five import build as peak
     (dest/'paths385.html').write_text(short2000(), encoding='utf-8')
@@ -821,4 +830,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-Five.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-Ten.html').write_text(template, encoding='utf-8')

@@ -36,6 +36,23 @@ In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new
 
 ## Atlas cohort
 
+The small [snapshot theorem](VisitResidues.md) can be checked from the root with `lake build Tests.VisitResidues`. For [ten simultaneous interruptions](../studies/atlas-cohort/TEN.md), [403 walks](../studies/atlas-cohort/SAMPLE403.md) and the [independent control](../studies/atlas-cohort/PILOT-FORTY-EIGHT.md), run these commands in `studies/atlas-cohort`. The three studies can be built separately. Choose the targets relevant to your question. Full cold builds can take hours and require substantial disk space.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -Bu verify_ten.py --replay
+python3 -B ten.py --output ten.html
+
+python3 -Bu verify_short2500.py --combined
+python3 -Bu verify_short2500wide.py
+python3 -B explore_2500.py --output paths403.html
+python3 -Bu verify_sample400.py --reader paths403.html
+python3 -Bu verify_sample403.py --replay --reader paths403.html
+
+python3 -Bu verify_pilot_forty_eight.py --forecast
+python3 -Bu verify_schedule_forty_eight.py
+```
+
 For the [five simultaneous interruptions](../studies/atlas-cohort/FIVE.md), run `lake build Tests.Interruptions` at the repository root. Then run these commands in `studies/atlas-cohort`. The core proof does not require the optional second pass to date the visits.
 
 ```sh
