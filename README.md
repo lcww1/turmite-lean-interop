@@ -1,13 +1,91 @@
 # TurmiteLean Interop
 
-[![Verify](https://github.com/lcww1/turmite-lean-interop/actions/workflows/check.yml/badge.svg)](https://github.com/lcww1/turmite-lean-interop/actions/workflows/check.yml)
-[Lean 4.37.1](lean-toolchain) · [MIT](LICENSE) · [Cite](CITATION.cff) · [Verification guide](docs/Verification.md)
+[![Library](https://github.com/lcww1/turmite-lean-interop/actions/workflows/library.yml/badge.svg?branch=main)](https://github.com/lcww1/turmite-lean-interop/actions/workflows/library.yml)
+[![Packet](https://github.com/lcww1/turmite-lean-interop/actions/workflows/packet.yml/badge.svg?branch=main)](https://github.com/lcww1/turmite-lean-interop/actions/workflows/packet.yml)
+[![Research](https://github.com/lcww1/turmite-lean-interop/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/lcww1/turmite-lean-interop/actions/workflows/check.yml)
+[MIT](LICENSE) · [Cite](#cite-and-contribute) · [What CI checks](docs/Verification.md#continuous-integration)
 
-Suppose you have proved that an ant's positions eventually repeat every 104 moves, shifted by a known nonzero vector. Can another researcher use that proof for a model that also requires the heading and the colour read to repeat?
+**When does an ant’s highway begin?** For `LLRLLR` on a blank grid, positions repeat with a shift every 18 moves from move 38. Incoming headings agree from 39. The colours read before writing agree from 55.
 
-**Yes, with the same lag and displacement**, for a valid cyclic L/R word ant on a finitely painted square grid. The richer trace may start repeating later. The library also proves that the two models agree on the least positive translating period. These are conditional results. The number 104 is only an example.
+- **Check a walk in Python.** [Try the 29 cases](PACKET.md), [compare your reader](PACKET.md#compare-an-independent-reader) or [build the standalone ZIP](docs/Verification.md#build-the-standalone-packet). Run `python3 -B scripts/test_certificate.py` in this checkout or the unpacked draft. Python 3.9+ and its standard library suffice.
+- **Reuse a Lean theorem.** [Install v0.2.0](#import-from-another-project), [choose a theorem](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/docs/Reuse.md) or try the [running maximum example](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/examples/RecordRadius.lean). The library uses Lean 4.37.1 with no external Lake dependencies.
+- **Explore the research.** Compare [four onset clocks](https://github.com/lcww1/turmite-lean-interop/tree/b30188f94a4c303542e478921e7437d48e3c6e85/studies/onsets) or follow the [latest studies](#research-on-positional-and-observational-highways) on `main`.
 
-The package has no Mathlib or other Lake dependencies. It uses scoped versions of the [TurmiteLean and Steady models](NOTICE.md). If you work directly with the original Lean 4.36 declarations, use the [original-source build](docs/Verification.md#original-source-build).
+The bridge transfers an eventual translating period and displacement between the position trace and the full observation trace of a valid cyclic L/R ant with finite initial paint. The onset can change. The least positive translating periods agree. See the [six formal statements](#formal-statements) and [model credits](NOTICE.md).
+
+## Import from another project
+
+Use `leanprover/lean4:v4.37.1` in `lean-toolchain`. Add this block to your `lakefile.toml` and run `lake update TurmiteLeanInterop`.
+
+```toml
+[[require]]
+name = "TurmiteLeanInterop"
+git = "https://github.com/lcww1/turmite-lean-interop.git"
+rev = "v0.2.0"
+```
+
+Save the following as `Check.lean` and run `lake lean Check.lean`. The proof uses your positional theorem `h` as its only dynamical input.
+
+```lean
+import TurmiteInterop
+
+open TurmiteInterop
+
+def rl : Word := ⟨[.right, .left], by decide⟩
+
+example {p : Nat} {v : Cell} (hp : 0 < p) (hv : v ≠ (0,0))
+    (h : ∃ N, Translates rl blank N p v) :
+    Observed (machine rl 1) (encode blank 1) p (point v) :=
+  (fixed_period_iff rfl (valid_blank rl) paint_blank hp hv).mp h
+```
+
+The `1` in `machine rl 1` means the alphabet has **two** phases. In general, supply `n` such that the word length is `n + 1`. To transfer a proof in reverse, use `.mpr`. The [painted client](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/examples/Client.lean) shows how to specify a painted start and transfer a least-period proof back.
+
+### Which revision should I use?
+
+Pin the [slim library release](https://github.com/lcww1/turmite-lean-interop/releases/tag/v0.2.0) and commit your Lake manifest. Its [verified source](https://github.com/lcww1/turmite-lean-interop/actions/runs/52757010342) is `b30188f94a4c303542e478921e7437d48e3c6e85`. Use `import TurmiteInterop.ReplayCut` for checkpoint cuts or `import TurmiteInterop.Replay` for the replay utilities.
+
+`main` is a combined research checkout. It includes additional imports, Atlas proofs and the [draft certificate profile](docs/CertificateProfile.md). The separate Atlas proofs project mentioned in the release guide is pending verification and publication. Neither the library nor the packet requires it. For the original Lean 4.36 declarations, see the [original-source build](docs/Verification.md#original-source-build).
+
+## Formal statements
+
+All names below are in `TurmiteInterop`. The [standalone statements](Challenge.lean) and [proof entry point](Solution.lean) expose six targets for independent comparison.
+
+| Theorem | What it preserves or yields |
+| --- | --- |
+| [`run_eq`](TurmiteInterop/Bridge.lean) | At each physical time, the encoded walk agrees with the machine on position, incoming direction and the **entire** tape. The initial tape may have infinite support. |
+| [`run_decode`](TurmiteInterop/Bridge.lean) | Starting with any configuration of the corresponding four-heading machine, decoding after a run agrees with walking from the decoded start. |
+| [`fixed_period_iff`](TurmiteInterop/Bridge.lean) | For each positive lag and nonzero vector, eventual positional translation is equivalent to eventual translation of the observed trace with the identical lag and vector. |
+| [`least_period_iff`](TurmiteInterop/Bridge.lean) | A specified lag is least among all positive lags admitting some nonzero drift on one side exactly when it is least on the other. |
+| [`highway_iff`](TurmiteInterop/Bridge.lean) | A positional highway exists exactly when a machine highway exists. |
+| [`sublinear_of_no_highway`](TurmiteInterop/Speed.lean) | With no positional highway, for each natural C, eventually C times either absolute coordinate is at most elapsed time. This transports the McNamara–Boersma result. |
+
+The length must match the encoded alphabet, and word-side runs require in-range phases. The last four statements assume valid phases and finite initial paint. The comparison concerns a cyclic word ant with one head, unit steps and a zero background. It makes no assertion that an arbitrary finite-state machine comes from a word, that the whole trail translates, or that a particular rule reaches a highway.
+
+See the [API and proof guide](docs/Guide.md) for the coordinate convention, precise hypotheses, proof of lag preservation, smaller imports and use with existing machine-side results.
+
+## Verify
+
+To check the released library, start in a new directory with elan and Python 3.10+ available. To check a research revision, run the last two commands from that checkout.
+
+```sh
+git clone --depth 1 --branch v0.2.0 https://github.com/lcww1/turmite-lean-interop.git
+cd turmite-lean-interop
+lake build
+python3 scripts/verify.py
+```
+
+The build includes [regression proofs](Tests.lean). The Python check adds isolated specification elaboration, axiom checks, kernel replay and a new downstream project. **Only** `Challenge.lean` contains six deliberate `by sorry` placeholders. It is excluded from the default build and the import chain of every proof. Its warnings are expected during the isolated check. Import `TurmiteInterop` for the proved results.
+
+The [verification guide](docs/Verification.md) covers clean Linux Comparator runs, the separate Lean 4.36 build and the optional Palomar preflight. A preflight is advisory. No registry status or independent human review is claimed.
+
+## Cite and contribute
+
+Liam Welsh. *TurmiteLean Interop*, [version 0.2.0](https://github.com/lcww1/turmite-lean-interop/tree/v0.2.0), 2026. [CITATION.cff](CITATION.cff) · [BibTeX](CITATION.bib)
+
+The citation files refer to the release. Include the declaration name and resolved commit from your Lake manifest. For a study, cite the exact research commit and proof or data file. For a [certificate](PACKET.md), include the profile, input SHA-256 and reader version. Please credit the [underlying sources](NOTICE.md) for any results you use. OpenAI Codex developed the comparison and packaging under Welsh's direction.
+
+Before starting a new formalization, check the [API guide](docs/Guide.md) and [open issues](https://github.com/lcww1/turmite-lean-interop/issues). An issue naming your intended theorem, upstream declaration and assumptions helps others avoid duplicating the work. Contributions should include a small client proof, keep the import graph free of placeholders, and run the checks above. For changes to a comparison target, update the isolated statement, metadata and Comparator configuration together.
 
 ## Research on positional and observational highways
 
@@ -106,76 +184,8 @@ The census proves flexibility from blank for 3,148 primitive spellings and 23 pr
 
 [**Which positional highways determine their observations?**](studies/primitive-highways/Note.md) · [LLR proofs](studies/primitive-highways/) · [General theorem](TurmiteInterop/Classification.lean) · [Reuse guide](docs/Classification.md)
 
-For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. Larger least lags and loss of periodicity require infinite paint. The [Atlas study](studies/primitive-highways/survey/) finds flexibility for 1,760 of 1,793 trace keys cited by primitive spellings in this collection. Browse [all 4,880 results](studies/primitive-highways/survey/results.csv) and the [review and attribution record](studies/primitive-highways/REVIEW.md). These additions use the current checkout and are outside the v0.1.0 release.
+For any realized translating path of a cyclic word ant, either all compatible tapes share the least observed lag, or the same path admits every positive multiple of its positional lag and even a tape with no observational highway. The primitive rule `LLR` illustrates the second case. Larger least lags and loss of periodicity require infinite paint. The [Atlas study](studies/primitive-highways/survey/) finds flexibility for 1,760 of 1,793 trace keys cited by primitive spellings in this collection. Browse [all 4,880 results](studies/primitive-highways/survey/results.csv) and the [review and attribution record](studies/primitive-highways/REVIEW.md).
 
 [**One ant path, every multiple of 18**](studies/diagonal-highways/) · [Read the PDF](studies/diagonal-highways/Highways.pdf) · [Review the Lean proofs](studies/diagonal-highways/proofs/PowerTransfer/Coding.lean)
 
-For `LLRLLR`, one marked square can delay repetition of the observed colours arbitrarily while the path stays fixed. With infinitely many marks on one diagonal, the same path can have any positive multiple of 18 as its least observed lag, or no observed highway at all. The [study](studies/diagonal-highways/) uses the released library and shows exactly where finite initial paint matters.
-
-## Import from another project
-
-Use `leanprover/lean4:v4.37.1` in `lean-toolchain`. Add this block to your `lakefile.toml` and run `lake update TurmiteLeanInterop`.
-
-```toml
-[[require]]
-name = "TurmiteLeanInterop"
-git = "https://github.com/lcww1/turmite-lean-interop.git"
-rev = "v0.1.0"
-```
-
-Save the following as `Check.lean` and run `lake lean Check.lean`. The proof uses your positional theorem `h` as its only dynamical input.
-
-```lean
-import TurmiteInterop
-
-open TurmiteInterop
-
-def rl : Word := ⟨[.right, .left], by decide⟩
-
-example {p : Nat} {v : Cell} (hp : 0 < p) (hv : v ≠ (0,0))
-    (h : ∃ N, Translates rl blank N p v) :
-    Observed (machine rl 1) (encode blank 1) p (point v) :=
-  (fixed_period_iff rfl (valid_blank rl) paint_blank hp hv).mp h
-```
-
-The `1` in `machine rl 1` means the alphabet has **two** phases. In general, supply `n` such that the word length is `n + 1`. To transfer a proof in reverse, use `.mpr`. The [tested downstream example](examples/Client.lean) shows how to specify a painted start and transfer a least-period proof back.
-
-## Formal statements
-
-All names below are in `TurmiteInterop`. The [standalone statements](Challenge.lean) and [proof entry point](Solution.lean) expose six targets for independent comparison.
-
-| Theorem | What it preserves or yields |
-| --- | --- |
-| [`run_eq`](TurmiteInterop/Bridge.lean) | At each physical time, the encoded walk agrees with the machine on position, incoming direction and the **entire** tape. The initial tape may have infinite support. |
-| [`run_decode`](TurmiteInterop/Bridge.lean) | Starting with any configuration of the corresponding four-heading machine, decoding after a run agrees with walking from the decoded start. |
-| [`fixed_period_iff`](TurmiteInterop/Bridge.lean) | For each positive lag and nonzero vector, eventual positional translation is equivalent to eventual translation of the observed trace with the identical lag and vector. |
-| [`least_period_iff`](TurmiteInterop/Bridge.lean) | A specified lag is least among all positive lags admitting some nonzero drift on one side exactly when it is least on the other. |
-| [`highway_iff`](TurmiteInterop/Bridge.lean) | A positional highway exists exactly when a machine highway exists. |
-| [`sublinear_of_no_highway`](TurmiteInterop/Speed.lean) | With no positional highway, for each natural C, eventually C times either absolute coordinate is at most elapsed time. This transports the McNamara–Boersma result. |
-
-The length must match the encoded alphabet, and word-side runs require in-range phases. The last four statements assume valid phases and finite initial paint. The comparison concerns a cyclic word ant with one head, unit steps and a zero background. It makes no assertion that an arbitrary finite-state machine comes from a word, that the whole trail translates, or that a particular rule reaches a highway.
-
-See the [API and proof guide](docs/Guide.md) for the coordinate convention, precise hypotheses, proof of lag preservation, smaller imports and use with existing machine-side results.
-
-## Verify
-
-With elan and the pinned toolchain installed, a normal build needs only Lake.
-
-```sh
-git clone --branch v0.1.0 https://github.com/lcww1/turmite-lean-interop.git
-cd turmite-lean-interop
-lake build
-python3 scripts/verify.py
-```
-
-The build includes [regression proofs](Tests.lean). The Python check adds isolated specification elaboration, axiom checks, kernel replay and a new downstream project. **Only** `Challenge.lean` contains six deliberate `by sorry` placeholders. It is excluded from the default build and the import chain of every proof. Its warnings are expected during the isolated check. Import `TurmiteInterop` for the proved results.
-
-The [verification guide](docs/Verification.md) covers clean Linux Comparator runs, the separate Lean 4.36 build and the optional Palomar preflight. A preflight is advisory. No registry status or independent human review is claimed.
-
-## Cite and contribute
-
-Liam Welsh. *TurmiteLean Interop*, [version 0.1.0](https://github.com/lcww1/turmite-lean-interop/tree/v0.1.0), 2026. [CITATION.cff](CITATION.cff) · [BibTeX](CITATION.bib)
-
-Include the declaration name and resolved commit from your Lake manifest in reproducible work. Please credit the [underlying sources](NOTICE.md) for any results you use. OpenAI Codex developed the comparison and packaging under Welsh's direction.
-
-Before starting a new formalization, check the [API guide](docs/Guide.md) and [open issues](https://github.com/lcww1/turmite-lean-interop/issues). An issue naming your intended theorem, upstream declaration and assumptions helps others avoid duplicating the work. Contributions should include a small client proof, keep the import graph free of placeholders, and run the checks above. For changes to a comparison target, update the isolated statement, metadata and Comparator configuration together.
+For `LLRLLR`, one marked square can delay repetition of the observed colours arbitrarily while the path stays fixed. With infinitely many marks on one diagonal, the same path can have any positive multiple of 18 as its least observed lag, or no observed highway at all. The [study](studies/diagonal-highways/) pins the original v0.1.0 library and shows exactly where finite initial paint matters.

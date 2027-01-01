@@ -1,5 +1,7 @@
 # Using the bridge
 
+This guide describes the combined research checkout. For the slim **v0.2.0** dependency, use the [release guide](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/docs/Guide.md) and [worked examples](https://github.com/lcww1/turmite-lean-interop/blob/b30188f94a4c303542e478921e7437d48e3c6e85/docs/Reuse.md). In that release replay utilities need explicit imports and some research modules are absent.
+
 ## Pick the smallest useful import
 
 | Import | Useful declarations |

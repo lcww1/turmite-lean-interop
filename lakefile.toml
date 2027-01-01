@@ -1,5 +1,5 @@
 name = "TurmiteLeanInterop"
-version = "0.1.0"
+version = "0.2.0-research"
 description = "Period and trace transfer for cyclic Langton ants"
 license = "MIT"
 defaultTargets = ["TurmiteInterop", "Solution", "Tests"]

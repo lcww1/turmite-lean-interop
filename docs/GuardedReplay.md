@@ -2,7 +2,7 @@
 
 [Verifier](../TurmiteInterop/GuardedReplay.lean) · [Transfer](../TurmiteInterop/GuardedTransfer.lean) · [Tests](../Tests/Guarded.lean) · [When a zero region proves avoidance](Corner.md) · [Worked Atlas application](../studies/atlas-cohort/SWITCH-GUARD.md)
 
-Use `import TurmiteInterop.GuardedTransfer` in a project pinned to a revision that contains these modules. The original v0.1.0 tag predates them. The public entry point `import TurmiteInterop` also brings them into scope.
+Pin a research commit containing `TurmiteInterop.GuardedTransfer` and import that module. The combined research tree includes it in `import TurmiteInterop`. The slim v0.2.0 release omits this module.
 
 ## Which cells must match?
 
