@@ -75,7 +75,7 @@ Run `python3 -B studies/atlas-cohort/progress.py /new/path/progress.csv --tracke
 
 ## Review and revised priorities
 
-1. **Take the next eight short walks from blank.** Start with [three through 3.75 million](next-4000000.csv) and then five through four million, 29,937,438 moves in total. Check the three predicted immediate successes and look for changes in the spatial periods.
+1. **Take the next eight short walks from blank.** Start with [three through 3.75 million](next-4000000.csv) and then five through four million, 29,937,438 moves in total. Check the three predicted one-move waits and look for changes in the spatial periods. The failure intervals in this roster include both endpoints.
 2. **Test the next two residue minima.** The [plans](spatial-length18.csv) for lags 2,632 and 1,168 need [6,811,169 and 8,465,136 moves](spatial-cost18.csv). Verify the proposed 12 and 10 readings. Try to prove the cell bounds as well as the comparison counts. One example removes a comparison, the other keeps one and uses fewer cells.
 3. **Finish the last-witness census on the third walk.** On LRLRLRRLRRRLLRL, establish which starts have losses beyond the two proved windows. Target the 630 starts at which the first wait misses a sufficient later singleton, then the 672 at which it works. In parallel, pilot a bounded blank replay on LLLRLRLRLLRRLLRL with 1,024-move checkpoints. [Measured costs](MATURE.md) favour this entrance over the larger 25-way case.
 4. **Extend the period-172 control to 75,497,472.** Test the [three predicted exits](PILOT-SIXTY-FOUR.md), 637,721 slots and a penalty of 2,124 with three rectangles. Stagger it with the other blank replays.
