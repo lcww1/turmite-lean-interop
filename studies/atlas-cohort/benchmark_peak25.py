@@ -14,10 +14,11 @@ from generate_sparse import snapshot
 from scan_waits import HERE, require
 
 
-def generate(size=2048):
-    word,t,_,_,_ = CASE
+def generate(size=2048,*,case=CASE,study="Peak25",nonzero=875841,observed=None):
+    word,t,_,_,_ = case
     n = 16384
-    path,board,(x,y,h),last,pose = run(word,t-n,n)
+    path,board,(x,y,h),last,pose = run(word,t-n,n) if observed is None else observed
+    board = board.copy()
     # Keep the whole board. The bounds include every departure in the
     # numerically proposed prefix, including the sites whose colours wrapped.
     a = min(x for x,y in last)//16
@@ -25,9 +26,9 @@ def generate(size=2048):
     w = max(x for x,y in last)//16+1-a
     d = max(y for x,y in last)//16+1-b
     frame = 16*a,16*b,16*w,16*d
-    prefix = f'''import Peak25.Data
+    prefix = f'''import {study}.Data
 import TurmiteInterop.MovingReplay
-namespace AtlasFrontier.LastFailure.Peak25.Late
+namespace AtlasFrontier.LastFailure.{study}.Late
 open TurmiteInterop TurmiteInterop.SparseReplay
 set_option autoImplicit false
 set_option maxRecDepth 65536
@@ -60,14 +61,14 @@ def grid : Replay.Frame := ⟨{panel(frame)[1:-1]},4⟩
         h = (h+(3 if word[old]=='L' else 1))%4
         x += (0,1,0,-1)[h]
         y += (1,0,-1,0)[h]
-    require(board==last and (x,y,h)==pose and len(tape)==875841,'late endpoint')
+    require(board==last and (x,y,h)==pose and len(tape)==nonzero,'late endpoint')
     print('Late frame',frame,'nonzero cells',len(tape),'distinct tile values',len(tiles),flush=True)
     constants = [f'def {key} : Nat := {value}' for value,key in tiles.items()]
     decl.append(f'''theorem replay : Segment grid (ant band) at0 at{n} {n} :=
   {tree(parts).replace('Frame.Segment.append','Segment.append')}
 
 #print axioms replay
-end AtlasFrontier.LastFailure.Peak25.Late
+end AtlasFrontier.LastFailure.{study}.Late
 ''')
     return prefix+'\n'.join(constants+decl)
 

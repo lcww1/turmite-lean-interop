@@ -470,3 +470,24 @@ name = "Peak25"
 
 [[lean_lib]]
 name = "Sample418"
+
+[[lean_lib]]
+name = "ByLength"
+
+[[lean_lib]]
+name = "Short3500"
+
+[[lean_lib]]
+name = "PilotSixtyFour"
+
+[[lean_lib]]
+name = "ScheduleSixtyFour"
+
+[[lean_lib]]
+name = "Lost260"
+
+[[lean_lib]]
+name = "Sample427"
+
+[[lean_lib]]
+name = "TwoWait"

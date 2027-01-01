@@ -657,7 +657,7 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(int(r['line_minimum'])>int(r['min_visits']) for r in additions)!=12 or
             sum(r['line_accepts']=='false' for r in additions)!=5 or
             len(hits876) != 1568 or len(hits1124) != 68 or
-            totals != {'proved from blank':3616,'conditional on entrance':885,'survey only':379} or
+            totals != {'proved from blank':3625,'conditional on entrance':885,'survey only':370} or
             sum(r['reused_moves'] for r in earlier.values()) != 8176 or
             sum(r['reused_moves'] for r in interval.values()) != 27392 or
             sum(r['different_reads'] for r in interval.values()) != 6831 or
@@ -671,11 +671,11 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             sum(r['all_different_blocks'] for r in batch) != 9 or
             sum(r['reused_moves'] for r in batch) != 2368 or
             sum(bool(r['checked_prefix']) for r in viewer) != 866 or
-            sum(int(r['checked_prefix'] or 0) for r in viewer) != 189794618 or
+            sum(int(r['checked_prefix'] or 0) for r in viewer) != 198183226 or
             sum(int(r['line_minimum'] or 0)>int(r['min_visits']) for r in viewer) != 199 or
             sum(bool(r['line_minimum']) for r in viewer) != 328 or
             sum(r['line_accepts']=='false' for r in viewer) != 60 or
-            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675134409995 or
+            sum(int(r['remaining_moves'] or 0) for r in viewer)!=1675126021387 or
             [r['rule'] for r in viewer if r['checked_prefix']=='102375435']!=['LLRRRRLRRLRLRLRR'] or
             sum(1 for r in viewer if r['priority']=='3' and not r['study'])!=0 or
             sum(r['study']=='Short 62' for r in viewer)!=62 or
@@ -685,6 +685,9 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
             [r['rule'] for r in viewer if r['study']=='Period 328']!=['LLRRRLLLLRRLL'] or
             [r['rule'] for r in viewer if r['study']=='Gain finish']!=['LLRRLLR'] or
             [r['rule'] for r in viewer if r['study']=='Ten interruptions']!=['LLRRRLLRLRLLLRR'] or
+            sum(r['study']=='Through 3.5M' for r in viewer)!=7 or
+            {r['rule'] for r in viewer if r['study']=='Length residues'}!=
+                {'LLLRRRLLRRRLRLRR','LRLRLRRLLRLLLRRR'} or
             sum(r['study']=='Through 3M' for r in viewer)!=13 or
             {r['rule'] for r in viewer if r['study']=='Grouped residues'}!=
                 {'LRLRLRRLLLRLRRRR','LLLLRLLLRRLRRLLL'} or
@@ -751,6 +754,15 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     (dest/'extreme-visits.html').write_text(extremes(), encoding='utf-8')
     from residue_view import build as period_reader
     (dest/'residues.html').write_text(period_reader(), encoding='utf-8')
+    from cost_view import build as comparison_costs
+    (dest/'minima.html').write_text(comparison_costs(), encoding='utf-8')
+    from explore_3500 import build as short3500
+    from loss260 import build as loss260
+    (dest/'paths427.html').write_text(short3500(), encoding='utf-8')
+    (dest/'loss260.html').write_text(loss260(), encoding='utf-8')
+    for file in ('short3500-verified.csv','spatial427.csv','by-length.csv','by-length-timings.csv',
+                 'next-4000000.csv','mature-timings.csv','comparison-minima.csv','wait-covers.csv'):
+        (dest/file).write_bytes((HERE/file).read_bytes())
     from explore_3000 import build as short3000
     from waits import build as waits
     (dest/'paths418.html').write_text(short3000(), encoding='utf-8')
@@ -843,4 +855,4 @@ def generate(dest, rows, old_details, details726, hits726, details876, hits876, 
     write_csv(dest/'Atlas-31-verified.csv', additions)
     write_csv(dest/'Atlas-35-verified.csv', batch)
     write_csv(dest/'Atlas-1124-translations.csv', hits1124)
-    (dest/'Atlas-progress-Waits.html').write_text(template, encoding='utf-8')
+    (dest/'Atlas-progress-Loss.html').write_text(template, encoding='utf-8')

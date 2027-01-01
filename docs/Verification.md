@@ -70,6 +70,33 @@ In this checkout run `python3 -B studies/primitive-highways/verify.py`. The [new
 
 ## Atlas cohort
 
+Start with the [latest note](../studies/atlas-cohort/RESULTS-LOSS.md) and the [proof of comparison minima](VisitResidues.md). Run `lake build Tests.ComparisonCost` from the repository root. The following commands run in `studies/atlas-cohort`. The two marked entrances remain hypotheses in Lean. The input checks simulate them independently from blank. The cover scan uses the previous numerical schedule and rechecks the proposed removals.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -Bu verify_loss260.py --input --replay
+python3 -Bu verify_two_wait.py --input --replay
+python3 -B scan_wait_covers.py --direct
+python3 -B loss260.py --output loss260.html
+python3 -B cost_view.py --output minima.html
+```
+
+The new blank proofs and the period-172 prefix need substantial computation and storage. See the [short proofs](../studies/atlas-cohort/SHORT3500.md), [residue costs](../studies/atlas-cohort/BY-LENGTH.md), [sampling experiment](../studies/atlas-cohort/PILOT-SIXTY-FOUR.md) and [mature timings](../studies/atlas-cohort/MATURE.md). For the numerical spatial comparison, set `ATLAS_DATA` to the [pinned directory](https://github.com/lcww1/turmite-highway-atlas/tree/538579ebb13f1449365c057ee58bd7f2aa61fea6/data). Omit `--full` to reuse the preceding 418 results.
+
+```sh
+export LEAN_NUM_THREADS=1
+python3 -Bu verify_short3500.py --pilot
+python3 -Bu verify_short3500.py
+python3 -Bu verify_by_length.py
+python3 -B scan_spatial427.py --atlas "$ATLAS_DATA" --full | cmp - spatial427.csv
+python3 -B explore_3500.py --output paths427.html
+python3 -Bu verify_sample427.py --replay --reader paths427.html
+python3 -Bu verify_pilot_sixty_four.py
+python3 -Bu verify_schedule_sixty_four.py
+```
+
+### Previous snapshot and wait tests
+
 For [the residue criterion](VisitResidues.md), run `lake build Tests.ResidueProbe` from the repository root. The [short note](../studies/atlas-cohort/RESULTS-WAITS.md) distinguishes the blank proofs, conditional results and computational comparisons. In `studies/atlas-cohort`, these smaller checks can be run separately.
 
 ```sh

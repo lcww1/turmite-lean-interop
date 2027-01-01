@@ -61,3 +61,23 @@ open TurmiteInterop Itinerary
 Let the list contain *P* departures, including duplicates. If shifting by *n* steps preserves class counts and the full nonzero displacement is *d* steps, then **d divides nP**. To see this, assign each departure its canonical representative modulo the full drift. Translation permutes this list of representatives. Summing along a nonzero coordinate before and after translation cancels the representatives and leaves *nP* steps equal to an integer multiple of *d* steps. This works for signed, axial and nonprimitive steps. [VisitMass.lean](../TurmiteInterop/VisitMass.lean) formalises the argument.
 
 Use `Residue.count_period_of_mass` with a list of known length. It only asks for residue comparisons on proper divisors *t* with *d* dividing *tP*. For example, the [vertical test](../Tests/ResidueProbe.lean) proves that the count period of any list of length 13 is eight in the direction (0,−1) for full drift (0,−8), with no board reads. [The Atlas application](../studies/atlas-cohort/RESIDUE-COST.md#using-the-number-of-departures) also shows how this test can complement a small number of readings.
+
+## How few comparisons can work?
+
+```lean
+import TurmiteInterop.ComparisonCost
+open TurmiteInterop.Itinerary.Residue
+
+example : maxima 18 6264 = [6,9] := by decide
+example : Covers 18 6264 [9,12] := by rw [covers_iff]; decide
+example {ks : List Nat} (h : Covers 18 6264 ks) : 2 ≤ ks.length :=
+  (optimal 18 6264).2 ks h
+#check count_period_of_maxima
+#check comparison_bound
+```
+
+[ComparisonCost](../TurmiteInterop/ComparisonCost.lean) computes the divisors that survive the length test and are maximal under divisibility. A mismatch at offset *k* rules out every candidate dividing *k*. If a maximal candidate *t* divides *k*, then gcd(*d*, *k*) is another surviving candidate divisible by *t*. It is proper because a multiple of the full drift cannot give a mismatch. Maximality therefore forces gcd(*d*, *k*) = *t*. A single comparison can discharge at most one maximal candidate. Conversely every surviving divisor divides a maximal one.
+
+For span 18 and length 6,264, shifts 6 and 9 are maximal. Testing 9 and 12 works arithmetically, since gcd(18,12) = 6. Testing 9 and 18 cannot work. `Covers` checks this arithmetic condition. It does not establish that any residues differ. Supply actual mismatches to `count_period_of_maxima` to certify the full count period. The lower bound `comparison_bound` allows different sites and moduli at each comparison.
+
+In the [18 Atlas proposals](../studies/atlas-cohort/Sample427/Minimum.lean), fourteen need one offset and four need two each. The total of 22 is optimal for this test. The [board-cell cost](../studies/atlas-cohort/BY-LENGTH.md) is a separate question. Two offsets may share a class, and one class may require many cells or none.
