@@ -6,6 +6,7 @@ public import TurmiteInterop.GroupedVisits
 public import TurmiteInterop.VisitResidues
 public import TurmiteInterop.ResidueProbe
 public import TurmiteInterop.VisitMass
+public import TurmiteInterop.ComparisonCost
 public import TurmiteInterop.LeastTranslation
 public import TurmiteInterop.SegmentedReplay
 public import TurmiteInterop.SparseReplay
