@@ -32,7 +32,7 @@ theorem changeover (lo : 5536 ≤ i) (hi : i < 5704) (z : Cell) :
   have h : Peak i := Or.inr (Or.inl ⟨lo,hi⟩)
   rw [(collapse c h z).1,(collapse c h z).2]
 
-/-- The middle 68 starts admit both extremes and possibly a third site.
+/-- The middle 68 starts allow both extremes and possibly a third site.
 The first and last 50 starts each force a different singleton. -/
 theorem middle (lo : 5536 ≤ i) (hi : i < 5704) (z : Cell) :
     Shared T i z ↔

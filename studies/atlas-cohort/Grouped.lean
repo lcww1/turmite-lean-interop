@@ -22,7 +22,7 @@ theorem roster :
       [LRLRLRRLLLRLRRRR.trial.rule, LLLLRLLLRRLRRLLL.trial.rule] := by
   decide +kernel
 
-/-- All starts at or after the first passing rectangle admit a passing lag. -/
+/-- Every start at or after the first passing rectangle has a passing lag. -/
 theorem passes {r : Entry} (mem : r ∈ rows) (S : Nat) :
     (∃ q v, Good r.c.word S q v) ↔ r.c.atBox ≤ S := by
   simp only [rows, List.mem_cons, List.not_mem_nil, or_false] at mem
