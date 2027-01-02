@@ -1,5 +1,6 @@
 """Reconstruct the short list before or after verifying its 62 members."""
 import argparse
+from prior_cut import before_2500
 import csv
 from collections import Counter
 from io import StringIO
@@ -61,6 +62,7 @@ def forecast(ledger):
         scan={r['rule']:r for r in csv.DictReader(f)}
     with ledger.open() as f:
         rows=list(csv.DictReader(f))
+    before_2500(rows)
     finished={r['rule'] for r in rows if r['study']=='Short 62'}
     todo=[r for r in rows if r['priority']=='4' and
           (r['blank_status']=='survey only' or r['rule'] in finished or r['study'] in ('Short 38','LR powers','Short 26','Rigid short','Joint wraps','Short 25','Rigid 25','Gap return','Short 30','Rigid 30','Short 16','Rigid 16','Short 18','Rigid 18','Short 19','Rigid 19','Through 350k','Through 508349','Through 700k','Through 1M','Through 1.3M','Through 1.6M','Corner switch','Through 2M','Gain finish','Period 328'))]

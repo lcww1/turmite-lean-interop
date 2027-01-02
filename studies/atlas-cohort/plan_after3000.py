@@ -1,5 +1,6 @@
 """Rank the next ordinary candidates separately from the wide-period queue."""
 import argparse
+from prior_cut import before_3500
 from collections import Counter
 import csv
 from pathlib import Path
@@ -11,6 +12,7 @@ from verify_frontier import HERE
 def select(path):
     with path.open() as f:
         rows = list(csv.DictReader(f))
+    before_3500(rows)
     if len(rows)!=4880 or len({r['rule'] for r in rows})!=4880:
         raise ValueError('Expected the 4,880-label ledger')
     with (HERE/'gap-scan.csv').open() as f:

@@ -1,7 +1,36 @@
 """Reconstruct earlier proof labels for historical candidate rosters."""
 
 
+# Reconstruct each historical selection without altering the published ledger.
+def before_4000(rows):
+    for row in rows:
+        if row['study'] in ('Through 4M', 'More length residues'):
+            row.update(blank_status='survey only', study='', segmented_clock='')
+
+
+def before_3500(rows):
+    before_4000(rows)
+    for row in rows:
+        if row['study'] in ('Through 3.5M', 'Length residues'):
+            row.update(blank_status='survey only', study='', segmented_clock='')
+
+
+def before_3000(rows):
+    before_3500(rows)
+    for row in rows:
+        if row['study'] in ('Through 3M', 'Grouped residues'):
+            row.update(blank_status='survey only', study='', segmented_clock='')
+
+
+def before_2500(rows):
+    before_3000(rows)
+    for row in rows:
+        if row['study'] in ('Through 2.5M', 'Ten interruptions'):
+            row.update(blank_status='survey only', study='', segmented_clock='')
+
+
 def before_gain(rows):
+    before_2500(rows)
     for row in rows:
         if row['study']=='Gain finish':
             row.update(blank_status='survey only',study='',segmented_clock='')
