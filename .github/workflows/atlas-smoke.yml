@@ -1,0 +1,24 @@
+name: Atlas handoff smoke tests
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/*/**/*.lean
+      - name: Test Lake handoff, proof assignment and rejection of bad bundles
+        run: |
+          python3 -B scripts/test_atlas_build.py -v
+          python3 -B scripts/test_atlas_ledger.py -v

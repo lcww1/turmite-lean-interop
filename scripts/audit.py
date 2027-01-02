@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -15,7 +16,20 @@ def run(cwd, *args, **kwargs):
     env = os.environ.copy()
     for key in ('LEAN_PATH', 'LEAN_SRC_PATH', 'LEAN_SYSROOT', 'ELAN_TOOLCHAIN'):
         env.pop(key, None)
-    return subprocess.run(args, cwd=cwd, env=env, check=True, text=True, **kwargs)
+    started = time.monotonic()
+    try:
+        result = subprocess.run(args, cwd=cwd, env=env, check=True, text=True, **kwargs)
+    finally:
+        if (env.get('LIBRARY_TIMINGS') == '1' and env.get('GITHUB_STEP_SUMMARY')
+                and Path(cwd).resolve() == ROOT and args[:1] == ('lake',)
+                and (args[1:2] == ('build',) or args[1:3] == ('env', 'leanchecker'))):
+            label = 'Root build' if args[1] == 'build' else 'Kernel replay'
+            with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
+                print(f'- {label} took {time.monotonic() - started:.1f} seconds', file=out)
+    if env.get('ATLAS_CAPTURE') == '1' and result.stdout is not None:
+        from atlas_ledger import record
+        record(cwd, args, result.stdout)
+    return result
 
 
 def check_axioms(cwd, imports, names, example=''):

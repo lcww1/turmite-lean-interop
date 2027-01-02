@@ -8,38 +8,121 @@ The three badges on `main` describe separate checks of the combined tree. The [v
 | --- | --- |
 | [Library](../.github/workflows/library.yml) | Clean Linux Comparator, current library, axiom audits, fresh kernel replay, downstream client and original-source build |
 | [Packet](../.github/workflows/packet.yml) | Offline [busy-ant tests](BusyAnt.md) in the checkout, then [29 frozen inputs](../PACKET.md), manifest, report comparison and tests from a newly built ZIP. Python only |
-| [Research](../.github/workflows/check.yml) | Diagonal and primitive proofs, Atlas and long research jobs. Manual dispatch also enables the extended checks |
+| [Research](../.github/workflows/check.yml) | Diagonal and primitive proofs, Atlas and long research jobs. Choose full on manual dispatch for extended bridge checks |
 
-Library and Packet run on pushes to `main`, pull requests and manual dispatch. Research skips changes confined to the paths listed in its workflow. Check the **revision** of the last research run before relying on its badge. Run Research manually on the candidate revision for the extended audit, including bridge blocks and later path cohorts. For claims depending on those studies, check the applicable cumulative results before release. A timeout or cancellation leaves that work unresolved.
+Library and Packet run on pushes to `main`, pull requests and manual dispatch.
+Library always checks the root tests, including proof-only updates. Its 300-minute
+budget covers the cumulative fresh replay. The job summary separates the time
+spent building the root package from the time spent replaying the test closure.
+
+Research uses the same path exclusions on pushes to main and on pull requests.
+Changes confined to the top-level `Tests` modules, their verification driver
+and listed documentation can skip Research. Changes to production modules,
+shared audit helpers, toolchains and studies still trigger it. Check the tested
+revision before relying on a badge. A timeout or cancellation leaves work unresolved.
+
+### Choosing a run
+
+Use the separate [smoke workflow](../.github/workflows/atlas-smoke.yml) to test
+handoff and partition logic without installing Lean. When dispatching Research,
+choose a scope explicitly for expensive work. Manual Research runs share one
+queue across branches. Automatic checks use separate groups. Keep one active
+revision per trial series and inspect existing runs before dispatching.
+
+| Scope | Work |
+| --- | --- |
+| `smoke` (default) | Offline handoff and ledger tests only |
+| `ledger` | All proof producers and their prerequisites, stage coverage and ledger assembly |
+| `independent` | Non-ledger studies, including extended bridge probes and all four quarters |
+| `full` | Ledger and independent studies, including all manual bridge work |
+
+Push and PR runs include the complete ledger and the normal independent studies.
+Only a full manual run includes both the ledger and the extended bridge checks.
+A smoke result cannot stand in for either. For a release, run the full audit on
+the candidate revision.
 
 ### Staged Research checks
 
-The [Research workflow](../.github/workflows/check.yml) runs two chains on Ubuntu 24.04.
-Each stage waits for its predecessor to succeed. The other Research jobs run independently.
+The [Research workflow](../.github/workflows/check.yml) builds the following
+cumulative proofs on Ubuntu 24.04. Independent jobs can start their replay
+blocks or rows as soon as a runner is available.
 
-| Chain | Push and pull request | Further stages on manual dispatch |
-| --- | --- | --- |
-| Short walks | Build Short16 and its exporter → Short19 → Short350 and the gap check → Short508 → Short700 | ShortMillion → Short1300 → Short1600 → Short2000 |
-| Gain | GainSixteen → GainTwentyFour and GainThirtyTwo → GainForty and GainFortyEight | GainFiftySix and GainSixtyFour → GainSeventyTwo and GainFinish |
+| Chain | Ordered stages |
+| --- | --- |
+| Short walks | Short16 and its exporter → shared Short19 build → Short350 and gap check → Short508 → Short700 → ShortMillion → Short1300 → Short1600 → Short2000 → Short2500 → Short3000 → Short3500 → Short4000 |
+| Gain | GainSixteen → GainTwentyFour and GainThirtyTwo → GainForty and GainFortyEight → GainFiftySix and GainSixtyFour → GainSeventyTwo and GainFinish |
+| Switch | Switch16 → Switch24 → Switch32 → Switch40 → Switch48 → Switch56 |
+| Atlas | Seven prefix stages through lag 35,252 → controls through 56, 72, 88 and 100 million moves → schedule through 72 million |
 
-All pilot, cumulative, reader and forecast commands retain their original event scope.
-Short350 runs its pilot and combined check separately with one Lean thread.
-GainFortyEight times the block proofs, eligibility check and final assembly separately.
-Compare elapsed time, peak memory, free disk and build directory sizes before tuning parallelism.
-The `atlas-coverage` job checks all fourteen stage results, including the six expected
-skips on ordinary pushes and pull requests. Its result covers these two chains only.
+`short19-base` publishes the 237-path theorem and builds `TurmiteInterop.Corner`
+for Gap328's `Bridge172.Separation` import. Both `short19` and `short350`
+use that build. The former still runs the pilot, combined census, rigid
+control and reader, and publishes both Short19 exports. A failing rigid
+control fails coverage and blocks the ledger even if Short350 succeeds.
 
-Each producer [packages](../scripts/atlas_build.py) the Lake build directories for
-Interop, PowerTransfer and AtlasCohort. The next job downloads the exact artifact
-from this run, checks its SHA-256 against the producer output, and checks the repository,
-commit, producer, platform and Lean version. It restores into clean build directories.
-`lake --rehash --no-build build` must accept the prerequisite before verification continues.
-The regular Lean builds and verification scripts still run. No cache persists across runs.
+| Independent job | Prepared proofs | Joined with | Consumer |
+| --- | --- | --- | --- |
+| `prepare-short19` | Short18 and Short19 rows, Short19 choices | Short16 | `short19-base` |
+| `prepare-rigid19` | Separate rigid control and prefix | Shared Short19 | `short19` |
+| `prepare-short350` | Short350 rows and Gap328 | Shared Short19 | `short350` |
+| `prepare-short700` | Short508 and Short700 rows, Short700 profile | Short350 | `short508` |
+| `prepare-gain32` | 516 GainTwentyFour and 514 GainThirtyTwo blocks | GainSixteen | `gain32` |
+| `prepare-gain48` | 524 GainForty and 556 GainFortyEight blocks, plus Stages | GainThirtyTwo | `gain48` |
+
+The Short508 handoff carries the prepared Short700 rows and profile.
+Short700 checks those targets again on receipt. The original pilots,
+combined censuses, gap checks and typed readers still run. GainFortyEight
+keeps its cumulative guard, eligibility, assembly and numerical checks.
+The preparation jobs never publish ledger evidence.
+
+The `atlas-coverage` gate requires all 20 original Short, Gain and Switch
+stages, the shared Short19 build and all six preparation jobs. The ledger
+separately requires its 26 original producers. Automatic runs and the
+manual `ledger` and `full` scopes require all these checks.
+
+Each cumulative producer [packages](../scripts/atlas_build.py) Lake build
+directories for Interop, PowerTransfer and AtlasCohort. Each preparation
+job packages only its assigned Atlas modules. The cumulative build owns
+all shared dependencies. Consumers check both digests and the repository,
+run, commit, producer, platform and Lean version. They reject duplicate
+paths and unassigned modules before extraction into clean directories.
+`lake --rehash --no-build build` must accept the prerequisite and every
+prepared target before the original audits can run.
 
 Artifacts expire after two days. A retry can use the successful prerequisite from
 an earlier attempt of the same run. If it is missing or has expired, rerun the producer
 and its dependants. Never substitute an artifact from another run.
 Run `python3 -B scripts/test_atlas_build.py -v` from the repository root for offline tests.
+
+### Atlas ledger assembly
+
+The staged workflow preserves the direct Atlas verification sequence through
+lag 35,252, the longer controls and the typed schedule through 72 million moves. Consecutive proof jobs
+use the Lake handoff described above. The ledger job requires 26 producers,
+including the extended Short, Gain and Switch chains.
+
+[The partition](../scripts/atlas_ledger.py) assigns every one of the 42 original
+Lake targets and 83 exporter commands to a job. The shared audit runner records
+stdout for the assigned calls. The Ten, Gain and Switch proofs need three
+additional export calls. Producers run Lake with rebuilding disabled for the
+assigned roots before publishing a data bundle. The Short16.Emit formatter
+is an explicit prerequisite where needed. The final job installs no Lean
+toolchain and receives no build directories.
+
+Each data bundle has an independent digest from its successful job. The final
+job checks the repository, commit, workflow run and attempt, toolchain, survey,
+source, command arguments, counts and bytes. It uses the same ledger and tracker
+code as the direct command. Missing producers fail the full ledger. Data bundles
+expire after seven days. A full ledger retry requires all its producers in
+the same attempt, even if a Lake prerequisite from a prior attempt is available.
+
+Run `python3 -B scripts/test_atlas_ledger.py -v` for the partition and negative
+tests. Set `TEST_ATLAS_COHORT=1` to test the two real census exports after
+building Cohort. For the Covers release only, point `ATLAS_REFERENCE_OUTPUT`
+at a directory containing `atlas-progress.csv` and `atlas-viewer/` to check the
+pre-split ledger and every tracker path and byte. The migration PR runs that
+comparison after the plan checks. The reference hashes are specific to this
+release. Recheck the direct command independently before changing a reference.
 
 ## Build the standalone packet
 
@@ -446,7 +529,7 @@ python3 -B verify_pilot_sixteen.py --forecast
 python3 -B verify_schedule_sixteen.py
 ```
 
-The hosted `ray` job runs independently of the long checks. Additional full replays in the short-path, bridge, switch and gain jobs are enabled on manual workflow dispatch. The normal aggregate ledger still builds its Lean dependencies. See the [verification review](../studies/atlas-cohort/REVIEW-SWITCH40.md) for scope and resource limits.
+The hosted `ray` job runs independently of the long checks. The Short, Switch and Gain chains supply verified exports to the aggregate ledger. Extended bridge probes and blocks run on independent or full manual dispatch. See the [verification review](../studies/atlas-cohort/REVIEW-SWITCH40.md) for scope and resource limits.
 
 ### Two successive joint displacements and the 32-site census
 
