@@ -119,7 +119,24 @@ def proofs(fresh):
              'Itinerary.Corner.Extreme.third_iff', 'Itinerary.Corner.Joint.update',
              'Itinerary.Corner.two_losses', 'Itinerary.Corner.Extreme.between', 'Itinerary.SamePath.heading',
              'Itinerary.SamePath.rank_eq', 'Itinerary.SamePath.forces',
-             'Itinerary.TurnPrefix.suffices_for', 'Itinerary.samePath_iff']
+             'Itinerary.TurnPrefix.suffices_for', 'Itinerary.samePath_iff',
+             'Onset.pose_of_position', 'Onset.turns_of_pose', 'Onset.preceding', 'Onset.extend_position',
+             'Onset.exact_pose', 'Onset.zero_pose', 'Onset.separates_binary', 'Onset.observation_iff_pose',
+             'Onset.exact_binary', 'Onset.pullback_field', 'Onset.pullback_pose', 'Onset.pullback_observation',
+             'Onset.same_start', 'Onset.observation_any_lag', 'Onset.pose_any_lag', 'Onset.position_any_lag',
+             'Onset.turns_any_lag', 'Onset.closed_total', 'Onset.winding_copies', 'Onset.factors',
+             'Onset.least_of_winding', 'Onset.least_observed', 'Onset.entry_boundary', 'Onset.last_of_entry',
+             'Onset.step_reverse', 'Onset.reverse_step', 'Onset.join', 'Onset.rewind_spec',
+             'Onset.construct_entry', 'Onset.entry_heading', 'Onset.position_of_entry',
+             'Onset.construct_opposite', 'Onset.construct_binary', 'Onset.construct_same_turn', 'Onset.cut',
+             'Onset.realizable_iff', 'Onset.binary_boundary', 'Onset.binary_onsets', 'Onset.two_steps',
+             'Onset.copyIndex_shift', 'Onset.lastIndices_iff', 'Onset.region_reset', 'Onset.checkReset_sound',
+             'Tests.BusyAnt.shape', 'Tests.BusyAnt.primitive', 'Tests.BusyAnt.last_list',
+             'Tests.BusyAnt.entry_list', 'Tests.BusyAnt.entries', 'Tests.BusyAnt.signed',
+             'Tests.BusyAnt.controls', 'Tests.BusyAnt.valid', 'Tests.BusyAnt.support',
+             'Tests.BusyAnt.trajectory', 'Tests.BusyAnt.itinerary', 'Tests.BusyAnt.reset',
+             'Tests.BusyAnt.highway', 'Tests.BusyAnt.least', 'Tests.BusyAnt.classification',
+             'Tests.BusyAnt.realise', 'Tests.BusyAnt.zero_entry', 'Tests.BusyAnt.revisited']
     check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])
     if fresh:
         run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', '--fresh', 'Tests')

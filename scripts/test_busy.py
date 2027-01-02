@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import busy_geometry as geometry
 import certificate as cert
 import import_busy as busy
 import reports
@@ -46,6 +47,63 @@ class Rays(unittest.TestCase):
                     expected = cert.reset(dict.fromkeys(before, 1), dict.fromkeys(after, 1),
                                           sites, (dx, dy))
                     self.assertEqual(busy.reset(before, after, sites, (dx, dy)), expected)
+
+
+class Geometry(unittest.TestCase):
+    def test_geometry_and_paint(self):
+        # tomarigi's record 1, replayed with vector headings.
+        row = dict(black=[[-1, 2]], steps=46181)
+        v, phase, pairs, _ = geometry.analyse(row)
+        self.assertEqual((v, phase), ((2, 2), 40))
+        self.assertEqual(busy.check(row), (list(v), pairs[1]))
+        trace, before, _ = geometry.replay(row)
+        paint = geometry.canonical_paint(trace, before)
+        self.assertEqual(len(paint), 22)
+        seed = dict(ant=[0, 0], heading=0, paint=[[*c, 1] for c in paint], word="RL")
+        obs, a, b = cert.replay(seed, 104, 0)
+        sites, drift = geometry.path(geometry.CYCLE)
+        self.assertEqual([r[:2] for r in obs[:-1]], sites)
+        self.assertEqual(obs[-1], (2, -2, 0, 1))
+        self.assertTrue(cert.reset(a, b, sites, drift))
+        # A change far beyond the block leaves the pose intact but breaks the reset.
+        altered = dict(seed, paint=seed["paint"] + [[2000, -2000, 1]])
+        same, changed, wrong = cert.replay(altered, 104, 0)
+        self.assertEqual(same, obs)
+        self.assertFalse(cert.reset(changed, wrong, sites, drift))
+
+    def test_constructions(self):
+        records = geometry.constructions()
+        self.assertEqual(len(records), 22)
+        self.assertEqual(geometry.digest(records), geometry.CONSTRUCTIONS_SHA256)
+
+    def test_revisited_departures(self):
+        trace, before, _ = geometry.replay(dict(black=[[-1, 2]], steps=46181))
+        for j in sorted(set(range(104)) - set(geometry.LAST)):
+            with self.subTest(phase=j):
+                seed = geometry.construct(trace, before, j)
+                bad = geometry.probe(seed, "observation", 101)
+                self.assertEqual(bad["result"], "counterexample")
+                if j == 4:
+                    self.assertEqual(bad["t"], 112)
+
+    def test_period_controls(self):
+        self.assertFalse(geometry.winding_test(geometry.CYCLE * 2, (4, -4)))
+        mirror = geometry.CYCLE.translate(str.maketrans("LR", "RL"))
+        self.assertTrue(geometry.winding_test(mirror, (-2, -2)))
+        with self.assertRaisesRegex(ValueError, "imprimitive"):
+            geometry.canonical("LR" * 52)
+        with self.assertRaisesRegex(ValueError, "zero shift"):
+            geometry.winding_test(geometry.CYCLE, (0, 0))
+        with self.assertRaisesRegex(ValueError, "open heading"):
+            geometry.winding_test("LLR", (2, -2))
+
+    def test_rays(self):
+        # Return in a distant copy, off by one residue, or in the same block.
+        self.assertEqual(geometry.last_indices([(0, -2000), (0, 0)], (0, -2)), [1])
+        self.assertEqual(geometry.last_indices([(0, -2001), (0, 0)], (0, -2)), [0, 1])
+        self.assertEqual(geometry.last_indices([(0, 1), (0, 1)], (2, 2)), [1])
+        for a, b in [({(6, 6)}, set()), (set(), {(8, 8)})]:
+            self.assertFalse(geometry.ray_reset(a, b, [(0, 0)], (2, 2)))
 
 
 class Import(unittest.TestCase):
@@ -141,6 +199,8 @@ class Import(unittest.TestCase):
                                                method="forward-rays-v1", anchor=46181))
         position_failure = [[-20, 31, 1, 0], [-18, 31, 1, 1]]
         pose_failure = [[-20, 30, 2, 1], [-18, 32, 0, 0]]
+        trace, _, _ = cert.replay(doc, 46285, 46181)
+        self.assertEqual([trace[46181], trace[46285]], [(-19, 30, 1, 1), (-17, 32, 1, 1)])
         for observable, onset, pair in (("position", 46180, position_failure),
                                         ("pose", 46181, pose_failure),
                                         ("observation", 46181, pose_failure)):

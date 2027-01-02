@@ -12,6 +12,13 @@ that start. Write `T` for the reported number of completed moves. **Position
 first translates from T−1. Pose and observation first translate from T.**
 Each [observable](CertificateProfile.md#claims) must agree at every later clock.
 
+**104 is also the least translating lag for every start.** Merlin (Liam
+Welsh’s ChatGPT assistant, 2 January 2027) supplied the initial replay,
+onset argument, winding test and last-departure construction. Codex checked
+them independently and formalised the general results in Lean. See
+[Onsets, winding and entry phases](BusyAntGeometry.md) for the 22 possible
+entry phases, the eight observed here and the scope of the proofs.
+
 ## Try a start
 
 Run from the repository root with fresh output directories. Only the download
@@ -53,7 +60,7 @@ All 112 reported clocks pass. At `T−1` all 112 pairs have the required
 displacement, opposite incoming headings and different colours. The tests
 check the shifts and ordered witnesses against a digest from an independent
 replay. Without `BUSY_JSON` the offline tests use three credited examples
-and synthetic controls.
+and synthetic controls, including a separate check of 22 constructed starts.
 
 For record 1 (tomarigi), the tests keep the evidence anchor at 46,181 and
 the shift at `[2,2]`. The small reader verifies position from 46,180 and
@@ -73,9 +80,11 @@ with a counterexample. These six checks run in memory.
 The small [packet reader](../scripts/certificate.py) independently resolves
 both files for records 1, 3 and 4. Its unchanged replay limit returns
 `evidence-not-verified` for the other 109 pairs. The importer checks those
-prefixes in full. These are computational checks of individual starts at a
-fixed lag. They establish neither the least period nor an optimum over starting
-boards. The table’s `exact` and `counting` sections are outside this check.
+prefixes in full. The two certificates per row concern a fixed lag. The
+[separate geometry check](../scripts/busy_geometry.py) establishes minimality
+using the 58 right turns and 46 left turns in each certified block. No
+optimality over boards is claimed. The table’s `exact` and `counting`
+sections are outside this check.
 
 ## How the check works
 
