@@ -1,0 +1,217 @@
+# A bounded measurement on the trial branch only. This is not the Research check.
+name: Atlas prefix trial through lag 6668
+on:
+  push:
+    branches: [ci/atlas-prefix-be27a39]
+    paths: [.github/workflows/atlas-prefix-trial.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  prefix1662:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - &toolchain
+        name: Install elan and the pinned Lean release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar -xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Check the build transfer helper
+        run: python3 -B scripts/test_atlas_build.py -v
+      - name: Verify the Atlas census, rigid control and survey comparison
+        run: python3 -B studies/atlas-cohort/verify.py --fresh
+      - name: Check conditional frontier results and replay the two pilot entrances
+        run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
+      - name: Verify 126 short frontier cases and the segmented blank replays
+        run: python3 -B studies/atlas-cohort/verify_short.py --replay
+      # Frontier35252.Verified includes all earlier prefix batches and Mega40.
+      - name: Verify the 171 additional cases through lag 256
+        run: python3 -B studies/atlas-cohort/verify_256.py --replay
+      - name: Verify both sparse blank walks and compare with dense checkpoints
+        run: python3 -B studies/atlas-cohort/verify_sparse.py --fresh
+      - name: Check moving windows on both controls and the longer frontier prefix
+        run: python3 -B studies/atlas-cohort/verify_moving.py --fresh
+      - name: Verify 135 further classifications through lag 320
+        run: python3 -B studies/atlas-cohort/verify_320.py --replay
+      - name: Verify tile patches, failure cases and the 16384-move prefix
+        run: python3 -B studies/atlas-cohort/verify_patch.py
+      - name: Verify 106 classifications through lag 420
+        run: python3 -B studies/atlas-cohort/verify_420.py --replay
+      - name: Verify shared checkpoints and the 32768-move prefix
+        run: python3 -B studies/atlas-cohort/verify_reuse.py
+      - name: Verify 77 classifications through lag 576
+        run: python3 -B studies/atlas-cohort/verify_576.py --replay
+      - name: Reconstruct the 65536-move walk and check the enlarged frame
+        run: python3 -B studies/atlas-cohort/verify_continue.py
+      - name: Verify the 55 classifications through lag 726
+        run: python3 -B studies/atlas-cohort/verify_726.py --replay
+      - name: Reconstruct all 257 snapshots of the 131072-move extension
+        run: python3 -B studies/atlas-cohort/verify_double.py
+      - name: Verify 45 additions, the interval logs and all 715 prefixes
+        run: python3 -B studies/atlas-cohort/verify_876.py --replay
+      - name: Reconstruct 514 snapshots and the frame crossing through move 262144
+        run: python3 -B studies/atlas-cohort/verify_quad.py
+      - name: Verify 35 additions, frequent translations and all 750 prefixes
+        run: python3 -B studies/atlas-cohort/verify_1124.py --replay
+      - name: Reconstruct 524288 moves, verify the four exits and repack the endpoint
+        run: python3 -B studies/atlas-cohort/verify_octa.py
+      - name: Verify 31 panels, both offset sets and 781 prefixes
+        run: python3 -B studies/atlas-cohort/verify_1296.py --replay
+      - name: Check the first positional, observational and rectangle onsets
+        run: python3 -B studies/atlas-cohort/verify_eleven.py --fresh
+      - name: Reconstruct 1048576 moves and verify the final support
+        run: python3 -B studies/atlas-cohort/verify_mega.py
+      - name: Verify 24 panels through lag 1662, phase limits and 805 prefixes
+        run: python3 -B studies/atlas-cohort/verify_1662.py --replay
+      - &pack
+        name: Seal this build and measure the transfer size
+        id: pack
+        run: |
+          set -euo pipefail
+          time python3 -B scripts/atlas_build.py pack
+          stat --format='Compressed bytes %s' "$RUNNER_TEMP/lake.zip"
+      - &upload
+        name: Share only this run's build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lake-${{ steps.pack.outputs.digest }}
+          path: ${{ runner.temp }}/lake.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+      - &metrics
+        name: Report final resource use
+        if: always()
+        run: |
+          df -h .
+          free -h
+          du -sh .lake/build studies/{diagonal-highways/proofs,atlas-cohort}/.lake/build || true
+          if test -r /sys/fs/cgroup/memory.peak; then cat /sys/fs/cgroup/memory.peak; fi
+
+  prefix3048:
+    needs: prefix1662
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix1662
+      BUILD_SHA256: ${{ needs.prefix1662.outputs.digest }}
+    steps:
+      - *checkout
+      - *toolchain
+      - name: Require the producer digest
+        run: '[[ "$BUILD_SHA256" =~ ^[0-9a-f]{64}$ ]]'
+      - &fetch
+        name: Download the immediate predecessor within this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: lake-${{ env.BUILD_SHA256 }}
+          path: ${{ runner.temp }}
+      - &restore
+        name: Check the digest and provenance and restore clean build directories
+        run: |
+          set -euo pipefail
+          df -h .
+          du -h "$RUNNER_TEMP/lake.zip"
+          time python3 -B scripts/atlas_build.py restore
+      - name: Require both upstream proof targets without recompilation
+        working-directory: studies/atlas-cohort
+        run: lake --rehash --no-build build Mega Frontier1662.Verified
+      - name: Verify four onset times and exclude all earlier translations
+        run: |
+          python3 -B studies/atlas-cohort/verify_twelve.py
+          python3 -B studies/atlas-cohort/verify_twelve_all.py --fresh
+      - name: Reconstruct the 2097152-move control and four exact exits
+        run: python3 -B studies/atlas-cohort/verify_mega2.py
+      - name: Verify 19 panels through lag 2060, phase limits and 824 prefixes
+        run: python3 -B studies/atlas-cohort/verify_2060.py --replay
+      - name: Verify both blank walks, the first shared rectangle and later minima
+        run: |
+          python3 -B studies/atlas-cohort/verify_pair259.py
+          python3 -B studies/atlas-cohort/verify_pair_all.py --fresh
+      - name: Reconstruct the 4194304-move control and five frame changes
+        run: python3 -B studies/atlas-cohort/verify_mega4.py
+      - name: Verify 14 panels through lag 3048, phase limits and 838 prefixes
+        run: python3 -B studies/atlas-cohort/verify_3048.py --replay
+      - name: Verify four onset times with drift (2, 2), all lags and the mirror exits
+        run: |
+          python3 -B studies/atlas-cohort/verify_thirteen.py --fresh
+          python3 -B studies/atlas-cohort/verify_thirteen_all.py --fresh
+      - name: Compare whole and segmented proofs of repacking and support
+        run: python3 -B studies/atlas-cohort/verify_repack.py
+      - *pack
+      - *upload
+      - *metrics
+
+  prefix3884:
+    needs: prefix3048
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix3048
+      BUILD_SHA256: ${{ needs.prefix3048.outputs.digest }}
+    steps:
+      - *checkout
+      - *toolchain
+      - name: Require the producer digest
+        run: '[[ "$BUILD_SHA256" =~ ^[0-9a-f]{64}$ ]]'
+      - *fetch
+      - *restore
+      - name: Require both upstream proof targets without recompilation
+        working-directory: studies/atlas-cohort
+        run: lake --rehash --no-build build Mega4 Frontier3048.Verified
+      - name: Reconstruct 8388608 moves, five frame changes and the exact support
+        run: python3 -B studies/atlas-cohort/verify_mega8.py
+      - name: Verify 11 panels through lag 3884, phase limits and 849 prefixes
+        run: python3 -B studies/atlas-cohort/verify_3884.py --replay
+      - name: Check all single-right exponents, their mirrors and the phase words
+        run: python3 -B studies/atlas-cohort/verify_single_right.py --fresh
+      - *pack
+      - *upload
+      - *metrics
+
+  prefix6668:
+    needs: prefix3884
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix3884
+      BUILD_SHA256: ${{ needs.prefix3884.outputs.digest }}
+    steps:
+      - *checkout
+      - *toolchain
+      - name: Require the producer digest
+        run: '[[ "$BUILD_SHA256" =~ ^[0-9a-f]{64}$ ]]'
+      - *fetch
+      - *restore
+      - name: Require both upstream proof targets without recompilation
+        working-directory: studies/atlas-cohort
+        run: lake --rehash --no-build build Mega8 Frontier3884.Verified
+      - name: Verify 16777216 moves, exact support and the minimum frame
+        run: |
+          python3 -B studies/atlas-cohort/verify_mega16.py
+          python3 -B studies/atlas-cohort/verify_fit16.py
+      - name: Verify seven panels through lag 6668 and the combined 856 prefixes
+        run: python3 -B studies/atlas-cohort/verify_6668.py --replay
+      - *metrics
