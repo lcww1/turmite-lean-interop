@@ -117,6 +117,28 @@ jobs:
       - name: Build the shared 200-path prefix
         working-directory: studies/atlas-cohort
         run: lake build Short16 Short16.Emit
+      # Audit the prefixes on the same runner that already built them.
+      - name: Check the first ten and all 25 short proofs with the rigid control
+        working-directory: studies/atlas-cohort
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          python3 -B verify_short25.py --pilot
+          python3 -B verify_short25.py
+      - name: Check the 11 pilots, the 184-path census and the rigid case
+        working-directory: studies/atlas-cohort
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          python3 -B verify_short30.py --pilot
+          python3 -B verify_short30.py --combined
+      - name: Verify the seven pilots, all 200 paths and the separate rigid case
+        working-directory: studies/atlas-cohort
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          python3 -B verify_short16.py --pilot
+          python3 -B verify_short16.py --combined
       - &atlas-pack
         name: Package Lake build directories
         id: pack
@@ -552,21 +574,15 @@ jobs:
   switch:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs: *atlas-outputs
     env:
       LEAN_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - &switch-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Install elan and the pinned Lean release
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
-          tar -xzf elan.tar.gz
-          ./elan-init -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - *atlas-lean
       - name: Check both consecutive pairs before the long replays
         working-directory: studies/atlas-cohort
         run: |
@@ -597,27 +613,123 @@ jobs:
         run: |
           python3 -B verify_switch16.py --numerical
           python3 -B extreme_visits.py --output "$RUNNER_TEMP/extreme-visits.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  switch24:
+    needs: switch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: switch
+      BUILD_TARGET: Sweep22
+      BUILD_SHA256: ${{ needs.switch.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify the next frontier, the complete loss table and three return histories
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_switch24.py --numerical
           python3 -B corner_losses.py --output "$RUNNER_TEMP/corner-losses.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  switch32:
+    needs: switch24
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      MANUAL_CHILD: "true"
+      BUILD_FROM: switch24
+      BUILD_TARGET: Sweep27
+      BUILD_SHA256: ${{ needs.switch24.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify all 32 losses and the two consecutive southeast pairs
         working-directory: studies/atlas-cohort
         run: |
           python3 -Bu verify_switch32.py --numerical
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  switch40:
+    if: github.event_name == 'workflow_dispatch'
+    needs: switch32
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: switch32
+      BUILD_TARGET: Sweep32
+      BUILD_SHA256: ${{ needs.switch32.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify all 31 loss clocks and the last landing at 44072756
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_switch40.py --numerical
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  switch48:
+    if: github.event_name == 'workflow_dispatch'
+    needs: switch40
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: switch40
+      BUILD_TARGET: Sweep40
+      BUILD_SHA256: ${{ needs.switch40.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify the long gap and two consecutive pairs through 52337059
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_switch48.py --numerical
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  switch56:
+    if: github.event_name == 'workflow_dispatch'
+    needs: switch48
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: switch48
+      BUILD_TARGET: Sweep48
+      BUILD_SHA256: ${{ needs.switch48.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify the corner switch and all interruptions from blank
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_switch56.py --numerical
+      - *atlas-stats
 
   gain:
     runs-on: ubuntu-24.04
@@ -628,6 +740,16 @@ jobs:
     steps:
       - *atlas-checkout
       - *atlas-lean
+      # These prefixes also feed GainSixteen. Keep their independent audits.
+      - name: Check the isolated gain and its remaining entrance hypothesis
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_only.py
+      - name: Verify the seven frame exits on the gain-only path
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_four.py
+      - name: Verify the gain-only prefix through 8388608 moves
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_eight.py
       - name: Verify the one-cell condition, both seeds and the 16777216-move prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_sixteen.py
@@ -747,7 +869,8 @@ jobs:
   atlas-coverage:
     if: always()
     needs: [short16-base, short19, short350, short508, short700, short-million,
-            short1300, short1600, short2000, gain, gain32, gain48, gain64, gain-finish]
+            short1300, short1600, short2000, gain, gain32, gain48, gain64, gain-finish,
+            switch, switch24, switch32, switch40, switch48, switch56]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -758,8 +881,8 @@ jobs:
         run: |
           import json, os
           jobs = json.loads(os.environ["RESULTS"])
-          normal = "short16-base short19 short350 short508 short700 gain gain32 gain48".split()
-          extra = "short-million short1300 short1600 short2000 gain64 gain-finish".split()
+          normal = "short16-base short19 short350 short508 short700 gain gain32 gain48 switch switch24 switch32".split()
+          extra = "short-million short1300 short1600 short2000 gain64 gain-finish switch40 switch48 switch56".split()
           expected = dict.fromkeys(normal, "success")
           manual = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
           expected.update(dict.fromkeys(extra, "success" if manual else "skipped"))
@@ -824,15 +947,9 @@ jobs:
           python3 -B verify_gap726.py --fresh --numerical
           python3 -B gap726_view.py --output "$RUNNER_TEMP/gap726.html"
           python3 -B verify_return92_mask.py --fresh --numerical
-      - name: Verify the seven pilots, all 200 paths and the separate rigid case
+      - name: Render the columns reader
         working-directory: studies/atlas-cohort
-        run: |
-          python3 -B verify_short16.py --pilot
-          python3 -B verify_short16.py --combined
-          python3 -B explore_columns.py --output "$RUNNER_TEMP/paths200.html"
-      - name: Verify the gain-only prefix through 8388608 moves
-        working-directory: studies/atlas-cohort
-        run: python3 -B verify_gain_eight.py
+        run: python3 -B explore_columns.py --output "$RUNNER_TEMP/paths200.html"
 
   corners:
     runs-on: ubuntu-24.04
@@ -858,15 +975,9 @@ jobs:
           python3 -B verify_marked196.py --fresh --numerical
           python3 -B marked196_view.py --output "$RUNNER_TEMP/marked196.html"
           python3 -B verify_return92.py --fresh --numerical
-      - name: Check the 11 pilots, the 184-path census and the rigid case
+      - name: Render the corners reader
         working-directory: studies/atlas-cohort
-        run: |
-          python3 -B verify_short30.py --pilot
-          python3 -B verify_short30.py --combined
-          python3 -B explore_corners.py --output "$RUNNER_TEMP/paths184.html"
-      - name: Verify the seven frame exits on the gain-only path
-        working-directory: studies/atlas-cohort
-        run: python3 -B verify_gain_four.py
+        run: python3 -B explore_corners.py --output "$RUNNER_TEMP/paths184.html"
 
   returns:
     runs-on: ubuntu-24.04
@@ -891,14 +1002,6 @@ jobs:
         run: |
           python3 -B verify_return60.py --fresh --numerical
           python3 -B return60_view.py --output "$RUNNER_TEMP/return60.html"
-      - name: Check the first ten and all 25 short proofs with the rigid control
-        working-directory: studies/atlas-cohort
-        run: |
-          python3 -B verify_short25.py --pilot
-          python3 -B verify_short25.py
-      - name: Check the isolated gain and its remaining entrance hypothesis
-        working-directory: studies/atlas-cohort
-        run: python3 -B verify_gain_only.py
 
   geometry:
     runs-on: ubuntu-24.04
