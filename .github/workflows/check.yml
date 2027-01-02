@@ -26,6 +26,10 @@ on:
         description: Run only the Atlas ledger, its prerequisites and the stage coverage check
         type: boolean
         default: false
+      sparse_six_only:
+        description: Run studies, lines, columns, corners, returns and all four bridge quarters (ledger_only takes precedence)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -121,6 +125,7 @@ jobs:
   # A downstream job starts with its predecessor's verified Lake outputs.
   # See docs/Verification.md for the complete push and manual check lists.
   short16-base:
+    if: ${{ !inputs.sparse_six_only || inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: &ledger-build-outputs
@@ -265,6 +270,7 @@ jobs:
       - *atlas-stats
 
   five:
+    if: ${{ !inputs.sparse_six_only || inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     env:
@@ -324,7 +330,7 @@ jobs:
       - *ledger-upload
 
   ray:
-    if: ${{ !inputs.ledger_only }}
+    if: ${{ !inputs.ledger_only && !inputs.sparse_six_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -583,7 +589,7 @@ jobs:
       - *atlas-stats
 
   bridge-probes:
-    if: ${{ !inputs.ledger_only }}
+    if: ${{ !inputs.ledger_only && !inputs.sparse_six_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -687,6 +693,7 @@ jobs:
         run: python3 -B verify_bridge_blocks.py --quarter ${{ matrix.quarter }}
 
   switch:
+    if: ${{ !inputs.sparse_six_only || inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: &atlas-outputs
@@ -855,6 +862,7 @@ jobs:
       - *ledger-upload
 
   gain:
+    if: ${{ !inputs.sparse_six_only || inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: *atlas-outputs
@@ -993,7 +1001,7 @@ jobs:
       - *ledger-upload
 
   atlas-coverage:
-    if: always()
+    if: always() && (!inputs.sparse_six_only || inputs.ledger_only)
     needs: [short16-base, short19, short350, short508, short700, short-million,
             short1300, short1600, short2000, gain, gain32, gain48, gain64, gain-finish,
             switch, switch24, switch32, switch40, switch48, switch56]
@@ -1017,6 +1025,7 @@ jobs:
               raise SystemExit(f"Research stages {actual}, expected {expected}")
 
   opposite:
+    if: ${{ !inputs.sparse_six_only || inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -1130,6 +1139,7 @@ jobs:
           python3 -B return60_view.py --output "$RUNNER_TEMP/return60.html"
 
   geometry:
+    if: ${{ !inputs.sparse_six_only || inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -1582,7 +1592,7 @@ jobs:
       - *atlas-stats
 
   prefix1662:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && (!inputs.sparse_six_only || inputs.ledger_only)
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: *ledger-build-outputs
@@ -1916,7 +1926,7 @@ jobs:
       - *atlas-stats
 
   atlas-ledger:
-    if: always() && !cancelled() && github.event_name == 'workflow_dispatch'
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && (!inputs.sparse_six_only || inputs.ledger_only)
     needs: [short16-base, short19, five, short350, short508, short700, short-million, short1300,
             short1600, short2000, switch56, gain-finish, opposite, geometry, short2500,
             short3000, short3500, short4000, prefix1662, prefix3048, prefix3884,
