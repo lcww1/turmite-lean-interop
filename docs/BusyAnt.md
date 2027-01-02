@@ -7,6 +7,11 @@ two [draft-2 certificates](CertificateProfile.md) from the original board.
 It runs in this checkout with Python 3.9+ and the standard library.
 The [29-case packet](../PACKET.md) stays separate.
 
+For all 112 starts in this snapshot, fix lag 104 and the shift measured for
+that start. Write `T` for the reported number of completed moves. **Position
+first translates from T−1. Pose and observation first translate from T.**
+Each [observable](CertificateProfile.md#claims) must agree at every later clock.
+
 ## Try a start
 
 Run from the repository root with fresh output directories. Only the download
@@ -29,8 +34,11 @@ translates by `[-2,2]` every 104 moves. Look one move earlier.
 | 500,300 | (−46, 42) | North | White |
 | 500,404 | (−48, 44) | South | Black |
 
-The position has the right displacement. Both the heading and colour disagree.
-This single pair rules out every earlier start for that lag and shift.
+The displacement is correct at 500,300. The opposite headings and different
+colours rule out every start before 500,301 for pose and observation.
+Step back once along each incoming heading. At 500,299 and 500,403 the
+positions were (−46, 41) and (−48, 45). The displacement was (−2, 4),
+so 500,300 is the earliest start for position.
 
 ## Reproduce all 112
 
@@ -41,10 +49,16 @@ BUSY_JSON=busy.json python3 -B scripts/test_busy.py -v
 
 The pinned input has SHA-256
 `63b0cf0898eab24f9c9d3ce951e12ee896f1e2643228600314037b40e8cd9939`.
-All 112 reported clocks pass. All 112 preceding pairs translate in position
-and differ in both heading and colour. The tests check the shifts and ordered
-witnesses against a digest from an independent replay. Without `BUSY_JSON`
-the offline tests use two credited examples and synthetic controls.
+All 112 reported clocks pass. At `T−1` all 112 pairs have the required
+displacement, opposite incoming headings and different colours. The tests
+check the shifts and ordered witnesses against a digest from an independent
+replay. Without `BUSY_JSON` the offline tests use three credited examples
+and synthetic controls.
+
+For record 1 (tomarigi), the tests keep the evidence anchor at 46,181 and
+the shift at `[2,2]`. The small reader verifies position from 46,180 and
+pose and observation from 46,181. It rejects each claim one move earlier
+with a counterexample. These six checks run in memory.
 
 * `cases/NNN-onset.json` claims observation translation from `T = steps`.
   `cases/NNN-previous.json` uses `T = steps − 1`. Both use anchor `steps`.
@@ -82,6 +96,13 @@ for that key. Check every mismatch between the black cells at `T` and the
 black cells at `T+104` shifted back by `v`. This includes cells black only
 on the second board. A failed reset leaves the onset unresolved. An actual
 observation mismatch at `T−1` supplies the preceding counterexample.
+
+To see why position starts exactly one move earlier, let `Δ(t)` be the
+displacement from `t` to `t+104` and `h(t)` the incoming unit heading vector.
+Stepping back gives `Δ(t−1) = Δ(t) + h(t) − h(t+104)`. The headings agree
+at `T`, so `Δ(T−1) = v`. They are opposite at `T−1`, so
+`Δ(T−2) = v + 2h(T−1) ≠ v`. The verified observation tail from `T`
+supplies every later position. No further search is needed.
 
 ## Limits and other snapshots
 

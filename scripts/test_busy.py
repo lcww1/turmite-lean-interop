@@ -102,7 +102,7 @@ class Import(unittest.TestCase):
                     self.assertNotIn("replayed", target)
                     left, right = target["pair"]
                     self.assertEqual([right[0] - left[0], right[1] - left[1]], shift)
-                    self.assertNotEqual(left[2], right[2])
+                    self.assertEqual((right[2] - left[2]) % 4, 2, f"start {i}")
                     self.assertNotEqual(left[3], right[3])
                     summary.append([i, a, shift, target["pair"]])
 
@@ -128,6 +128,34 @@ class Import(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already exists"):
             busy.import_busy(self.input, self.out, digest)
         self.inspect([2])
+
+    def test_record_1_onsets(self):
+        # Record 1 from busy.SOURCE. Vary only the observable and claim clock.
+        row = dict(black=[[-1, 2]], steps=46181, by="tomarigi", when="2026-12-09",
+                   source="https://github.com/To-marigi/langtons-ant-highway/blob/v1.0.0/sparse_m11_k1.json")
+        busy.import_busy(self.input, self.out, self.supply(row))
+        doc = cert.parse((self.out / "cases/001-onset.json").read_bytes())
+        self.assertEqual(doc["claim"], dict(kind="translates", observable="observation",
+                                            period=104, shift=[2, 2], T=46181))
+        self.assertEqual(doc["evidence"], dict(kind="replay-from-start",
+                                               method="forward-rays-v1", anchor=46181))
+        position_failure = [[-20, 31, 1, 0], [-18, 31, 1, 1]]
+        pose_failure = [[-20, 30, 2, 1], [-18, 32, 0, 0]]
+        for observable, onset, pair in (("position", 46180, position_failure),
+                                        ("pose", 46181, pose_failure),
+                                        ("observation", 46181, pose_failure)):
+            for t in (onset, onset - 1):
+                with self.subTest(observable=observable, t=t):
+                    claim = dict(doc["claim"], observable=observable, T=t)
+                    raw = busy.encode(dict(doc, claim=claim))
+                    digest = sha256(raw).hexdigest()
+                    target = dict(sha256=digest, method="forward-rays-v1", anchor=46181)
+                    if t == onset:
+                        target.update(result="verified-infinite", replayed=[0, 46285])
+                    else:
+                        target.update(result="counterexample", t=t, pair=pair)
+                    inputs = {digest: (f"{observable}-{t}", raw, False, target)}
+                    reports.compare(inputs, [json.dumps(cert.report(raw))])
 
     def test_black_origin_and_credit(self):
         # Record 43 from busy.SOURCE.
