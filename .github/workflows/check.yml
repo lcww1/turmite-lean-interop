@@ -43,6 +43,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          # Keep shared data and both highway studies.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/**/*.lean
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -66,9 +71,36 @@ jobs:
     env:
       LEAN_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - &readers-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          # Keep GainOnly for the mask used by the return checks.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Short350/
+            !/studies/atlas-cohort/Short508/
+            !/studies/atlas-cohort/Short700/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/GainOnly/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Switch*/
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -615,6 +647,32 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          # Every quarter validates all 618 Mega100 blocks and the earlier shared imports.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Mega*/Block*.lean
+            /studies/atlas-cohort/Mega100/Block*.lean
+            !/studies/atlas-cohort/Short350/
+            !/studies/atlas-cohort/Short508/
+            !/studies/atlas-cohort/Short700/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Switch*/
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -1001,9 +1059,7 @@ jobs:
     env:
       LEAN_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
+      - *readers-checkout
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -1030,9 +1086,7 @@ jobs:
     env:
       LEAN_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
+      - *readers-checkout
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -1059,9 +1113,7 @@ jobs:
     env:
       LEAN_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
+      - *readers-checkout
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
