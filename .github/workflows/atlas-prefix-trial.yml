@@ -21,6 +21,26 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Short*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/ShortFrontier/
+            /studies/atlas-cohort/Mega/
+            /studies/atlas-cohort/Mega2/
+            /studies/atlas-cohort/Mega4/
+            /studies/atlas-cohort/Mega8/
+            /studies/atlas-cohort/Mega16/
       - &toolchain
         name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
