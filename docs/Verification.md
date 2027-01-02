@@ -24,7 +24,8 @@ Each stage waits for its predecessor to succeed. The other Research jobs run ind
 
 All pilot, cumulative, reader and forecast commands retain their original event scope.
 Short350 runs its pilot and combined check separately with one Lean thread.
-Look at their elapsed time, peak memory, free disk and build directory sizes before tuning parallelism.
+GainFortyEight times the block proofs, eligibility check and final assembly separately.
+Compare elapsed time, peak memory, free disk and build directory sizes before tuning parallelism.
 The `atlas-coverage` job checks all fourteen stage results, including the six expected
 skips on ordinary pushes and pull requests. Its result covers these two chains only.
 

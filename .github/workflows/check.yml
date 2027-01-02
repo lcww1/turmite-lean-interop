@@ -679,9 +679,15 @@ jobs:
       - name: Check the western records and both exits through 42074112
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_forty.py --forecast
-      - name: Build the 48-million interval chain and profile
+      - name: Build the 48-million replay blocks
         working-directory: studies/atlas-cohort
-        run: lake build GainFortyEight.Chain GainFortyEight.Profile
+        run: /usr/bin/time -v lake build GainFortyEight.Stages
+      - name: Check eligibility against the preceding guard
+        working-directory: studies/atlas-cohort
+        run: /usr/bin/time -v lake build GainFortyEight.Eligibility
+      - name: Assemble the 48-million interval chain and profile
+        working-directory: studies/atlas-cohort
+        run: /usr/bin/time -v lake build GainFortyEight.Chain GainFortyEight.Profile
       - name: Check northwest records at every prefix through 50331648
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_forty_eight.py --forecast
