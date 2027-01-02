@@ -82,6 +82,9 @@ in `checkLeast` is an independent cross-check.
 
 ## Why precisely the last departures?
 
+The [general theorem](LastDeparture.md) counts the possible preceding
+observations for any future, including walks that never become periodic.
+
 At positive observation onset `T`, the preceding positions translate.
 Equal preceding phases would give equal turns and, by undoing the common
 turn, equal incoming headings. This would extend observation one move

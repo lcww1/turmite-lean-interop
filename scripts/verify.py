@@ -136,7 +136,16 @@ def proofs(fresh):
              'Tests.BusyAnt.controls', 'Tests.BusyAnt.valid', 'Tests.BusyAnt.support',
              'Tests.BusyAnt.trajectory', 'Tests.BusyAnt.itinerary', 'Tests.BusyAnt.reset',
              'Tests.BusyAnt.highway', 'Tests.BusyAnt.least', 'Tests.BusyAnt.classification',
-             'Tests.BusyAnt.realise', 'Tests.BusyAnt.zero_entry', 'Tests.BusyAnt.revisited']
+             'Tests.BusyAnt.realise', 'Tests.BusyAnt.zero_entry', 'Tests.BusyAnt.revisited',
+             'SingleSite.run_add', 'SingleSite.Same.initial', 'SingleSite.same_iff', 'SingleSite.possible_iff',
+             'SingleSite.recover', 'SingleSite.possible_of_injective', 'SingleSite.last_of_merge',
+             'SingleSite.predecessor_alphabet', 'SingleSite.stable_finite', 'SingleSite.rewind',
+             'SingleSite.at_clock', 'SingleSite.alternative_iff', 'SingleSite.entry_iff',
+             'SingleSite.entry_by_write', 'SingleSite.realizable_iff', 'SingleSite.injective_iff',
+             'Steady.pack_run', 'Steady.pack_injective', 'Steady.injective_iff', 'Steady.onto_of_injective',
+             'Steady.realizable_iff', 'Steady.last_of_entry', 'Steady.ant_injective',
+             'Tests.SingleSite.irreversible', 'Tests.SingleSite.erased_entry',
+             'Tests.SingleSite.swap_injective', 'Tests.SingleSite.same_read', 'Tests.SingleSite.infinite_head']
     check_axioms(ROOT, ['Solution', 'Tests'], TARGETS + ['TurmiteInterop.' + s for s in extra])
     if fresh:
         run(ROOT, 'lake', 'env', 'leanchecker', '--verbose', '--fresh', 'Tests')

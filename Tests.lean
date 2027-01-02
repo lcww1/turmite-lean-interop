@@ -2,6 +2,7 @@ module
 
 public import TurmiteInterop
 public import Tests.BusyAnt
+public import Tests.SingleSite
 public import Tests.LocalReplay
 public import Tests.IntervalReplay
 public import Tests.Guarded
