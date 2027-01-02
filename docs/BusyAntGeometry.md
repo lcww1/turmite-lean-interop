@@ -12,8 +12,8 @@ the ideas, proof sketches and initial independent replay, including the
 winding criterion, phase counts and 22 reverse constructions. Codex repeated
 the calculations, formalised the results in Lean and extracted a small
 canonical witness from tomarigi’s first record. The [importer](BusyAnt.md)
-retains the original contributors and source rows. No priority or minimum-paint
-claim is intended.
+retains the original contributors and source rows. The [minimum-paint study](BusyAntMinima.md)
+optimizes over entry phases. No priority claim is intended.
 
 ## What the clocks mean
 
@@ -147,8 +147,9 @@ counterexamples to observation from 101. Phase 4 first fails at 112.
 prefixes of the 112 starts and the 22 specific large generated seeds
 remain external computations. For each of the 112 rows, Lean checks the
 supplied finite position block. The inference of minimality still requires
-actual translation. Sparse-seed optimality and classification of other
-highways are outside this result.
+actual translation. For the standard cycle, the [minimum-paint proof](BusyAntMinima.md)
+establishes the optima for exact observation onsets zero and one.
+Classification of other highways remains outside its scope.
 
 ## Reproduce
 

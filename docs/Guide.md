@@ -7,6 +7,8 @@ This guide describes the combined research checkout. For the slim **v0.2.0** dep
 | Import | Useful declarations |
 | --- | --- |
 | [`TurmiteInterop.Model`](../TurmiteInterop/Model.lean) | `Word`, `State`, `walk`, `Steady.Config`, `Steady.run`, `machine`, `encode`, `decode` and the period predicates |
+| [`TurmiteInterop.PrefixRecovery`](../TurmiteInterop/PrefixRecovery.lean) | [Recovering an observation prefix](LastDeparture.md#recovering-a-missing-observation-prefix) with `SingleSite.prefix_recovery` and `SingleSite.prefix_recovery_in` |
+| [`Tests.BusyAntMinima`](../Tests/BusyAntMinima.lean) | [Standard binary highway](BusyAntMinima.md) study with `Tests.BusyAnt.minimum_zero`, `minimum_one`, `optimal_zero` and `optimal_one` |
 | [`TurmiteInterop.Geometry`](../TurmiteInterop/Geometry.lean) | `valid_blank`, `paint_blank`, `valid_walk`, `painted_walk`, `return_lag`, `avoids` |
 | [`TurmiteInterop.Periods`](../TurmiteInterop/Periods.lean) | `same_period`, `period_iff` within the word model |
 | [`TurmiteInterop.Bridge`](../TurmiteInterop/Bridge.lean) | `one_step`, `run_eq`, `run_decode`, `fixed_period_iff`, `period_sets`, `least_period_iff`, `highway_iff`, `highway_decode_iff` |
