@@ -21,12 +21,22 @@ on:
   pull_request:
     paths-ignore: *unrelated
   workflow_dispatch:
+    inputs:
+      ledger_only:
+        description: Run only the Atlas ledger, its prerequisites and the stage coverage check
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# Full ledgers require the manual Short, Switch and Gain tails.
+env:
+  ATLAS_CAPTURE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+
 jobs:
   studies:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -50,6 +60,7 @@ jobs:
         run: python3 -B verify.py
 
   lines:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -80,7 +91,8 @@ jobs:
   short16-base:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: &atlas-outputs
+    outputs: &ledger-build-outputs
+      ledger: ${{ steps.ledger.outputs.ledger }}
       digest: ${{ steps.pack.outputs.digest }}
     env:
       LEAN_NUM_THREADS: "2"
@@ -113,7 +125,9 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
       - name: Test the Lake handoff without downloading artifacts
-        run: python3 -B scripts/test_atlas_build.py -v
+        run: |
+          python3 -B scripts/test_atlas_build.py -v
+          python3 -B scripts/test_atlas_ledger.py -v
       - name: Build the shared 200-path prefix
         working-directory: studies/atlas-cohort
         run: lake build Short16 Short16.Emit
@@ -139,6 +153,19 @@ jobs:
         run: |
           python3 -B verify_short16.py --pilot
           python3 -B verify_short16.py --combined
+      - &ledger-seal
+        name: Require the assigned proof targets and complete export set
+        id: ledger
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 -B scripts/atlas_ledger.py
+      - &ledger-upload
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: atlas-data-${{ github.run_attempt }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.json
+          if-no-files-found: error
+          retention-days: 3
       - &atlas-pack
         name: Package Lake build directories
         id: pack
@@ -166,7 +193,7 @@ jobs:
     needs: short16-base
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "1"
       BUILD_FROM: short16-base
@@ -199,6 +226,8 @@ jobs:
       - name: Build the 237-path reader
         working-directory: studies/atlas-cohort
         run: python3 -Bu explore_lines.py --output "$RUNNER_TEMP/paths237.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -208,6 +237,8 @@ jobs:
     timeout-minutes: 240
     env:
       LEAN_NUM_THREADS: "2"
+    outputs: &ledger-outputs
+      ledger: ${{ steps.ledger.outputs.ledger }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -253,8 +284,15 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_five.py --history
+      - name: Build the CSV formatter shared by the Short exports
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: lake build Short16.Emit
+      - *ledger-seal
+      - *ledger-upload
 
   ray:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -290,7 +328,7 @@ jobs:
     needs: short19
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "1"
       BUILD_FROM: short19
@@ -319,6 +357,8 @@ jobs:
         run: |
           python3 -B verify_gap328.py
           python3 -B verify_sample264.py --output "$RUNNER_TEMP/paths264.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -327,7 +367,7 @@ jobs:
     needs: short350
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "2"
       BUILD_FROM: short350
@@ -347,6 +387,8 @@ jobs:
       - name: Short508 reader
         working-directory: studies/atlas-cohort
         run: python3 -B verify_sample289.py --output "$RUNNER_TEMP/paths289.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -355,7 +397,7 @@ jobs:
     needs: short508
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "2"
       MANUAL_CHILD: "true"
@@ -378,6 +420,8 @@ jobs:
         run: |
           python3 -Bu verify_short700.py --combined
           python3 -Bu verify_sample311.py --output "$RUNNER_TEMP/paths311.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -387,7 +431,7 @@ jobs:
     needs: short700
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "2"
       BUILD_FROM: short700
@@ -407,6 +451,8 @@ jobs:
       - name: ShortMillion reader
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_sample331.py --output "$RUNNER_TEMP/paths331.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -416,7 +462,7 @@ jobs:
     needs: short-million
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "2"
       BUILD_FROM: short-million
@@ -436,6 +482,8 @@ jobs:
       - name: Short1300 reader
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_sample348.py --output "$RUNNER_TEMP/paths348.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -445,7 +493,7 @@ jobs:
     needs: short1300
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "2"
       BUILD_FROM: short1300
@@ -465,6 +513,8 @@ jobs:
       - name: Short1600 reader
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_sample368.py --output "$RUNNER_TEMP/paths368.html"
+      - *ledger-seal
+      - *ledger-upload
       - *atlas-pack
       - *atlas-upload
       - *atlas-stats
@@ -474,6 +524,7 @@ jobs:
     needs: short1600
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "2"
       BUILD_FROM: short1600
@@ -493,9 +544,14 @@ jobs:
       - name: Short2000 reader
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_sample385.py --output "$RUNNER_TEMP/paths385.html"
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
       - *atlas-stats
 
   bridge-probes:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -544,8 +600,9 @@ jobs:
         run: python3 -Bu verify_pilot_forty_eight.py --forecast
 
   # These duplicate the shared build on four runners. The aggregate remains in atlas.
+
   bridge-blocks:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.ledger_only
     strategy:
       fail-fast: false
       matrix:
@@ -574,7 +631,8 @@ jobs:
   switch:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *atlas-outputs
+    outputs: &atlas-outputs
+      digest: ${{ steps.pack.outputs.digest }}
     env:
       LEAN_NUM_THREADS: "2"
     steps:
@@ -721,6 +779,7 @@ jobs:
       BUILD_FROM: switch48
       BUILD_TARGET: Sweep48
       BUILD_SHA256: ${{ needs.switch48.outputs.digest }}
+    outputs: *ledger-outputs
     steps:
       - *switch-checkout
       - *atlas-lean
@@ -730,6 +789,12 @@ jobs:
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_switch56.py --numerical
       - *atlas-stats
+      - name: Build the CSV formatter shared by the Short exports
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: studies/atlas-cohort
+        run: lake build Short16.Emit
+      - *ledger-seal
+      - *ledger-upload
 
   gain:
     runs-on: ubuntu-24.04
@@ -853,6 +918,7 @@ jobs:
       BUILD_FROM: gain64
       BUILD_TARGET: GainSixtyFour
       BUILD_SHA256: ${{ needs.gain64.outputs.digest }}
+    outputs: *ledger-outputs
     steps:
       - *atlas-checkout
       - *atlas-lean
@@ -865,6 +931,8 @@ jobs:
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_finish.py
       - *atlas-stats
+      - *ledger-seal
+      - *ledger-upload
 
   atlas-coverage:
     if: always()
@@ -895,6 +963,7 @@ jobs:
     timeout-minutes: 350
     env:
       LEAN_NUM_THREADS: "1"
+    outputs: *ledger-outputs
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -922,8 +991,11 @@ jobs:
           python3 -B verify_short18.py --pilot
           python3 -B verify_short18.py --combined
           python3 -B explore_opposite.py --output "$RUNNER_TEMP/paths218.html"
+      - *ledger-seal
+      - *ledger-upload
 
   columns:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -952,6 +1024,7 @@ jobs:
         run: python3 -B explore_columns.py --output "$RUNNER_TEMP/paths200.html"
 
   corners:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -980,6 +1053,7 @@ jobs:
         run: python3 -B explore_corners.py --output "$RUNNER_TEMP/paths184.html"
 
   returns:
+    if: ${{ !inputs.ledger_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -1008,6 +1082,7 @@ jobs:
     timeout-minutes: 350
     env:
       LEAN_NUM_THREADS: "1"
+    outputs: *ledger-outputs
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -1045,8 +1120,11 @@ jobs:
           python3 -B verify_gap_blank.py --fresh --numerical --scan
           python3 -B verify_mega56.py --handoff-only --fresh
           python3 -B verify_mega56_handoff.py
+      - *ledger-seal
+      - *ledger-upload
 
   atlas:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     env:
@@ -1064,113 +1142,158 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
-      - name: Verify the Atlas census, rigid control and survey comparison
+      - &atlas-2
+        name: Verify the Atlas census, rigid control and survey comparison
         run: python3 -B studies/atlas-cohort/verify.py --fresh
-      - name: Check conditional frontier results and replay the two pilot entrances
+      - &atlas-3
+        name: Check conditional frontier results and replay the two pilot entrances
         run: python3 -B studies/atlas-cohort/verify_frontier.py --fresh --replay
-      - name: Verify 126 short frontier cases and the segmented blank replays
+      - &atlas-4
+        name: Verify 126 short frontier cases and the segmented blank replays
         run: python3 -B studies/atlas-cohort/verify_short.py --replay
       # Frontier35252.Verified includes all earlier prefix batches and Mega40.
-      - name: Verify the 171 additional cases through lag 256
+      - &atlas-5
+        name: Verify the 171 additional cases through lag 256
         run: python3 -B studies/atlas-cohort/verify_256.py --replay
-      - name: Verify both sparse blank walks and compare with dense checkpoints
+      - &atlas-6
+        name: Verify both sparse blank walks and compare with dense checkpoints
         run: python3 -B studies/atlas-cohort/verify_sparse.py --fresh
-      - name: Check moving windows on both controls and the longer frontier prefix
+      - &atlas-7
+        name: Check moving windows on both controls and the longer frontier prefix
         run: python3 -B studies/atlas-cohort/verify_moving.py --fresh
-      - name: Verify 135 further classifications through lag 320
+      - &atlas-8
+        name: Verify 135 further classifications through lag 320
         run: python3 -B studies/atlas-cohort/verify_320.py --replay
-      - name: Verify tile patches, failure cases and the 16384-move prefix
+      - &atlas-9
+        name: Verify tile patches, failure cases and the 16384-move prefix
         run: python3 -B studies/atlas-cohort/verify_patch.py
-      - name: Verify 106 classifications through lag 420
+      - &atlas-10
+        name: Verify 106 classifications through lag 420
         run: python3 -B studies/atlas-cohort/verify_420.py --replay
-      - name: Verify shared checkpoints and the 32768-move prefix
+      - &atlas-11
+        name: Verify shared checkpoints and the 32768-move prefix
         run: python3 -B studies/atlas-cohort/verify_reuse.py
-      - name: Verify 77 classifications through lag 576
+      - &atlas-12
+        name: Verify 77 classifications through lag 576
         run: python3 -B studies/atlas-cohort/verify_576.py --replay
-      - name: Reconstruct the 65536-move walk and check the enlarged frame
+      - &atlas-13
+        name: Reconstruct the 65536-move walk and check the enlarged frame
         run: python3 -B studies/atlas-cohort/verify_continue.py
-      - name: Verify the 55 classifications through lag 726
+      - &atlas-14
+        name: Verify the 55 classifications through lag 726
         run: python3 -B studies/atlas-cohort/verify_726.py --replay
-      - name: Reconstruct all 257 snapshots of the 131072-move extension
+      - &atlas-15
+        name: Reconstruct all 257 snapshots of the 131072-move extension
         run: python3 -B studies/atlas-cohort/verify_double.py
-      - name: Verify 45 additions, the interval logs and all 715 prefixes
+      - &atlas-16
+        name: Verify 45 additions, the interval logs and all 715 prefixes
         run: python3 -B studies/atlas-cohort/verify_876.py --replay
-      - name: Reconstruct 514 snapshots and the frame crossing through move 262144
+      - &atlas-17
+        name: Reconstruct 514 snapshots and the frame crossing through move 262144
         run: python3 -B studies/atlas-cohort/verify_quad.py
-      - name: Verify 35 additions, frequent translations and all 750 prefixes
+      - &atlas-18
+        name: Verify 35 additions, frequent translations and all 750 prefixes
         run: python3 -B studies/atlas-cohort/verify_1124.py --replay
-      - name: Reconstruct 524288 moves, verify the four exits and repack the endpoint
+      - &atlas-19
+        name: Reconstruct 524288 moves, verify the four exits and repack the endpoint
         run: python3 -B studies/atlas-cohort/verify_octa.py
-      - name: Verify 31 panels, both offset sets and 781 prefixes
+      - &atlas-20
+        name: Verify 31 panels, both offset sets and 781 prefixes
         run: python3 -B studies/atlas-cohort/verify_1296.py --replay
-      - name: Check the first positional, observational and rectangle onsets
+      - &atlas-21
+        name: Check the first positional, observational and rectangle onsets
         run: python3 -B studies/atlas-cohort/verify_eleven.py --fresh
-      - name: Reconstruct 1048576 moves and verify the final support
+      - &atlas-22
+        name: Reconstruct 1048576 moves and verify the final support
         run: python3 -B studies/atlas-cohort/verify_mega.py
-      - name: Verify 24 panels through lag 1662, phase limits and 805 prefixes
+      - &atlas-23
+        name: Verify 24 panels through lag 1662, phase limits and 805 prefixes
         run: python3 -B studies/atlas-cohort/verify_1662.py --replay
-      - name: Verify four onset times and exclude all earlier translations
+      - &atlas-24
+        name: Verify four onset times and exclude all earlier translations
         run: |
           python3 -B studies/atlas-cohort/verify_twelve.py
           python3 -B studies/atlas-cohort/verify_twelve_all.py --fresh
-      - name: Reconstruct the 2097152-move control and four exact exits
+      - &atlas-25
+        name: Reconstruct the 2097152-move control and four exact exits
         run: python3 -B studies/atlas-cohort/verify_mega2.py
-      - name: Verify 19 panels through lag 2060, phase limits and 824 prefixes
+      - &atlas-26
+        name: Verify 19 panels through lag 2060, phase limits and 824 prefixes
         run: python3 -B studies/atlas-cohort/verify_2060.py --replay
-      - name: Verify both blank walks, the first shared rectangle and later minima
+      - &atlas-27
+        name: Verify both blank walks, the first shared rectangle and later minima
         run: |
           python3 -B studies/atlas-cohort/verify_pair259.py
           python3 -B studies/atlas-cohort/verify_pair_all.py --fresh
-      - name: Reconstruct the 4194304-move control and five frame changes
+      - &atlas-28
+        name: Reconstruct the 4194304-move control and five frame changes
         run: python3 -B studies/atlas-cohort/verify_mega4.py
-      - name: Verify 14 panels through lag 3048, phase limits and 838 prefixes
+      - &atlas-29
+        name: Verify 14 panels through lag 3048, phase limits and 838 prefixes
         run: python3 -B studies/atlas-cohort/verify_3048.py --replay
-      - name: Verify four onset times with drift (2, 2), all lags and the mirror exits
+      - &atlas-30
+        name: Verify four onset times with drift (2, 2), all lags and the mirror exits
         run: |
           python3 -B studies/atlas-cohort/verify_thirteen.py --fresh
           python3 -B studies/atlas-cohort/verify_thirteen_all.py --fresh
-      - name: Compare whole and segmented proofs of repacking and support
+      - &atlas-31
+        name: Compare whole and segmented proofs of repacking and support
         run: python3 -B studies/atlas-cohort/verify_repack.py
-      - name: Reconstruct 8388608 moves, five frame changes and the exact support
+      - &atlas-32
+        name: Reconstruct 8388608 moves, five frame changes and the exact support
         run: python3 -B studies/atlas-cohort/verify_mega8.py
-      - name: Verify 11 panels through lag 3884, phase limits and 849 prefixes
+      - &atlas-33
+        name: Verify 11 panels through lag 3884, phase limits and 849 prefixes
         run: python3 -B studies/atlas-cohort/verify_3884.py --replay
-      - name: Check all single-right exponents, their mirrors and the phase words
+      - &atlas-34
+        name: Check all single-right exponents, their mirrors and the phase words
         run: python3 -B studies/atlas-cohort/verify_single_right.py --fresh
-      - name: Verify 16777216 moves, exact support and the minimum frame
+      - &atlas-35
+        name: Verify 16777216 moves, exact support and the minimum frame
         run: |
           python3 -B studies/atlas-cohort/verify_mega16.py
           python3 -B studies/atlas-cohort/verify_fit16.py
-      - name: Verify seven panels through lag 6668 and the combined 856 prefixes
+      - &atlas-36
+        name: Verify seven panels through lag 6668 and the combined 856 prefixes
         run: python3 -B studies/atlas-cohort/verify_6668.py --replay
-      - name: Check the frame theorem and balanced replication
+      - &atlas-37
+        name: Check the frame theorem and balanced replication
         run: |
           python3 -B studies/atlas-cohort/verify_balance.py
           python3 -B studies/atlas-cohort/benchmark_balance.py
-      - name: Check both final-R rules, the LLR gap and permanent rectangles
+      - &atlas-38
+        name: Check both final-R rules, the LLR gap and permanent rectangles
         run: python3 -B studies/atlas-cohort/verify_final_r.py --fresh
-      - name: Verify 25165824 moves and six further frame exits
+      - &atlas-39
+        name: Verify 25165824 moves and six further frame exits
         run: python3 -B studies/atlas-cohort/verify_mega24.py
-      - name: Verify six panels through lag 12396 and the combined 862 prefixes
+      - &atlas-40
+        name: Verify six panels through lag 12396 and the combined 862 prefixes
         run: python3 -B studies/atlas-cohort/verify_12396.py --replay
-      - name: Verify the three checkpoint spacings on the same blank walk
+      - &atlas-41
+        name: Verify the three checkpoint spacings on the same blank walk
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_long_spacing.py
           lake env leanchecker --verbose LongSpacing
           python3 -B benchmark_long_spacing.py
-      - name: Verify last failures, seeded and blank gaps, and the numerical scan
+      - &atlas-42
+        name: Verify last failures, seeded and blank gaps, and the numerical scan
         run: python3 -B studies/atlas-cohort/verify_gaps.py --fresh --scan
-      - name: Verify 33554432 moves and four further frame exits
+      - &atlas-43
+        name: Verify 33554432 moves and four further frame exits
         run: python3 -B studies/atlas-cohort/verify_mega32.py
-      - name: Verify two panels through lag 24504 and all 864 scheduled prefixes
+      - &atlas-44
+        name: Verify two panels through lag 24504 and all 864 scheduled prefixes
         run: python3 -B studies/atlas-cohort/verify_24504.py --replay
-      - name: Compare checkpoint intervals across a frame exit
+      - &atlas-45
+        name: Compare checkpoint intervals across a frame exit
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_exit_spacing.py
           python3 -B benchmark_exit_spacing.py
-      - name: Reconstruct benchmark sources and validate recorded measurements
+      - &atlas-46
+        name: Reconstruct benchmark sources and validate recorded measurements
         run: |
           python3 -B studies/atlas-cohort/report_reuse.py
           python3 -B studies/atlas-cohort/benchmark_576.py
@@ -1188,20 +1311,24 @@ jobs:
           python3 -B studies/atlas-cohort/verify_modules.py
           python3 -B studies/atlas-cohort/benchmark_incremental.py
           python3 -B studies/atlas-cohort/verify_incremental.py
-      - name: Check the short pilot, all 62 blank proofs and their four clocks
+      - &atlas-47
+        name: Check the short pilot, all 62 blank proofs and their four clocks
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_short62.py --pilot
           python3 -B verify_short62.py --fresh
-      - name: Check the three conditional gap schedules and their numerical entrances
+      - &atlas-48
+        name: Check the three conditional gap schedules and their numerical entrances
         run: python3 -B studies/atlas-cohort/verify_gap_types.py --numerical --fresh
-      - name: Check the long continuation and the final two prepared frontier paths
+      - &atlas-49
+        name: Check the long continuation and the final two prepared frontier paths
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega40.py
           python3 -B benchmark_mega40.py
           python3 -B verify_35252.py --replay --fresh
-      - name: Check the next 38, the LR family and delayed gap returns
+      - &atlas-50
+        name: Check the next 38, the LR family and delayed gap returns
         working-directory: studies/atlas-cohort
         env:
           LEAN_NUM_THREADS: "1"
@@ -1211,39 +1338,46 @@ jobs:
           python3 -B verify_lr_powers.py --fresh
           python3 -B verify_gap_return.py --numerical --fresh
           python3 -B verify_wrap.py --scan
-      - name: Check the 50331648-move control and the LR entrance handoff
+      - &atlas-51
+        name: Check the 50331648-move control and the LR entrance handoff
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega48.py --handoff-only --fresh
           python3 -B verify_mega48.py
           python3 -B benchmark_mega48.py
           python3 -B verify_control48.py
-      - name: Verify the continuation to 58720256 and its place in the schedule
+      - &atlas-52
+        name: Verify the continuation to 58720256 and its place in the schedule
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega56.py
           python3 -B verify_control56.py
-      - name: Verify the 67108864-move continuation, common frame and schedule
+      - &atlas-53
+        name: Verify the 67108864-move continuation, common frame and schedule
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega64.py
           python3 -B verify_control64.py
-      - name: Verify the 75497472-move control, bridge and schedule
+      - &atlas-54
+        name: Verify the 75497472-move control, bridge and schedule
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega72.py
           python3 -B verify_control72.py
-      - name: Verify the 83886080-move control, bridge and schedule
+      - &atlas-55
+        name: Verify the 83886080-move control, bridge and schedule
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega80.py
           python3 -B verify_control80.py
-      - name: Verify the 92274688-move control, terminal window and schedule
+      - &atlas-56
+        name: Verify the 92274688-move control, terminal window and schedule
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega88.py
           python3 -B verify_control88.py
-      - name: Join the last 616 blocks and certify the visit minimum from blank
+      - &atlas-57
+        name: Join the last 616 blocks and certify the visit minimum from blank
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_mega100.py
@@ -1256,9 +1390,14 @@ jobs:
           python3 -Bu verify_schedule_forty.py
           python3 -B verify_clear100.py
           python3 -B verify_erasure.py
-      - name: Check the combined Atlas ledger
+      - &atlas-58
+        name: Check the combined Atlas ledger
         run: |
-          python3 -B studies/atlas-cohort/progress.py "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
+          mode=()
+          if [[ "$ATLAS_CAPTURE" == 1 ]]; then
+            mode=(--bundles "$RUNNER_TEMP/ledger-inputs")
+          fi
+          python3 -B studies/atlas-cohort/progress.py "${mode[@]}" "$RUNNER_TEMP/atlas-progress.csv" --tracker "$RUNNER_TEMP/atlas-viewer"
           python3 -B studies/atlas-cohort/plan_short.py "$RUNNER_TEMP/atlas-progress.csv"
           python3 -B studies/atlas-cohort/plan_next.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-43.csv
           python3 -B studies/atlas-cohort/plan_after38.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-30.csv
@@ -1275,3 +1414,451 @@ jobs:
           python3 -B studies/atlas-cohort/plan_after1300.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-1600000.csv
           python3 -B studies/atlas-cohort/plan_after1600.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-2000000.csv
           python3 -B studies/atlas-cohort/plan_after2000.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-2500000.csv
+          python3 -B studies/atlas-cohort/plan_after2500.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-3000000.csv
+          python3 -B studies/atlas-cohort/plan_after3000.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-3500000.csv
+          python3 -B studies/atlas-cohort/plan_after3500.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-4000000.csv
+          python3 -B studies/atlas-cohort/plan_after4000.py "$RUNNER_TEMP/atlas-progress.csv" | cmp - studies/atlas-cohort/next-4500000.csv
+
+  short2500:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short2000
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short2000
+      BUILD_TARGET: Short2000
+      BUILD_SHA256: ${{ needs.short2000.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Verify the extended census and its remaining cases
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short2500.py --combined
+          python3 -Bu verify_short2500wide.py
+          lake build Sample403
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short3000:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short2500
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short2500
+      BUILD_TARGET: Sample403
+      BUILD_SHA256: ${{ needs.short2500.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Verify the extended census and its remaining cases
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short3000.py
+          python3 -Bu verify_grouped.py
+          lake build Sample418
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short3500:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short3000
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short3000
+      BUILD_TARGET: Sample418
+      BUILD_SHA256: ${{ needs.short3000.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Verify the extended census and its remaining cases
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short3500.py
+          python3 -Bu verify_by_length.py
+          lake build Sample427
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short4000:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short3500
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short3500
+      BUILD_TARGET: Sample427
+      BUILD_SHA256: ${{ needs.short3500.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Verify the extended census and its remaining cases
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_short4000.py
+          python3 -Bu verify_next_length.py
+          lake build Sample437
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-stats
+
+  prefix1662:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-2
+      - *atlas-3
+      - *atlas-4
+      - *atlas-5
+      - *atlas-6
+      - *atlas-7
+      - *atlas-8
+      - *atlas-9
+      - *atlas-10
+      - *atlas-11
+      - *atlas-12
+      - *atlas-13
+      - *atlas-14
+      - *atlas-15
+      - *atlas-16
+      - *atlas-17
+      - *atlas-18
+      - *atlas-19
+      - *atlas-20
+      - *atlas-21
+      - *atlas-22
+      - *atlas-23
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prefix3048:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix1662
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix1662
+      BUILD_TARGET: Frontier1662.Verified
+      BUILD_SHA256: ${{ needs.prefix1662.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-24
+      - *atlas-25
+      - *atlas-26
+      - *atlas-27
+      - *atlas-28
+      - *atlas-29
+      - *atlas-30
+      - *atlas-31
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prefix3884:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix3048
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix3048
+      BUILD_TARGET: Frontier3048.Verified
+      BUILD_SHA256: ${{ needs.prefix3048.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-32
+      - *atlas-33
+      - *atlas-34
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prefix6668:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix3884
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix3884
+      BUILD_TARGET: Frontier3884.Verified
+      BUILD_SHA256: ${{ needs.prefix3884.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-35
+      - *atlas-36
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prefix12396:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix6668
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix6668
+      BUILD_TARGET: Frontier6668.Verified
+      BUILD_SHA256: ${{ needs.prefix6668.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-37
+      - *atlas-38
+      - *atlas-39
+      - *atlas-40
+      - *atlas-41
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prefix24504:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix12396
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix12396
+      BUILD_TARGET: Frontier12396.Verified
+      BUILD_SHA256: ${{ needs.prefix12396.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-42
+      - *atlas-43
+      - *atlas-44
+      - *atlas-45
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prefix35252:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix24504
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-build-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix24504
+      BUILD_TARGET: Frontier24504.Verified
+      BUILD_SHA256: ${{ needs.prefix24504.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-46
+      - *atlas-47
+      - *atlas-48
+      - *atlas-49
+      - *atlas-50
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  control56:
+    if: github.event_name == 'workflow_dispatch'
+    needs: prefix35252
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: prefix35252
+      BUILD_TARGET: Frontier35252.Verified
+      BUILD_SHA256: ${{ needs.prefix35252.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-51
+      - *atlas-52
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  control72:
+    if: github.event_name == 'workflow_dispatch'
+    needs: control56
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: control56
+      BUILD_TARGET: Mega56
+      BUILD_SHA256: ${{ needs.control56.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-53
+      - *atlas-54
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  control88:
+    if: github.event_name == 'workflow_dispatch'
+    needs: control72
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: control72
+      BUILD_TARGET: Mega72
+      BUILD_SHA256: ${{ needs.control72.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-55
+      - *atlas-56
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  control100:
+    if: github.event_name == 'workflow_dispatch'
+    needs: control88
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: control88
+      BUILD_TARGET: Mega88
+      BUILD_SHA256: ${{ needs.control88.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - *atlas-57
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  schedule72:
+    if: github.event_name == 'workflow_dispatch'
+    needs: control100
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *ledger-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: control100
+      BUILD_TARGET: ScheduleForty
+      BUILD_SHA256: ${{ needs.control100.outputs.digest }}
+    steps:
+      - *switch-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Verify the complete typed prefix schedule
+        working-directory: studies/atlas-cohort
+        run: |
+          python3 -Bu verify_schedule_forty_eight.py
+          python3 -Bu verify_schedule_fifty_six.py
+          python3 -Bu verify_schedule_sixty_four.py
+          python3 -Bu verify_schedule_seventy_two.py
+      - *ledger-seal
+      - *ledger-upload
+      - *atlas-stats
+
+  atlas-ledger:
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch'
+    needs: [short16-base, short19, five, short350, short508, short700, short-million, short1300,
+            short1600, short2000, switch56, gain-finish, opposite, geometry, short2500,
+            short3000, short3500, short4000, prefix1662, prefix3048, prefix3884,
+            prefix6668, prefix12396, prefix24504, prefix35252, schedule72]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ATLAS_NEEDS: ${{ toJSON(needs) }}
+    steps:
+      - *switch-checkout
+      - name: Download only this attempt's CSV bundles
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: atlas-data-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/ledger-inputs
+          merge-multiple: true
+      - *atlas-58
+      - name: Compare the complete Covers ledger and tracker with the pre-split release
+        if: github.ref == 'refs/heads/ci/atlas-ledger-be27a39'
+        run: ATLAS_REFERENCE_OUTPUT="$RUNNER_TEMP" python3 -B scripts/test_atlas_ledger.py -v

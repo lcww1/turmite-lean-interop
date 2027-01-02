@@ -1,5 +1,6 @@
 """Numerical follow-up roster through T+p ≤ 15,000 using the 35,252 ledger."""
 import argparse
+from prior_cut import before_2500
 from collections import Counter
 import csv
 from pathlib import Path
@@ -11,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 def select(path):
     with path.open() as f:
         ledger = list(csv.DictReader(f))
+    before_2500(ledger)
     with (HERE/'gap-scan.csv').open() as f:
         scan = {r['rule']:r for r in csv.DictReader(f)}
     open_rows = [r for r in ledger if r['priority']=='4' and

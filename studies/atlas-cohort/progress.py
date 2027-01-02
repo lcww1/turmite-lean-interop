@@ -1,5 +1,7 @@
 """Join the pinned survey to each study's export. This crosswalk is computational."""
 import argparse
+import json
+import os
 from collections import Counter
 import csv
 from io import StringIO
@@ -25,6 +27,10 @@ def parse_export(output):
 
 
 def ledger():
+    return _ledger(lean_rows)
+
+
+def _ledger(lean_rows):
     with SURVEY.open() as stream:
         source = list(csv.DictReader(stream))
     table = {r['rule']:r for r in source}
@@ -180,20 +186,15 @@ def ledger():
     return rows
 
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
-    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files including proof status and the path explorers')
-    args=parser.parse_args()
-    run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','ScheduleSeventyTwo','Sample437','GainFinish','Ten.Entry','Short2500','Short2500Wide','Short2000','SwitchJoin','Short1600','Short1300','ShortMillion','Short700','Short508','Sample264','Short350','Short19','Short19.Rigid','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload')
-    rows=ledger()
-    with args.output.open('x') as out:
+def write_progress(output, tracker, lean_rows):
+    rows = _ledger(lean_rows)
+    with output.open('x') as out:
         writer=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
-    if args.tracker:
+    if tracker:
         from tracker import generate
-        generate(args.tracker, rows, lean_rows('Detail576Export.lean'),
+        generate(tracker, rows, lean_rows('Detail576Export.lean'),
                  lean_rows('Detail726Export.lean'),lean_rows('Hits726Export.lean'),
                  lean_rows('Detail876Export.lean'),lean_rows('Hits876Export.lean'),
                  lean_rows('Trace876Export.lean'),
@@ -204,3 +205,31 @@ if __name__=='__main__':
                  lean_rows('Detail3884Export.lean'),lean_rows('Detail6668Export.lean'),
                  lean_rows('Detail12396Export.lean'),lean_rows('Detail24504Export.lean'),
                  lean_rows('Detail35252Export.lean'))
+
+
+def from_bundles(directory, needs, output, tracker):
+    from atlas_ledger import receive
+    exports = receive(directory, needs)
+
+    def read(script, *args):
+        return parse_export(exports.pop((script, *args)))
+
+    write_progress(output, tracker, read)
+    if exports:
+        raise ValueError(f'Unused Atlas commands {list(exports)}')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output',type=Path,help='new file for the 4,880-row crosswalk')
+    parser.add_argument('--tracker',type=Path,help='new directory for the offline HTML and CSV files including proof status and the path explorers')
+    parser.add_argument('--bundles', type=Path, help='verified same-run data, requires --tracker and ATLAS_NEEDS')
+    args=parser.parse_args()
+    if args.bundles:
+        if not args.tracker:
+            parser.error('--bundles requires --tracker')
+        from_bundles(args.bundles, json.loads(os.environ['ATLAS_NEEDS']), args.output, args.tracker)
+    else:
+        # Keep the direct reference path. Short16.Emit is an exporter prerequisite.
+        run(HERE,'lake','build','Cohort','Frontier.Export','Frontier.Windows','ScheduleSeventyTwo','Sample437','GainFinish','Ten.Entry','Short2500','Short2500Wide','Short2000','SwitchJoin','Short1600','Short1300','ShortMillion','Short700','Short508','Sample264','Short350','Short19','Short19.Rigid','Short18','Short18.Rigid','Short16','Short16.Rigid','Short30','Short30.Rigid','Sample154','Short25.Rigid','WrapCases','Short26','Short26.Rigid','Short38','LRPowers','Short62','Short62.Emit','LastFailure','SingleRight','Thirteen','Pair259','Twelve','Eleven','Frontier576.Payload','Short16.Emit')
+        write_progress(args.output, args.tracker, lean_rows)

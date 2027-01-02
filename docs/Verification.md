@@ -14,20 +14,25 @@ Library and Packet run on pushes to `main`, pull requests and manual dispatch. R
 
 ### Staged Research checks
 
-The [Research workflow](../.github/workflows/check.yml) runs two chains on Ubuntu 24.04.
-Each stage waits for its predecessor to succeed. The other Research jobs run independently.
+The [Research workflow](../.github/workflows/check.yml) runs the following chains on Ubuntu 24.04.
+Each stage waits for its predecessor to succeed.
 
 | Chain | Push and pull request | Further stages on manual dispatch |
 | --- | --- | --- |
-| Short walks | Build Short16 and its exporter → Short19 → Short350 and the gap check → Short508 → Short700 | ShortMillion → Short1300 → Short1600 → Short2000 |
+| Short walks | Build Short16 and its exporter → Short19 → Short350 and the gap check → Short508 → Short700 | ShortMillion → Short1300 → Short1600 → Short2000 → Short2500 → Short3000 → Short3500 → Short4000 |
 | Gain | GainSixteen → GainTwentyFour and GainThirtyTwo → GainForty and GainFortyEight | GainFiftySix and GainSixtyFour → GainSeventyTwo and GainFinish |
+| Switch | Switch16 → Switch24 → Switch32 | Switch40 → Switch48 → Switch56 |
 
-All pilot, cumulative, reader and forecast commands retain their original event scope.
+All existing pilot, cumulative, reader and forecast commands retain their original event scope.
 Short350 runs its pilot and combined check separately with one Lean thread.
 GainFortyEight times the block proofs, eligibility check and final assembly separately.
 Compare elapsed time, peak memory, free disk and build directory sizes before tuning parallelism.
-The `atlas-coverage` job checks all fourteen stage results, including the six expected
-skips on ordinary pushes and pull requests. Its result covers these two chains only.
+The `atlas-coverage` job checks the original 20 stages through Short2000, GainFinish
+and Switch56, including nine expected skips on ordinary pushes and pull requests.
+The manual ledger separately requires the later Short stages.
+Select `ledger_only` on manual dispatch to skip unrelated Research jobs.
+This mode retains the full proof ancestry and the stage coverage check.
+Leave the option off for a complete Research run.
 
 Each producer [packages](../scripts/atlas_build.py) the Lake build directories for
 Interop, PowerTransfer and AtlasCohort. The next job downloads the exact artifact
@@ -40,6 +45,37 @@ Artifacts expire after two days. A retry can use the successful prerequisite fro
 an earlier attempt of the same run. If it is missing or has expired, rerun the producer
 and its dependants. Never substitute an artifact from another run.
 Run `python3 -B scripts/test_atlas_build.py -v` from the repository root for offline tests.
+
+### Atlas ledger on manual Research runs
+
+Push and pull request runs retain the direct Atlas check. A manual Research run
+uses the same verification steps in stages through lag 35,252 and the longer
+controls, then verifies the typed schedule through 72. Consecutive proof jobs
+use the Lake handoff described above. The ledger job requires 26 producers,
+including the extended Short, Gain and Switch chains.
+
+[The partition](../scripts/atlas_ledger.py) assigns every one of the 42 original
+Lake targets and 83 exporter commands to a job. The shared audit runner records
+stdout for the assigned calls. The Ten, Gain and Switch proofs need three
+additional export calls. Producers run Lake with rebuilding disabled for the
+assigned roots before publishing a data bundle. The Short16.Emit formatter
+is an explicit prerequisite where needed. The final job installs no Lean
+toolchain and receives no build directories.
+
+Each data bundle has an independent digest from its successful job. The final
+job checks the repository, commit, workflow run and attempt, toolchain, survey,
+source, command arguments, counts and bytes. It uses the same ledger and tracker
+code as the direct command. Missing producers fail the full ledger. Data bundles
+expire after three days. A full ledger retry requires all its producers in
+the same attempt, even if a Lake prerequisite from a prior attempt is available.
+
+Run `python3 -B scripts/test_atlas_ledger.py -v` for the partition and negative
+tests. Set `TEST_ATLAS_COHORT=1` to test the two real census exports after
+building Cohort. For the Covers release only, point `ATLAS_REFERENCE_OUTPUT`
+at a directory containing `atlas-progress.csv` and `atlas-viewer/` to check the
+pre-split ledger and every tracker path and byte. The trial branch runs that
+comparison after the plan checks. The reference hashes are specific to this
+release. Recheck the direct command independently before changing a reference.
 
 ## Build the standalone packet
 

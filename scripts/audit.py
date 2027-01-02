@@ -15,7 +15,11 @@ def run(cwd, *args, **kwargs):
     env = os.environ.copy()
     for key in ('LEAN_PATH', 'LEAN_SRC_PATH', 'LEAN_SYSROOT', 'ELAN_TOOLCHAIN'):
         env.pop(key, None)
-    return subprocess.run(args, cwd=cwd, env=env, check=True, text=True, **kwargs)
+    result = subprocess.run(args, cwd=cwd, env=env, check=True, text=True, **kwargs)
+    if env.get('ATLAS_CAPTURE') == '1' and result.stdout is not None:
+        from atlas_ledger import record
+        record(cwd, args, result.stdout)
+    return result
 
 
 def check_axioms(cwd, imports, names, example=''):
