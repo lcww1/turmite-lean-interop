@@ -70,6 +70,39 @@ a finite set. All cyclic turn words pass this test. For the binary
 [104-step highway](BusyAntGeometry.md#the-canonical-cycle) the 22 last
 departures each give exactly one alternative observation.
 
+## Recovering a missing observation prefix
+
+Suppose the observations before clock n are lost. Keep the observations
+from n onwards, including the complete head and every symbol read. For a
+bijective single-site step with at least two symbols, the prefix is uniquely
+determined **if and only if every site read before n is read at or after n**.
+
+For sufficiency, start at the cut and recover observations one at a time.
+Every preceding write is revealed by a later read. Injectivity alone suffices
+for this direction. Conversely, if an address is missing from the future,
+take its final use before the cut. Change that write, preserve all later
+observations and rewind to the original starting time. This produces a
+second history. The prefix has finite length, so there is a final use even
+when the tape and control are infinite.
+
+[PrefixRecovery.lean](../TurmiteInterop/PrefixRecovery.lean) proves this as
+`SingleSite.prefix_recovery`. The theorem `prefix_recovery_in` permits a
+restriction to any class of tapes closed under single-cell edits. For
+example, the [downstream client](../examples/Client.lean) specializes it
+to finite changes of a fixed background. Initial heads remain free.
+Prescribing the starting head or a strict paint budget can remove possible
+histories. Recovery concerns observations, so an unread part of the tape
+can remain unknown.
+
+A stay counts as a reread. At n = 0 there are no lost observations. In a
+walk that reads every used site infinitely often, every finite prefix can
+be recovered. Returning to the origin alone does not imply this stronger
+recurrence property.
+
+The [standard highway minima](BusyAntMinima.md) illustrate a complementary
+question. If an alternative history is possible, how many initially black
+squares does it require at a prescribed entry clock?
+
 ## Where the hypotheses matter
 
 [Three checked examples](../Tests/SingleSite.lean) show the limits.

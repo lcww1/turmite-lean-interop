@@ -1,6 +1,7 @@
 module
 
 public import TurmiteInterop.Seeds
+public import TurmiteInterop.PrefixRecovery
 
 /-! This file also builds in a separate Lake project depending only on the library. -/
 @[expose] public section
@@ -22,5 +23,14 @@ theorem transfer {p : Nat} {v : Cell} (hp : 0 < p) (hv : v ≠ (0,0))
 theorem back {p : Nat} (h : LeastLag (ObsPeriod (machine rl 1) (encode start 1)) p) :
     LeastLag (PosPeriod rl start) p :=
   (least_period_iff rfl valid_seed painted_seed p).mpr h
+
+/-- For arbitrary finite paint the competing starts may have any head. -/
+example {H X A : Type} {m : SingleSite.Rule H X A} {c : SingleSite.Config H X A}
+    (bg : X → A) (n : Nat)
+    (inj : Function.Injective (SingleSite.step m)) (onto : Function.Surjective (SingleSite.step m))
+    (two : ∀ a : A, ∃ b, b ≠ a) (paint : ∃ xs : List X, ∀ x, x ∉ xs → c.tape x = bg x) :
+    SingleSite.RecoversIn m (fun b => ∃ xs : List X, ∀ x, x ∉ xs → b x = bg x) c n ↔
+      SingleSite.Covered m c n :=
+  SingleSite.prefix_recovery_in inj onto two (SingleSite.stable_finite bg) paint
 
 end Client

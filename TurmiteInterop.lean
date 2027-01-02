@@ -2,6 +2,7 @@ module
 
 public import TurmiteInterop.Speed
 public import TurmiteInterop.SteadyEntry
+public import TurmiteInterop.PrefixRecovery
 public import TurmiteInterop.Seeds
 public import TurmiteInterop.GroupedVisits
 public import TurmiteInterop.VisitResidues
