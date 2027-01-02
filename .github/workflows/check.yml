@@ -97,23 +97,32 @@ jobs:
     env:
       LEAN_NUM_THREADS: "2"
     steps:
-      - &atlas-checkout
+      - &short-700-checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          # Omit large, unrelated studies. Keep all inputs for both chains,
-          # including the manual extensions through Short2000 and GainFinish.
+          # Keep the Short pilots, readers and ledger exports through Short700.
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
+            !/studies/atlas-cohort/Gain*/
             !/studies/atlas-cohort/Mega*/
             !/studies/atlas-cohort/Pilot*/
-            !/studies/atlas-cohort/Ten/
-            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
             !/studies/atlas-cohort/Short2500*/
             !/studies/atlas-cohort/Short3000/
             !/studies/atlas-cohort/Short3500/
             !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
       - &atlas-lean
         name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
@@ -200,7 +209,7 @@ jobs:
       BUILD_TARGET: Short16
       BUILD_SHA256: ${{ needs.short16-base.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-700-checkout
       - *atlas-lean
       - &atlas-download
         name: Fetch only the prerequisite from this workflow run
@@ -335,7 +344,7 @@ jobs:
       BUILD_TARGET: Short19
       BUILD_SHA256: ${{ needs.short19.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-700-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -374,7 +383,7 @@ jobs:
       BUILD_TARGET: Short350
       BUILD_SHA256: ${{ needs.short350.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-700-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -405,7 +414,7 @@ jobs:
       BUILD_TARGET: Short508
       BUILD_SHA256: ${{ needs.short508.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-700-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -438,7 +447,28 @@ jobs:
       BUILD_TARGET: Short700
       BUILD_SHA256: ${{ needs.short700.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - &short-2000-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          # Restore Short700 and retain all Short sources through Short2000.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -469,7 +499,7 @@ jobs:
       BUILD_TARGET: ShortMillion
       BUILD_SHA256: ${{ needs.short-million.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-2000-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -500,7 +530,7 @@ jobs:
       BUILD_TARGET: Short1300
       BUILD_SHA256: ${{ needs.short1300.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-2000-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -531,7 +561,7 @@ jobs:
       BUILD_TARGET: Short1600
       BUILD_SHA256: ${{ needs.short1600.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *short-2000-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -686,7 +716,33 @@ jobs:
       BUILD_TARGET: Sweep22
       BUILD_SHA256: ${{ needs.switch.outputs.digest }}
     steps:
-      - *switch-checkout
+      - &switch-tail-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          # The first Switch job runs extra readers. Later stages restore Sweep22 onward.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Short350/
+            !/studies/atlas-cohort/Short508/
+            !/studies/atlas-cohort/Short700/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -711,7 +767,7 @@ jobs:
       BUILD_TARGET: Sweep27
       BUILD_SHA256: ${{ needs.switch24.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *switch-tail-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -735,7 +791,7 @@ jobs:
       BUILD_TARGET: Sweep32
       BUILD_SHA256: ${{ needs.switch32.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *switch-tail-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -758,7 +814,7 @@ jobs:
       BUILD_TARGET: Sweep40
       BUILD_SHA256: ${{ needs.switch40.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *switch-tail-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -781,7 +837,7 @@ jobs:
       BUILD_SHA256: ${{ needs.switch48.outputs.digest }}
     outputs: *ledger-outputs
     steps:
-      - *switch-checkout
+      - *switch-tail-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -803,7 +859,27 @@ jobs:
     env:
       LEAN_NUM_THREADS: "1"
     steps:
-      - *atlas-checkout
+      - &gain-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          # Retain Short38 and Short62 for the Gain proof chain.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Short*/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/ShortFrontier/
+            /studies/atlas-cohort/Short62/
+            /studies/atlas-cohort/Short38/
       - *atlas-lean
       # These prefixes also feed GainSixteen. Keep their independent audits.
       - name: Check the isolated gain and its remaining entrance hypothesis
@@ -833,7 +909,7 @@ jobs:
       BUILD_TARGET: GainSixteen
       BUILD_SHA256: ${{ needs.gain.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *gain-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -859,7 +935,7 @@ jobs:
       BUILD_TARGET: GainThirtyTwo
       BUILD_SHA256: ${{ needs.gain32.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *gain-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -894,7 +970,7 @@ jobs:
       BUILD_TARGET: GainFortyEight
       BUILD_SHA256: ${{ needs.gain48.outputs.digest }}
     steps:
-      - *atlas-checkout
+      - *gain-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -920,7 +996,7 @@ jobs:
       BUILD_SHA256: ${{ needs.gain64.outputs.digest }}
     outputs: *ledger-outputs
     steps:
-      - *atlas-checkout
+      - *gain-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -965,9 +1041,34 @@ jobs:
       LEAN_NUM_THREADS: "1"
     outputs: *ledger-outputs
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - &geometry-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          # The conditional entrance test needs Mega56Handoff.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Short350/
+            !/studies/atlas-cohort/Short508/
+            !/studies/atlas-cohort/Short700/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/Mega56Handoff/
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -1084,9 +1185,7 @@ jobs:
       LEAN_NUM_THREADS: "1"
     outputs: *ledger-outputs
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
+      - *geometry-checkout
       - name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
@@ -1681,7 +1780,36 @@ jobs:
       BUILD_TARGET: Frontier6668.Verified
       BUILD_SHA256: ${{ needs.prefix6668.outputs.digest }}
     steps:
-      - *switch-checkout
+      - &prefix-35252-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          # Extend the verified prefix through Mega40 and both Short pilots.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Short*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/ShortFrontier/
+            /studies/atlas-cohort/Short62/
+            /studies/atlas-cohort/Short38/
+            /studies/atlas-cohort/Mega/
+            /studies/atlas-cohort/Mega2/
+            /studies/atlas-cohort/Mega4/
+            /studies/atlas-cohort/Mega8/
+            /studies/atlas-cohort/Mega16/
+            /studies/atlas-cohort/Mega24/
+            /studies/atlas-cohort/Mega32/
+            /studies/atlas-cohort/Mega40/
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1708,7 +1836,7 @@ jobs:
       BUILD_TARGET: Frontier12396.Verified
       BUILD_SHA256: ${{ needs.prefix12396.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *prefix-35252-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1734,7 +1862,7 @@ jobs:
       BUILD_TARGET: Frontier24504.Verified
       BUILD_SHA256: ${{ needs.prefix24504.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *prefix-35252-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1761,7 +1889,35 @@ jobs:
       BUILD_TARGET: Frontier35252.Verified
       BUILD_SHA256: ${{ needs.prefix35252.outputs.digest }}
     steps:
-      - *switch-checkout
+      - &control-88-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          # Retain the control handoffs and Pilot172.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Short350/
+            !/studies/atlas-cohort/Short508/
+            !/studies/atlas-cohort/Short700/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/Pilot172/
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1783,7 +1939,7 @@ jobs:
       BUILD_TARGET: Mega56
       BUILD_SHA256: ${{ needs.control56.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *control-88-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1805,7 +1961,7 @@ jobs:
       BUILD_TARGET: Mega72
       BUILD_SHA256: ${{ needs.control72.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *control-88-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1827,7 +1983,33 @@ jobs:
       BUILD_TARGET: Mega88
       BUILD_SHA256: ${{ needs.control88.outputs.digest }}
     steps:
-      - *switch-checkout
+      - &schedule-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          # Retain the Mega and Pilot chains for the final schedule.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Short350/
+            !/studies/atlas-cohort/Short508/
+            !/studies/atlas-cohort/Short700/
+            !/studies/atlas-cohort/ShortMillion/
+            !/studies/atlas-cohort/Short1300/
+            !/studies/atlas-cohort/Short1600/
+            !/studies/atlas-cohort/Short2000/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1848,7 +2030,7 @@ jobs:
       BUILD_TARGET: ScheduleForty
       BUILD_SHA256: ${{ needs.control100.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *schedule-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
