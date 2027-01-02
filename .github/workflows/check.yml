@@ -1537,7 +1537,30 @@ jobs:
     env:
       LEAN_NUM_THREADS: "2"
     steps:
-      - *switch-checkout
+      - &prefix-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Gain*/
+            !/studies/atlas-cohort/Switch*/
+            !/studies/atlas-cohort/Sweep*/
+            !/studies/atlas-cohort/Short*/
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Grouped/
+            !/studies/atlas-cohort/ByLength/
+            !/studies/atlas-cohort/NextLength/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Ten/
+            /studies/atlas-cohort/ShortFrontier/
+            /studies/atlas-cohort/Mega/
+            /studies/atlas-cohort/Mega2/
+            /studies/atlas-cohort/Mega4/
+            /studies/atlas-cohort/Mega8/
+            /studies/atlas-cohort/Mega16/
       - *atlas-lean
       - *atlas-2
       - *atlas-3
@@ -1579,7 +1602,7 @@ jobs:
       BUILD_TARGET: Frontier1662.Verified
       BUILD_SHA256: ${{ needs.prefix1662.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *prefix-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1609,7 +1632,7 @@ jobs:
       BUILD_TARGET: Frontier3048.Verified
       BUILD_SHA256: ${{ needs.prefix3048.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *prefix-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1634,7 +1657,7 @@ jobs:
       BUILD_TARGET: Frontier3884.Verified
       BUILD_SHA256: ${{ needs.prefix3884.outputs.digest }}
     steps:
-      - *switch-checkout
+      - *prefix-checkout
       - *atlas-lean
       - *atlas-download
       - *atlas-restore
@@ -1851,7 +1874,32 @@ jobs:
     env:
       ATLAS_NEEDS: ${{ toJSON(needs) }}
     steps:
-      - *switch-checkout
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/*/**/*.lean
+            /studies/atlas-cohort/Short*/L*.lean
+            /studies/atlas-cohort/Short2500/Batch*.lean
+            /studies/atlas-cohort/Short2500/Gap.lean
+            /studies/atlas-cohort/WrapCases/*.lean
+            /studies/atlas-cohort/GapReturn60/L*.lean
+            /studies/atlas-cohort/Ten/L*.lean
+            /studies/atlas-cohort/Grouped/L*.lean
+            /studies/atlas-cohort/ByLength/L*.lean
+            /studies/atlas-cohort/NextLength/L*.lean
+            /studies/atlas-cohort/Switch*/Frontiers.lean
+            /studies/atlas-cohort/Switch16/Twins.lean
+            /studies/atlas-cohort/Sweep*/Table.lean
+            /studies/atlas-cohort/Sweep40/Contrast.lean
+            /studies/atlas-cohort/Sweep48/Changes.lean
+            /studies/atlas-cohort/Sweep56/Row.lean
+            /studies/atlas-cohort/Sweep56/Trace.lean
+            /studies/atlas-cohort/Opposite/Switch*.lean
+            /studies/atlas-cohort/Quad/*.lean
+            /studies/atlas-cohort/Frontier1296/Moves*.lean
       - name: Download only this attempt's CSV bundles
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
