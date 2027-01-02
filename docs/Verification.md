@@ -12,6 +12,34 @@ The three badges on `main` describe separate checks of the combined tree. The [v
 
 Library and Packet run on pushes to `main`, pull requests and manual dispatch. Research skips changes confined to the paths listed in its workflow. Check the **revision** of the last research run before relying on its badge. Run Research manually on the candidate revision for the extended audit, including bridge blocks and later path cohorts. For claims depending on those studies, check the applicable cumulative results before release. A timeout or cancellation leaves that work unresolved.
 
+### Staged Research checks
+
+The [Research workflow](../.github/workflows/check.yml) runs two chains on Ubuntu 24.04.
+Each stage waits for its predecessor to succeed. The other Research jobs run independently.
+
+| Chain | Push and pull request | Further stages on manual dispatch |
+| --- | --- | --- |
+| Short walks | Build Short16 and its exporter → Short19 → Short350 and the gap check → Short508 → Short700 | ShortMillion → Short1300 → Short1600 → Short2000 |
+| Gain | GainSixteen → GainTwentyFour and GainThirtyTwo → GainForty and GainFortyEight | GainFiftySix and GainSixtyFour → GainSeventyTwo and GainFinish |
+
+All pilot, cumulative, reader and forecast commands retain their original event scope.
+Short350 runs its pilot and combined check separately with one Lean thread.
+Look at their elapsed time, peak memory, free disk and build directory sizes before tuning parallelism.
+The `atlas-coverage` job checks all fourteen stage results, including the six expected
+skips on ordinary pushes and pull requests. Its result covers these two chains only.
+
+Each producer [packages](../scripts/atlas_build.py) the Lake build directories for
+Interop, PowerTransfer and AtlasCohort. The next job downloads the exact artifact
+from this run, checks its SHA-256 against the producer output, and checks the repository,
+commit, producer, platform and Lean version. It restores into clean build directories.
+`lake --rehash --no-build build` must accept the prerequisite before verification continues.
+The regular Lean builds and verification scripts still run. No cache persists across runs.
+
+Artifacts expire after two days. A retry can use the successful prerequisite from
+an earlier attempt of the same run. If it is missing or has expired, rerun the producer
+and its dependants. Never substitute an artifact from another run.
+Run `python3 -B scripts/test_atlas_build.py -v` from the repository root for offline tests.
+
 ## Build the standalone packet
 
 From the combined checkout, use Python 3.9 or newer. Choose a fresh output directory.

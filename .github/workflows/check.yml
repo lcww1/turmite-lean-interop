@@ -75,16 +75,35 @@ jobs:
 
   # The runner previously lost contact in a step with three commands.
   # Keep each phase visible and cap the simultaneous Lean processes.
-  short19:
+  # A downstream job starts with its predecessor's verified Lake outputs.
+  # See docs/Verification.md for the complete push and manual check lists.
+  short16-base:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs: &atlas-outputs
+      digest: ${{ steps.pack.outputs.digest }}
     env:
-      LEAN_NUM_THREADS: "1"
+      LEAN_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - &atlas-checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Install elan and the pinned Lean release
+          # Omit large, unrelated studies. Keep all inputs for both chains,
+          # including the manual extensions through Short2000 and GainFinish.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studies/atlas-cohort/Mega*/
+            !/studies/atlas-cohort/Pilot*/
+            !/studies/atlas-cohort/Ten/
+            !/studies/atlas-cohort/Five/
+            !/studies/atlas-cohort/Short2500*/
+            !/studies/atlas-cohort/Short3000/
+            !/studies/atlas-cohort/Short3500/
+            !/studies/atlas-cohort/Short4000/
+      - &atlas-lean
+        name: Install elan and the pinned Lean release
         working-directory: ${{ runner.temp }}
         run: |
           curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
@@ -93,6 +112,59 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
+      - name: Test the Lake handoff without downloading artifacts
+        run: python3 -B scripts/test_atlas_build.py -v
+      - name: Build the shared 200-path prefix
+        working-directory: studies/atlas-cohort
+        run: lake build Short16 Short16.Emit
+      - &atlas-pack
+        name: Package Lake build directories
+        id: pack
+        if: github.event_name == 'workflow_dispatch' || env.MANUAL_CHILD != 'true'
+        run: python3 -B scripts/atlas_build.py pack
+      - &atlas-upload
+        name: Publish this run's build for the next stage
+        if: github.event_name == 'workflow_dispatch' || env.MANUAL_CHILD != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lake-${{ steps.pack.outputs.digest }}
+          path: ${{ runner.temp }}/lake.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - &atlas-stats
+        name: Report disk and memory use
+        if: always()
+        run: |
+          df -h .
+          free -h
+          du -sh .lake/build studies/{atlas-cohort,diagonal-highways/proofs}/.lake/build || true
+
+  short19:
+    needs: short16-base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "1"
+      BUILD_FROM: short16-base
+      BUILD_TARGET: Short16
+      BUILD_SHA256: ${{ needs.short16-base.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - &atlas-download
+        name: Fetch only the prerequisite from this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: lake-${{ env.BUILD_SHA256 }}
+          path: ${{ runner.temp }}
+      - &atlas-restore
+        name: Check the digest and provenance before restoring Lake
+        run: |
+          python3 -B scripts/atlas_build.py restore
+          cd studies/atlas-cohort
+          lake --rehash --no-build build "$BUILD_TARGET"
       - name: Check the first ten Short19 pilots
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_short19.py --pilot
@@ -105,6 +177,9 @@ jobs:
       - name: Build the 237-path reader
         working-directory: studies/atlas-cohort
         run: python3 -Bu explore_lines.py --output "$RUNNER_TEMP/paths237.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
 
   five:
     runs-on: ubuntu-24.04
@@ -189,81 +264,214 @@ jobs:
           python3 -Bu explore_2000.py --output "$RUNNER_TEMP/paths385.html"
           python3 -Bu forecast_switch.py
 
-  short700:
+  short350:
+    needs: short19
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs: *atlas-outputs
     env:
-      LEAN_NUM_THREADS: "2"
+      LEAN_NUM_THREADS: "1"
+      BUILD_FROM: short19
+      BUILD_TARGET: Short19
+      BUILD_SHA256: ${{ needs.short19.outputs.digest }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - name: Install elan and the pinned Lean release
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
-          tar -xzf elan.tar.gz
-          ./elan-init -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
-      - name: Check the 13 pilots and the other nine additions before the cumulative list
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Check the 13 Short350 pilots
         working-directory: studies/atlas-cohort
         run: |
-          python3 -Bu verify_short700.py --pilot
-          lake build Short700.Rows
-      - name: Verify the 13 pilots and all 26 new blank replays
+          df -h .
+          free -h
+          /usr/bin/time -v python3 -B verify_short350.py --pilot
+      - name: Check all 26 new blank replays and the cumulative census
         working-directory: studies/atlas-cohort
         run: |
-          python3 -B verify_short350.py --pilot
-          python3 -B verify_short350.py --combined
+          df -h .
+          free -h
+          du -sh .lake/build
+          /usr/bin/time -v python3 -B verify_short350.py --combined
       - name: Check the 50 passing starts, recovery and all 264 records
         working-directory: studies/atlas-cohort
         run: |
           python3 -B verify_gap328.py
           python3 -B verify_sample264.py --output "$RUNNER_TEMP/paths264.html"
-      - name: Check 25 further paths, both long waits and the complete 289-case reader
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short508:
+    needs: short350
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short350
+      BUILD_TARGET: Short350
+      BUILD_SHA256: ${{ needs.short350.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Short508 pilot
         working-directory: studies/atlas-cohort
-        run: |
-          python3 -B verify_short508.py --pilot
-          python3 -B verify_short508.py --combined
-          python3 -B verify_sample289.py --output "$RUNNER_TEMP/paths289.html"
+        run: python3 -B verify_short508.py --pilot
+      - name: Short508 combined census
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_short508.py --combined
+      - name: Short508 reader
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_sample289.py --output "$RUNNER_TEMP/paths289.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short700:
+    needs: short508
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      MANUAL_CHILD: "true"
+      BUILD_FROM: short508
+      BUILD_TARGET: Short508
+      BUILD_SHA256: ${{ needs.short508.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Short700 pilot
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short700.py --pilot
+      - name: Build all 22 additions before joining the census
+        working-directory: studies/atlas-cohort
+        run: lake build Short700.Rows
       - name: Compare all 311 displayed records with the typed Lean export
         working-directory: studies/atlas-cohort
         run: |
           python3 -Bu verify_short700.py --combined
           python3 -Bu verify_sample311.py --output "$RUNNER_TEMP/paths311.html"
-      - name: Check nine pilots, all twenty additions and the 331-path list
-        if: github.event_name == 'workflow_dispatch'
-        working-directory: studies/atlas-cohort
-        run: |
-          python3 -Bu verify_short_million.py --pilot
-          python3 -Bu verify_short_million.py --combined
-          python3 -Bu verify_sample331.py --output "$RUNNER_TEMP/paths331.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
 
-      - name: Check the next seventeen paths and the 348-path list
-        if: github.event_name == 'workflow_dispatch'
+  short-million:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short700
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short700
+      BUILD_TARGET: Short700
+      BUILD_SHA256: ${{ needs.short700.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: ShortMillion pilot
         working-directory: studies/atlas-cohort
-        run: |
-          python3 -Bu verify_short1300.py --pilot
-          python3 -Bu verify_short1300.py --combined
-          python3 -Bu verify_sample348.py --output "$RUNNER_TEMP/paths348.html"
+        run: python3 -Bu verify_short_million.py --pilot
+      - name: ShortMillion combined census
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short_million.py --combined
+      - name: ShortMillion reader
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_sample331.py --output "$RUNNER_TEMP/paths331.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
 
-      - name: Check the next twenty paths and the 368-path list
-        if: github.event_name == 'workflow_dispatch'
+  short1300:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short-million
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short-million
+      BUILD_TARGET: ShortMillion
+      BUILD_SHA256: ${{ needs.short-million.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Short1300 pilot
         working-directory: studies/atlas-cohort
-        run: |
-          python3 -Bu verify_short1600.py --pilot
-          python3 -Bu verify_short1600.py --combined
-          python3 -Bu verify_sample368.py --output "$RUNNER_TEMP/paths368.html"
+        run: python3 -Bu verify_short1300.py --pilot
+      - name: Short1300 combined census
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short1300.py --combined
+      - name: Short1300 reader
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_sample348.py --output "$RUNNER_TEMP/paths348.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
 
-      - name: Check the seven pilots, all seventeen paths and the 385-case census
-        if: github.event_name == 'workflow_dispatch'
+  short1600:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short1300
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short1300
+      BUILD_TARGET: Short1300
+      BUILD_SHA256: ${{ needs.short1300.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Short1600 pilot
         working-directory: studies/atlas-cohort
-        run: |
-          python3 -Bu verify_short2000.py --pilot
-          python3 -Bu verify_short2000.py --combined
-          python3 -Bu verify_sample385.py --output "$RUNNER_TEMP/paths385.html"
+        run: python3 -Bu verify_short1600.py --pilot
+      - name: Short1600 combined census
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short1600.py --combined
+      - name: Short1600 reader
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_sample368.py --output "$RUNNER_TEMP/paths368.html"
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short2000:
+    if: github.event_name == 'workflow_dispatch'
+    needs: short1600
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: short1600
+      BUILD_TARGET: Short1600
+      BUILD_SHA256: ${{ needs.short1600.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
+      - name: Short2000 pilot
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short2000.py --pilot
+      - name: Short2000 combined census
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_short2000.py --combined
+      - name: Short2000 reader
+        working-directory: studies/atlas-cohort
+        run: python3 -Bu verify_sample385.py --output "$RUNNER_TEMP/paths385.html"
+      - *atlas-stats
 
   bridge-probes:
     runs-on: ubuntu-24.04
@@ -411,55 +619,147 @@ jobs:
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_switch56.py --numerical
 
-  gain48:
+  gain:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - name: Verify the one-cell condition, both seeds and the 16777216-move prefix
+        working-directory: studies/atlas-cohort
+        run: python3 -B verify_gain_sixteen.py
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  gain32:
+    needs: gain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
     env:
       LEAN_NUM_THREADS: "2"
+      BUILD_FROM: gain
+      BUILD_TARGET: GainSixteen
+      BUILD_SHA256: ${{ needs.gain.outputs.digest }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - name: Install elan and the pinned Lean release
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
-          tar -xzf elan.tar.gz
-          ./elan-init -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
-      - name: Verify the new interval independently of earlier prefixes
-        working-directory: studies/atlas-cohort
-        run: lake build GainFortyEight.Chain GainFortyEight.Profile
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify the 37-cell criterion, 729 representatives and 25165824-move prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_twenty_four.py --forecast
       - name: Check the 90-bit test and 33554432-move gain-only prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_thirty_two.py --forecast
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  gain48:
+    needs: gain32
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      MANUAL_CHILD: "true"
+      BUILD_FROM: gain32
+      BUILD_TARGET: GainThirtyTwo
+      BUILD_SHA256: ${{ needs.gain32.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Check the western records and both exits through 42074112
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_forty.py --forecast
+      - name: Build the 48-million interval chain and profile
+        working-directory: studies/atlas-cohort
+        run: lake build GainFortyEight.Chain GainFortyEight.Profile
       - name: Check northwest records at every prefix through 50331648
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_forty_eight.py --forecast
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  gain64:
+    if: github.event_name == 'workflow_dispatch'
+    needs: gain48
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: gain48
+      BUILD_TARGET: GainFortyEight
+      BUILD_SHA256: ${{ needs.gain48.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify the 86 records and first sample departure through 58720256
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_fifty_six.py --forecast
       - name: Verify the south exit and remaining visits through 67108864
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_sixty_four.py --forecast
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  gain-finish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: gain64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+      BUILD_FROM: gain64
+      BUILD_TARGET: GainSixtyFour
+      BUILD_SHA256: ${{ needs.gain64.outputs.digest }}
+    steps:
+      - *atlas-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Verify the west exit and remaining visits through 75497472
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_seventy_two.py --forecast
       - name: Join the LLRRLLR bridge and check all four onsets from blank
-        if: github.event_name == 'workflow_dispatch'
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_gain_finish.py
+      - *atlas-stats
+
+  atlas-coverage:
+    if: always()
+    needs: [short16-base, short19, short350, short508, short700, short-million,
+            short1300, short1600, short2000, gain, gain32, gain48, gain64, gain-finish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every stage selected by this event
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        shell: python
+        run: |
+          import json, os
+          jobs = json.loads(os.environ["RESULTS"])
+          normal = "short16-base short19 short350 short508 short700 gain gain32 gain48".split()
+          extra = "short-million short1300 short1600 short2000 gain64 gain-finish".split()
+          expected = dict.fromkeys(normal, "success")
+          manual = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+          expected.update(dict.fromkeys(extra, "success" if manual else "skipped"))
+          actual = {name: job["result"] for name, job in jobs.items()}
+          if actual != expected:
+              raise SystemExit(f"Research stages {actual}, expected {expected}")
 
   opposite:
     runs-on: ubuntu-24.04
@@ -493,28 +793,6 @@ jobs:
           python3 -B verify_short18.py --pilot
           python3 -B verify_short18.py --combined
           python3 -B explore_opposite.py --output "$RUNNER_TEMP/paths218.html"
-
-  gain:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    env:
-      LEAN_NUM_THREADS: "1"
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - name: Install elan and the pinned Lean release
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl -fsSL --retry 3 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
-          tar -xzf elan.tar.gz
-          ./elan-init -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(cat "$GITHUB_WORKSPACE/lean-toolchain")"
-      - name: Verify the one-cell condition, both seeds and the 16777216-move prefix
-        working-directory: studies/atlas-cohort
-        run: python3 -B verify_gain_sixteen.py
 
   columns:
     runs-on: ubuntu-24.04
