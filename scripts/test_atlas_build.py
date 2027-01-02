@@ -87,6 +87,84 @@ class Handoff(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "symlink"):
             build.pack(Path("other.zip"))
 
+    def prepared(self):
+        """A two-block fixture plus a dependency also built by the parent."""
+        root = build.BUILDS[-1]
+        (root / "lib/lean").mkdir(parents=True)
+        (root / "lib/lean/Part.olean").write_bytes(b"must not replace parent")
+        extra = Path("prepared.zip")
+        for ns in ("GainTwentyFour","GainThirtyTwo"):
+            src = build.ATLAS / ns
+            src.mkdir()
+            (src / "Block10.lean").write_text("")
+            (src / "Shared.lean").write_text("")
+            dest = root / "lib/lean" / ns
+            dest.mkdir()
+            (dest / "Block10.olean").write_bytes(ns.encode())
+            (dest / "Block10.trace").write_text("trace")
+        name = "prepare-gain32"
+        self.enter(patch.dict(build.BLOCKS, {name: (("GainTwentyFour", 1), ("GainThirtyTwo", 1))}))
+        self.enter(patch.dict(os.environ, GITHUB_JOB="gain32"))
+        with patch.dict(os.environ, GITHUB_JOB=name):
+            sha = build.pack(extra)
+        shutil.rmtree(root)
+        return extra, name, sha
+
+    def test_disjoint_join(self):
+        extra = self.prepared()
+        with ZipFile(extra[0]) as z:
+            self.assertFalse(any("Part.olean" in s for s in z.namelist()))
+        build.restore(self.path, "gain", self.digest, extra=extra)
+        root = build.BUILDS[-1] / "lib/lean"
+        self.assertEqual((root / "Part.olean").read_bytes(), bytes(range(256)))
+        self.assertEqual((root / "GainTwentyFour/Block10.olean").read_bytes(), b"GainTwentyFour")
+        self.assertTrue((root / "GainThirtyTwo/Block10.trace").exists())
+
+    def test_join_preflight(self):
+        path, producer, sha = self.prepared()
+        for job, digest, error in [(producer, "", "SHA-256"), (producer, self.digest, "SHA-256"),
+                                   ("prepare-gain48", sha, "unexpected pair")]:
+            with self.subTest(job=job, digest=digest), self.assertRaisesRegex(ValueError, error):
+                build.restore(self.path, "gain", self.digest, extra=(path, job, digest))
+        with self.assertRaises(FileNotFoundError):
+            build.restore(self.path, "gain", self.digest, extra=(Path("lost.zip"), producer, sha))
+        with ZipFile(path, "a") as z:
+            z.writestr(str(build.BUILDS[0] / "lib/lean/Foreign.olean"), b"extra")
+        with self.assertRaisesRegex(ValueError, "unowned"):
+            build.restore(self.path, "gain", self.digest, extra=(path, producer, build.checksum(path)))
+        self.assertFalse(any(root.exists() for root in build.BUILDS))
+
+    def test_reject_overwrite(self):
+        extra = self.prepared()
+        with ZipFile(self.path, "a") as z:
+            z.writestr(str(build.BUILDS[-1] / "lib/lean/GainThirtyTwo/Block10.olean"), b"old")
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            build.restore(self.path, "gain", build.checksum(self.path), extra=extra)
+        self.assertFalse(any(root.exists() for root in build.BUILDS))
+
+    def test_incomplete_roster(self):
+        extra = self.prepared()
+        (build.ATLAS / "GainTwentyFour/Block10.lean").unlink()
+        with self.assertRaisesRegex(ValueError, "expected 1 blocks"):
+            build.restore(self.path, "gain", self.digest, extra=extra)
+
+    def test_prepared_metadata_and_omission(self):
+        import json
+        path, name, _ = self.prepared()
+        for change in ("run", "producer", "targets", "missing"):
+            bad = Path(change + ".zip")
+            with ZipFile(path) as src, ZipFile(bad, "x") as dest:
+                for member in src.namelist():
+                    data = src.read(member)
+                    if member == "build.json" and change != "missing":
+                        data = json.dumps(dict(json.loads(data), **{change: "other"}))
+                    if change == "missing" and member.endswith("Block10.olean"):
+                        continue
+                    dest.writestr(member, data)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "provenance|missing prepared"):
+                build.restore(self.path, "gain", self.digest, extra=(bad, name, build.checksum(bad)))
+            self.assertFalse(any(root.exists() for root in build.BUILDS))
+
 
 if __name__ == "__main__":
     unittest.main()

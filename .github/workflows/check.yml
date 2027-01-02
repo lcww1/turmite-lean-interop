@@ -987,8 +987,40 @@ jobs:
       - *atlas-upload
       - *atlas-stats
 
+  prepare-gain32:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'ledger'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - *gain-checkout
+      - *atlas-lean
+      - &prepare-modules
+        name: Build and rehash the independent replay modules
+        run: /usr/bin/time -v python3 -Bu scripts/atlas_build.py prepare
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  prepare-gain48:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'ledger'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: *atlas-outputs
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - *gain-checkout
+      - *atlas-lean
+      - *prepare-modules
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
   gain32:
-    needs: gain
+    needs: [gain, prepare-gain32]
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: *atlas-outputs
@@ -997,11 +1029,21 @@ jobs:
       BUILD_FROM: gain
       BUILD_TARGET: GainSixteen
       BUILD_SHA256: ${{ needs.gain.outputs.digest }}
+      PREP_FROM: prepare-gain32
+      PREP_SHA256: ${{ needs.prepare-gain32.outputs.digest }}
     steps:
       - *gain-checkout
       - *atlas-lean
       - *atlas-download
-      - *atlas-restore
+      - &prepare-download
+        name: Fetch this run's independent build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: lake-${{ env.PREP_SHA256 }}
+          path: ${{ runner.temp }}/prepared
+      - &prepare-join
+        name: Check both digests, merge disjoint modules and rehash without rebuilding
+        run: python3 -Bu scripts/atlas_build.py join
       - name: Verify the 37-cell criterion, 729 representatives and 25165824-move prefix
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_twenty_four.py --forecast
@@ -1013,7 +1055,7 @@ jobs:
       - *atlas-stats
 
   gain48:
-    needs: gain32
+    needs: [gain32, prepare-gain48]
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: *atlas-outputs
@@ -1022,11 +1064,14 @@ jobs:
       BUILD_FROM: gain32
       BUILD_TARGET: GainThirtyTwo
       BUILD_SHA256: ${{ needs.gain32.outputs.digest }}
+      PREP_FROM: prepare-gain48
+      PREP_SHA256: ${{ needs.prepare-gain48.outputs.digest }}
     steps:
       - *gain-checkout
       - *atlas-lean
       - *atlas-download
-      - *atlas-restore
+      - *prepare-download
+      - *prepare-join
       - name: Check the western records and both exits through 42074112
         working-directory: studies/atlas-cohort
         run: python3 -B verify_gain_forty.py --forecast
@@ -1099,7 +1144,7 @@ jobs:
   atlas-coverage:
     if: always() && (github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'ledger')
     needs: [short16-base, short19-base, short19, short350, short508, short700, short-million,
-            short1300, short1600, short2000, gain, gain32, gain48, gain64, gain-finish,
+            short1300, short1600, short2000, gain, prepare-gain32, prepare-gain48, gain32, gain48, gain64, gain-finish,
             switch, switch24, switch32, switch40, switch48, switch56]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -1111,7 +1156,7 @@ jobs:
         run: |
           import json, os
           jobs = json.loads(os.environ["RESULTS"])
-          first = "short16-base short19-base short19 short350 short508 short700 gain gain32 gain48 switch switch24 switch32".split()
+          first = "short16-base short19-base short19 short350 short508 short700 gain prepare-gain32 prepare-gain48 gain32 gain48 switch switch24 switch32".split()
           later = "short-million short1300 short1600 short2000 gain64 gain-finish switch40 switch48 switch56".split()
           expected = dict.fromkeys(first + later, "success")
           actual = {name: job["result"] for name, job in jobs.items()}
