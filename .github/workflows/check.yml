@@ -249,11 +249,14 @@ jobs:
           free -h
           du -sh .lake/build studies/{atlas-cohort,diagonal-highways/proofs}/.lake/build || true
 
-  short19:
+  # Publish the shared theorem before the separate rigid control. Both
+  # consumers are required by atlas-coverage and remain ledger producers.
+  short19-base:
     needs: short16-base
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: *ledger-build-outputs
+    outputs: &atlas-outputs
+      digest: ${{ steps.pack.outputs.digest }}
     env:
       LEAN_NUM_THREADS: "1"
       BUILD_FROM: short16-base
@@ -274,6 +277,29 @@ jobs:
           python3 -B scripts/atlas_build.py restore
           cd studies/atlas-cohort
           lake --rehash --no-build build "$BUILD_TARGET"
+      - name: Build the shared 237-path theorem
+        working-directory: studies/atlas-cohort
+        run: lake build Short19 Short16.Emit
+      - *atlas-pack
+      - *atlas-upload
+      - *atlas-stats
+
+  short19:
+    needs: short19-base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs: &ledger-outputs
+      ledger: ${{ steps.ledger.outputs.ledger }}
+    env:
+      LEAN_NUM_THREADS: "1"
+      BUILD_FROM: short19-base
+      BUILD_TARGET: Short19
+      BUILD_SHA256: ${{ needs.short19-base.outputs.digest }}
+    steps:
+      - *short-700-checkout
+      - *atlas-lean
+      - *atlas-download
+      - *atlas-restore
       - name: Check the first ten Short19 pilots
         working-directory: studies/atlas-cohort
         run: python3 -Bu verify_short19.py --pilot
@@ -288,8 +314,6 @@ jobs:
         run: python3 -Bu explore_lines.py --output "$RUNNER_TEMP/paths237.html"
       - *ledger-seal
       - *ledger-upload
-      - *atlas-pack
-      - *atlas-upload
       - *atlas-stats
 
   five:
@@ -298,8 +322,7 @@ jobs:
     timeout-minutes: 240
     env:
       LEAN_NUM_THREADS: "2"
-    outputs: &ledger-outputs
-      ledger: ${{ steps.ledger.outputs.ledger }}
+    outputs: *ledger-outputs
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -383,15 +406,15 @@ jobs:
           python3 -Bu forecast_switch.py
 
   short350:
-    needs: short19
+    needs: short19-base
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     outputs: *ledger-build-outputs
     env:
       LEAN_NUM_THREADS: "1"
-      BUILD_FROM: short19
+      BUILD_FROM: short19-base
       BUILD_TARGET: Short19
-      BUILD_SHA256: ${{ needs.short19.outputs.digest }}
+      BUILD_SHA256: ${{ needs.short19-base.outputs.digest }}
     steps:
       - *short-700-checkout
       - *atlas-lean
@@ -732,8 +755,7 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'ledger'
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    outputs: &atlas-outputs
-      digest: ${{ steps.pack.outputs.digest }}
+    outputs: *atlas-outputs
     env:
       LEAN_NUM_THREADS: "2"
     steps:
@@ -1076,7 +1098,7 @@ jobs:
 
   atlas-coverage:
     if: always() && (github.event_name != 'workflow_dispatch' || inputs.scope == 'full' || inputs.scope == 'ledger')
-    needs: [short16-base, short19, short350, short508, short700, short-million,
+    needs: [short16-base, short19-base, short19, short350, short508, short700, short-million,
             short1300, short1600, short2000, gain, gain32, gain48, gain64, gain-finish,
             switch, switch24, switch32, switch40, switch48, switch56]
     runs-on: ubuntu-24.04
@@ -1089,7 +1111,7 @@ jobs:
         run: |
           import json, os
           jobs = json.loads(os.environ["RESULTS"])
-          first = "short16-base short19 short350 short508 short700 gain gain32 gain48 switch switch24 switch32".split()
+          first = "short16-base short19-base short19 short350 short508 short700 gain gain32 gain48 switch switch24 switch32".split()
           later = "short-million short1300 short1600 short2000 gain64 gain-finish switch40 switch48 switch56".split()
           expected = dict.fromkeys(first + later, "success")
           actual = {name: job["result"] for name, job in jobs.items()}
