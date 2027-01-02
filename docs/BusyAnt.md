@@ -25,7 +25,7 @@ cat start43/cases/043-previous.json
 cat start43/reports.jsonl
 ```
 
-Start 43 is credited to [uriel](https://github.com/nasqret/langton/issues/1#issuecomment-8265152725)
+Start 43 is credited to [uriel](https://github.com/nasqret/langton/issues/1#issuecomment-8266970186)
 after tomarigi. The ant begins on black. From move 500,301 the full observation
 translates by `[-2,2]` every 104 moves. Look one move earlier.
 
