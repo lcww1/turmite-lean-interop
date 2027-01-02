@@ -1,4 +1,4 @@
-"""Pass Lake build products between adjacent jobs of one Research run."""
+"""Pass cumulative and independently prepared Lake builds within one Research run."""
 import argparse
 from contextlib import ExitStack
 import hashlib
@@ -22,8 +22,18 @@ ATLAS = Path("studies/atlas-cohort")
 # Only the cumulative parent owns the shared dependencies. Preparation jobs
 # contribute new Atlas modules, never a second copy of a shared build tree.
 JOINS = {
+    "short19-base": ("short16-base", "prepare-short19"),
+    "short19": ("short19-base", "prepare-rigid19"),
+    "short350": ("short19-base", "prepare-short350"),
+    "short508": ("short350", "prepare-short700"),
     "gain32": ("gain", "prepare-gain32"),
     "gain48": ("gain32", "prepare-gain48"),
+}
+SHORT = {
+    "prepare-short19": ("Short18.Rows", "Short19.Rows", "Short19.Choices"),
+    "prepare-rigid19": ("Short19.Rigid",),
+    "prepare-short350": ("Short350.Rows", "Gap328"),
+    "prepare-short700": ("Short508.Rows", "Short700.Rows", "Short700.Profile"),
 }
 BLOCKS = {
     "prepare-gain32": (("GainTwentyFour", 516), ("GainThirtyTwo", 514)),
@@ -32,7 +42,9 @@ BLOCKS = {
 
 
 def targets(producer):
-    """Resolve the complete block roster from this revision on both runners."""
+    """Resolve the same preparation targets on both runners."""
+    if producer in SHORT:
+        return list(SHORT[producer])
     result = []
     for namespace, count in BLOCKS[producer]:
         blocks = sorted(p.stem for p in (ATLAS / namespace).glob("Block*.lean")
@@ -51,7 +63,22 @@ def owned(producer, file):
         if root in file.parents:
             path = file.relative_to(root)
             module = ".".join((*path.parts[:-1], path.name.split(".")[0]))
-            return any(module.startswith(n + ".") for n, _ in BLOCKS[producer])
+            if producer in BLOCKS:
+                return any(module.startswith(n + ".") for n, _ in BLOCKS[producer])
+            # Short19.VisitPhases and Short350.Pieces are used again later.
+            # Only the earliest stage that needs each one supplies its files.
+            rigid = (module.startswith("Short19.Prefix.") or
+                     module in ("Short19.Rigid", "Short19.LLRRLRRLRLRLR"))
+            if producer == "prepare-rigid19":
+                return rigid
+            if producer == "prepare-short19":
+                return module.startswith(("Short18.", "Short19.")) and not rigid
+            if producer == "prepare-short350":
+                return (module.startswith(("Short350.", "Gap328.", "Walk328.")) or
+                        module in ("Gap328", "Bridge172.Separation", "LastFailure.Automatic"))
+            if producer == "prepare-short700":
+                return (module.startswith(("Short508.", "Short700.")) or
+                        module == "Frontier6668.Frequency")
     return False
 
 
@@ -81,7 +108,7 @@ def checksum(path):
 def pack(path):
     producer = os.environ["GITHUB_JOB"]
     metadata = identity(producer)
-    prep = producer in BLOCKS
+    prep = producer in BLOCKS or producer in SHORT
     if prep:
         metadata["targets"] = targets(producer)
     # A retried producer gets a distinct artifact even at the same revision.
@@ -159,6 +186,7 @@ def main():
     path = Path(os.environ["RUNNER_TEMP"]) / "lake.zip"
     if args.operation == "prepare":
         roots = targets(os.environ["GITHUB_JOB"])
+        print(f"Preparing {len(roots)} targets for {os.environ['GITHUB_JOB']}")
         lake(roots, check=False)
         lake(roots, check=True)
         return
@@ -173,6 +201,7 @@ def main():
             job = os.environ["PREP_FROM"]
             restore(path, os.environ["BUILD_FROM"], digest,
                     extra=(prepared, job, os.environ["PREP_SHA256"]))
+            print(f"Joining {job} {os.environ['PREP_SHA256']} with {os.environ['BUILD_FROM']}")
             lake([os.environ["BUILD_TARGET"], *targets(job)], check=True)
             prepared.unlink()
         else:

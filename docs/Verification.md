@@ -43,28 +43,51 @@ the candidate revision.
 
 ### Staged Research checks
 
-The [Research workflow](../.github/workflows/check.yml) builds these chains on
-Ubuntu 24.04. Each stage waits for its predecessor to succeed.
+The [Research workflow](../.github/workflows/check.yml) builds the following
+cumulative proofs on Ubuntu 24.04. Independent jobs can start their replay
+blocks or rows as soon as a runner is available.
 
 | Chain | Ordered stages |
 | --- | --- |
-| Short walks | Short16 and its exporter → Short19 → Short350 and gap check → Short508 → Short700 → ShortMillion → Short1300 → Short1600 → Short2000 → Short2500 → Short3000 → Short3500 → Short4000 |
+| Short walks | Short16 and its exporter → shared Short19 build → Short350 and gap check → Short508 → Short700 → ShortMillion → Short1300 → Short1600 → Short2000 → Short2500 → Short3000 → Short3500 → Short4000 |
 | Gain | GainSixteen → GainTwentyFour and GainThirtyTwo → GainForty and GainFortyEight → GainFiftySix and GainSixtyFour → GainSeventyTwo and GainFinish |
 | Switch | Switch16 → Switch24 → Switch32 → Switch40 → Switch48 → Switch56 |
 | Atlas | Seven prefix stages through lag 35,252 → controls through 56, 72, 88 and 100 million moves → schedule through 72 million |
 
-The `atlas-coverage` gate requires success from all 20 original Short, Gain and
-Switch stages. The ledger separately requires all later Short stages and the
-remaining producers. Short350 runs its pilot and combined check separately
-with one Lean thread. GainFortyEight times block proofs, eligibility and
-final assembly separately.
+`short19-base` publishes the 237-path theorem and builds `TurmiteInterop.Corner`
+for Gap328's `Bridge172.Separation` import. Both `short19` and `short350`
+use that build. The former still runs the pilot, combined census, rigid
+control and reader, and publishes both Short19 exports. A failing rigid
+control fails coverage and blocks the ledger even if Short350 succeeds.
 
-Each producer [packages](../scripts/atlas_build.py) the Lake build directories for
-Interop, PowerTransfer and AtlasCohort. The next job downloads the exact artifact
-from this run, checks its SHA-256 against the producer output, and checks the repository,
-commit, producer, platform and Lean version. It restores into clean build directories.
-`lake --rehash --no-build build` must accept the prerequisite before verification continues.
-The regular Lean builds and verification scripts still run. No cache persists across runs.
+| Independent job | Prepared proofs | Joined with | Consumer |
+| --- | --- | --- | --- |
+| `prepare-short19` | Short18 and Short19 rows, Short19 choices | Short16 | `short19-base` |
+| `prepare-rigid19` | Separate rigid control and prefix | Shared Short19 | `short19` |
+| `prepare-short350` | Short350 rows and Gap328 | Shared Short19 | `short350` |
+| `prepare-short700` | Short508 and Short700 rows, Short700 profile | Short350 | `short508` |
+| `prepare-gain32` | 516 GainTwentyFour and 514 GainThirtyTwo blocks | GainSixteen | `gain32` |
+| `prepare-gain48` | 524 GainForty and 556 GainFortyEight blocks, plus Stages | GainThirtyTwo | `gain48` |
+
+The Short508 handoff carries the prepared Short700 rows and profile.
+Short700 checks those targets again on receipt. The original pilots,
+combined censuses, gap checks and typed readers still run. GainFortyEight
+keeps its cumulative guard, eligibility, assembly and numerical checks.
+The preparation jobs never publish ledger evidence.
+
+The `atlas-coverage` gate requires all 20 original Short, Gain and Switch
+stages, the shared Short19 build and all six preparation jobs. The ledger
+separately requires its 26 original producers. Automatic runs and the
+manual `ledger` and `full` scopes require all these checks.
+
+Each cumulative producer [packages](../scripts/atlas_build.py) Lake build
+directories for Interop, PowerTransfer and AtlasCohort. Each preparation
+job packages only its assigned Atlas modules. The cumulative build owns
+all shared dependencies. Consumers check both digests and the repository,
+run, commit, producer, platform and Lean version. They reject duplicate
+paths and unassigned modules before extraction into clean directories.
+`lake --rehash --no-build build` must accept the prerequisite and every
+prepared target before the original audits can run.
 
 Artifacts expire after two days. A retry can use the successful prerequisite from
 an earlier attempt of the same run. If it is missing or has expired, rerun the producer

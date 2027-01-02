@@ -165,6 +165,70 @@ class Handoff(unittest.TestCase):
                 build.restore(self.path, "gain", self.digest, extra=(bad, name, build.checksum(bad)))
             self.assertFalse(any(root.exists() for root in build.BUILDS))
 
+    def test_short_ownership(self):
+        # Later rows import these earlier modules. Only one job can supply them.
+        for module, owner in [
+                ("Short18.Rows", "prepare-short19"),
+                ("Short19.VisitPhases", "prepare-short19"),
+                ("Short19.Prefix.LLRRLRRLRLRLR.Block16384", "prepare-rigid19"),
+                ("Short19.LLRRLRRLRLRLR", "prepare-rigid19"),
+                ("Short19.Rigid", "prepare-rigid19"),
+                ("Short350.Pieces", "prepare-short350"),
+                ("LastFailure.Automatic", "prepare-short350"),
+                ("Gap328", "prepare-short350"),
+                ("Bridge172.Separation", "prepare-short350"),
+                ("Walk328.Terminal", "prepare-short350"),
+                ("Short508.Sections", "prepare-short700"),
+                ("Frontier6668.Frequency", "prepare-short700"),
+                ("Short700.Rows", "prepare-short700"),
+                ("Short16.Emit", None)]:
+            for folder, suffix in (("lib/lean", ".olean"), ("lib/lean", ".trace"),
+                                   ("ir", ".c.hash"), ("ir", ".setup.json")):
+                path = build.BUILDS[-1] / folder / (module.replace(".", "/") + suffix)
+                producers = [j for j in build.SHORT if build.owned(j, path)]
+                self.assertEqual(producers, [owner] if owner else [], path)
+
+    def test_short_joins(self):
+        # Exercise both branches from Short19 and the two later merges.
+        for consumer, (parent, prep) in build.JOINS.items():
+            if prep not in build.SHORT:
+                continue
+            with self.subTest(consumer=consumer):
+                build.restore(self.path, "gain", self.digest)
+                base = Path(parent + "-" + consumer + ".zip")
+                with patch.dict(os.environ, GITHUB_JOB=parent):
+                    sha = build.pack(base)
+                dest = Path(consumer)
+                dest.mkdir()
+                base.rename(dest / "lake.zip")
+                output = dest / "prepared/lake.zip"
+                output.parent.mkdir()
+                roots = build.targets(prep)
+                for m in roots:
+                    o = build.BUILDS[-1] / "lib/lean" / (m.replace(".", "/") + ".olean")
+                    o.parent.mkdir(parents=True, exist_ok=True)
+                    o.write_bytes(b"prepared")
+                with patch.dict(os.environ, GITHUB_JOB=prep):
+                    digest = build.pack(output)
+                for root in build.BUILDS:
+                    shutil.rmtree(root)
+                with patch.dict(os.environ, GITHUB_JOB=consumer, RUNNER_TEMP=str(dest),
+                                BUILD_FROM=parent, BUILD_SHA256=sha, BUILD_TARGET="Previous",
+                                PREP_FROM=prep, PREP_SHA256=digest):
+                    with patch("sys.argv", ["atlas_build.py", "restore"]):
+                        with self.assertRaisesRegex(ValueError, "preparation missing"):
+                            build.main()
+                    with patch("sys.argv", ["atlas_build.py", "join"]), \
+                            patch.object(build.subprocess, "run") as lake:
+                        build.main()
+                        lake.assert_called_once_with(
+                            ["lake", "--rehash", "--no-build", "build", "Previous", *roots],
+                            cwd=build.ATLAS, check=True)
+                    self.assertFalse(output.exists())
+                    self.assertFalse((dest / "lake.zip").exists())
+                for root in build.BUILDS:
+                    shutil.rmtree(root)
+
 
 if __name__ == "__main__":
     unittest.main()
